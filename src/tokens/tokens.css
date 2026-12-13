@@ -1,0 +1,381 @@
+/* ARCHIVO GENERADO por scripts/build-tokens.mjs a partir de src/tokens/tokens.json.
+ * No lo edites a mano: cambia Figma, actualiza tokens.json y ejecuta `npm run tokens`. */
+
+:root {
+  /* ── Primitive (paleta y escala) ── */
+  --color-brown-rust-25: #f7f0ec;
+  --color-brown-rust-50: #eddfd8;
+  --color-brown-rust-100: #e1cabd;
+  --color-brown-rust-200: #d3b09d;
+  --color-brown-rust-300: #c4957c;
+  --color-brown-rust-400: #b57b5b;
+  --color-brown-rust-500: #a6603a;
+  --color-brown-rust-600: #8a5030;
+  --color-brown-rust-700: #6f4027;
+  --color-brown-rust-800: #53301d;
+  --color-brown-rust-900: #372013;
+  --color-black-0: #ffffff;
+  --color-black-25: #f0f0f0;
+  --color-black-50: #e0e0e0;
+  --color-black-100: #cccccc;
+  --color-black-200: #b3b3b3;
+  --color-black-300: #999999;
+  --color-black-400: #808080;
+  --color-black-500: #666666;
+  --color-black-600: #555555;
+  --color-black-700: #444444;
+  --color-black-800: #333333;
+  --color-black-900: #222222;
+  --color-chambray-25: #eceff5;
+  --color-chambray-50: #d8deea;
+  --color-chambray-100: #bec8dd;
+  --color-chambray-200: #9daccc;
+  --color-chambray-300: #7c90ba;
+  --color-chambray-400: #5c75a9;
+  --color-chambray-500: #3b5998;
+  --color-chambray-600: #314a7f;
+  --color-chambray-700: #273b65;
+  --color-chambray-800: #1e2d4c;
+  --color-chambray-900: #141e33;
+  --color-amaranth-25: #fdeaef;
+  --color-amaranth-50: #fbd5de;
+  --color-amaranth-100: #f8b9c8;
+  --color-amaranth-200: #f596ac;
+  --color-amaranth-300: #f17290;
+  --color-amaranth-400: #ee4f75;
+  --color-amaranth-500: #ea2c59;
+  --color-amaranth-600: #c3254a;
+  --color-amaranth-700: #9c1d3b;
+  --color-amaranth-800: #75162d;
+  --color-amaranth-900: #4e0f1e;
+  --color-success-25: #e9f8ee;
+  --color-success-50: #d2f1dd;
+  --color-success-100: #b4e8c6;
+  --color-success-200: #8edcaa;
+  --color-success-300: #68d08d;
+  --color-success-400: #43c571;
+  --color-success-500: #1db954;
+  --color-success-600: #189a46;
+  --color-success-700: #137b38;
+  --color-success-800: #0f5d2a;
+  --color-success-900: #0a3e1c;
+  --color-warning-25: #fff3ec;
+  --color-warning-50: #ffe6d9;
+  --color-warning-100: #ffd5bf;
+  --color-warning-200: #ffc09f;
+  --color-warning-300: #ffab7f;
+  --color-warning-400: #ff965f;
+  --color-warning-500: #ff813f;
+  --color-warning-600: #d56c35;
+  --color-warning-700: #aa562a;
+  --color-warning-800: #804120;
+  --color-warning-900: #552b15;
+  --color-error-25: #f7eae6;
+  --color-error-50: #eed3cc;
+  --color-error-100: #e2b6aa;
+  --color-error-200: #d49280;
+  --color-error-300: #c56d55;
+  --color-error-400: #b7492b;
+  --color-error-500: #a82400;
+  --color-error-600: #8c1e00;
+  --color-error-700: #701800;
+  --color-error-800: #541200;
+  --color-error-900: #380c00;
+  --size-none: 0;
+  --size-1: 1px;
+  --size-2: 2px;
+  --size-4: 4px;
+  --size-8: 8px;
+  --size-12: 12px;
+  --size-14: 14px;
+  --size-16: 16px;
+  --size-20: 20px;
+  --size-24: 24px;
+  --size-32: 32px;
+  --size-40: 40px;
+  --size-52: 52px;
+  --size-64: 64px;
+  --size-76: 76px;
+  --size-90: 90px;
+  --size-114: 114px;
+  --size-140: 140px;
+  --size-200: 200px;
+  --type-font-family-titles: 'Literata', serif;
+  --type-font-family-body: 'Lato', sans-serif;
+  --type-font-weight-regular: 400;
+  --type-font-weight-bold: 700;
+  --type-font-weight-semibold: 600;
+
+  /* ── Alias (roles) ── */
+  --color-surface-background-neutral: var(--color-black-0);
+  --color-surface-background-primary-light: var(--color-brown-rust-25);
+  --color-surface-background-secundary-light: var(--color-amaranth-25);
+  --color-surface-background-primary-dark: var(--color-brown-rust-500);
+  --color-surface-background-secondary-dark: var(--color-chambray-500);
+  --color-surface-button-on-button: var(--color-brown-rust-500);
+  --color-surface-button-on-button-hover: var(--color-brown-rust-700);
+  --color-surface-button-on-button-active: var(--color-brown-rust-900);
+  --color-surface-button-on-button-disabled: var(--color-black-500);
+  --color-surface-button-on-button-secondary: var(--color-brown-rust-25);
+  --color-surface-states-succes-default: var(--color-success-500);
+  --color-surface-states-succes-dark: var(--color-success-900);
+  --color-surface-states-succes-light: var(--color-success-100);
+  --color-surface-states-warning-default: var(--color-warning-500);
+  --color-surface-states-warning-dark: var(--color-warning-900);
+  --color-surface-states-warning-light: var(--color-warning-100);
+  --color-surface-states-error-default: var(--color-error-500);
+  --color-surface-states-error-dark: var(--color-error-900);
+  --color-surface-states-error-light: var(--color-error-100);
+  --color-surface-states-information-default: var(--color-chambray-500);
+  --color-surface-states-information-dark: var(--color-chambray-900);
+  --color-surface-states-information-light: var(--color-chambray-100);
+  --color-text-title-brown: var(--color-brown-rust-500);
+  --color-text-title-black: var(--color-black-900);
+  --color-text-body-black: var(--color-black-900);
+  --color-text-body-light-black: var(--color-black-700);
+  --color-text-body-outstanding: var(--color-brown-rust-500);
+  --color-text-body-white: var(--color-brown-rust-25);
+  --color-text-link-default: var(--color-brown-rust-500);
+  --color-text-link-hover: var(--color-brown-rust-900);
+  --color-text-link-active: var(--color-brown-rust-800);
+  --color-text-link-visited: var(--color-chambray-500);
+  --color-text-button-on-button-default-light: var(--color-brown-rust-25);
+  --color-text-button-on-button-default-dark: var(--color-black-900);
+  --color-text-button-on-button-default-colored: var(--color-brown-rust-500);
+  --color-text-button-on-button-hover-colored: var(--color-brown-rust-700);
+  --color-text-button-on-button-active-colored: var(--color-brown-rust-900);
+  --color-text-button-on-button-disabled: var(--color-black-25);
+  --color-text-states-hover: var(--color-brown-rust-900);
+  --color-text-states-active: var(--color-brown-rust-800);
+  --color-text-states-visited: var(--color-chambray-500);
+  --color-text-states-succes-default: var(--color-success-500);
+  --color-text-states-succes-dark: var(--color-success-900);
+  --color-text-states-succes-light: var(--color-success-100);
+  --color-text-states-warning-default: var(--color-warning-500);
+  --color-text-states-warning-dark: var(--color-warning-900);
+  --color-text-states-warning-light: var(--color-warning-100);
+  --color-text-states-error-default: var(--color-error-500);
+  --color-text-states-error-dark: var(--color-error-900);
+  --color-text-states-error-light: var(--color-error-100);
+  --color-text-states-information-default: var(--color-chambray-500);
+  --color-text-states-information-dark: var(--color-chambray-900);
+  --color-text-states-information-light: var(--color-chambray-100);
+  --color-icons-button-on-button-primary-light: var(--color-brown-rust-25);
+  --color-icons-button-on-button-primary-dark: var(--color-black-900);
+  --color-icons-button-on-button-secondary-default: var(--color-brown-rust-500);
+  --color-icons-button-on-button-secondary-hover: var(--color-brown-rust-700);
+  --color-icons-button-on-button-active: var(--color-brown-rust-900);
+  --color-icons-button-on-button-disabled: var(--color-black-25);
+  --color-icons-default-primary: var(--color-brown-rust-500);
+  --color-icons-default-secondary: var(--color-chambray-500);
+  --color-icons-default-black: var(--color-black-900);
+  --color-icons-default-light-black: var(--color-black-700);
+  --color-icons-states-succes-default: var(--color-success-500);
+  --color-icons-states-succes-dark: var(--color-success-900);
+  --color-icons-states-succes-light: var(--color-success-100);
+  --color-icons-states-warning-default: var(--color-warning-500);
+  --color-icons-states-warning-dark: var(--color-warning-900);
+  --color-icons-states-warning-light: var(--color-warning-100);
+  --color-icons-states-error-default: var(--color-error-500);
+  --color-icons-states-error-dark: var(--color-error-900);
+  --color-icons-states-error-light: var(--color-error-100);
+  --color-icons-states-information-default: var(--color-chambray-500);
+  --color-icons-states-information-dark: var(--color-chambray-900);
+  --color-icons-states-information-light: var(--color-chambray-100);
+  --color-borders-button-on-button-primary-light: var(--color-brown-rust-25);
+  --color-borders-button-on-button-primary-dark: var(--color-black-900);
+  --color-borders-button-on-button-secondary-default: var(--color-brown-rust-500);
+  --color-borders-button-on-button-secondary-hover: var(--color-brown-rust-700);
+  --color-borders-button-on-button-primary-active: var(--color-brown-rust-900);
+  --color-borders-button-on-button-disabled: var(--color-black-25);
+  --color-borders-button-on-button-focus: var(--color-amaranth-600);
+  --color-borders-default-primary: var(--color-brown-rust-500);
+  --color-borders-default-secondary: var(--color-chambray-500);
+  --color-borders-default-black: var(--color-black-900);
+  --color-borders-default-light-black: var(--color-black-700);
+  --color-borders-states-succes-default: var(--color-success-500);
+  --color-borders-states-succes-dark: var(--color-success-900);
+  --color-borders-states-succes-light: var(--color-success-100);
+  --color-borders-states-warning-default: var(--color-warning-500);
+  --color-borders-states-warning-dark: var(--color-warning-900);
+  --color-borders-states-warning-light: var(--color-warning-100);
+  --color-borders-states-error-default: var(--color-error-500);
+  --color-borders-states-error-dark: var(--color-error-900);
+  --color-borders-states-error-light: var(--color-error-100);
+  --color-borders-states-information-default: var(--color-chambray-500);
+  --color-borders-states-information-dark: var(--color-chambray-900);
+  --color-borders-states-information-light: var(--color-chambray-100);
+  --sizes-spacing-none: var(--size-none);
+  --sizes-spacing-4: var(--size-4);
+  --sizes-spacing-8: var(--size-8);
+  --sizes-spacing-12: var(--size-12);
+  --sizes-spacing-16: var(--size-16);
+  --sizes-spacing-24: var(--size-24);
+  --sizes-spacing-32: var(--size-32);
+  --sizes-spacing-40: var(--size-40);
+  --sizes-borders-none: var(--size-none);
+  --sizes-borders-1: var(--size-1);
+  --sizes-borders-2: var(--size-2);
+  --sizes-borders-4: var(--size-4);
+  --sizes-radius-none: var(--size-none);
+  --sizes-radius-4: var(--size-4);
+  --sizes-radius-8: var(--size-8);
+  --sizes-radius-16: var(--size-16);
+  --sizes-radius-24: var(--size-24);
+  --sizes-radius-32: var(--size-32);
+  --sizes-radius-40: var(--size-40);
+  --sizes-radius-200: var(--size-200);
+  --sizes-type-font-size-body-xxs: var(--size-14);
+  --sizes-type-font-size-body-xs: var(--size-16);
+  --sizes-type-font-size-body-s: var(--size-20);
+  --sizes-type-font-size-body-m: var(--size-24);
+  --sizes-type-font-size-body-l: var(--size-32);
+  --sizes-type-font-size-body-xl: var(--size-40);
+  --sizes-type-font-size-titles-xs: var(--size-16);
+  --sizes-type-font-size-titles-s: var(--size-24);
+  --sizes-type-font-size-titles-m: var(--size-32);
+  --sizes-type-font-size-titles-l: var(--size-52);
+  --sizes-type-font-size-titles-xl: var(--size-64);
+  --sizes-type-line-height-body-xs: var(--size-24);
+  --sizes-type-line-height-body-s: var(--size-32);
+  --sizes-type-line-height-body-m: var(--size-40);
+  --sizes-type-line-height-body-l: var(--size-52);
+  --sizes-type-line-height-body-xl: var(--size-64);
+  --sizes-type-line-height-titles-xs: var(--size-20);
+  --sizes-type-line-height-titles-s: var(--size-32);
+  --sizes-type-line-height-titles-m: var(--size-40);
+  --sizes-type-line-height-titles-l: var(--size-64);
+  --sizes-type-line-height-titles-xl: var(--size-76);
+  --sizes-type-paragraph-space-body-xs: var(--size-8);
+  --sizes-type-paragraph-space-body-s: var(--size-12);
+  --sizes-type-paragraph-space-body-m: var(--size-16);
+  --sizes-type-paragraph-space-body-l: var(--size-20);
+  --sizes-type-paragraph-space-body-xl: var(--size-24);
+  --sizes-type-paragraph-space-titles-xs: var(--size-8);
+  --sizes-type-paragraph-space-titles-s: var(--size-16);
+  --sizes-type-paragraph-space-titles-m: var(--size-20);
+  --sizes-type-paragraph-space-titles-l: var(--size-32);
+  --sizes-type-paragraph-space-titles-xl: var(--size-40);
+}
+
+/* ── Estilos de texto ── */
+.title-xl {
+  font-family: var(--type-font-family-titles);
+  font-weight: var(--type-font-weight-bold);
+  font-size: var(--sizes-type-font-size-titles-xl);
+  line-height: var(--sizes-type-line-height-titles-xl);
+  margin-block: 0 var(--sizes-type-paragraph-space-titles-xl);
+}
+
+.title-l {
+  font-family: var(--type-font-family-titles);
+  font-weight: var(--type-font-weight-bold);
+  font-size: var(--sizes-type-font-size-titles-l);
+  line-height: var(--sizes-type-line-height-titles-l);
+  margin-block: 0 var(--sizes-type-paragraph-space-titles-l);
+}
+
+.title-m {
+  font-family: var(--type-font-family-titles);
+  font-weight: var(--type-font-weight-bold);
+  font-size: var(--sizes-type-font-size-titles-m);
+  line-height: var(--sizes-type-line-height-titles-m);
+  margin-block: 0 var(--sizes-type-paragraph-space-titles-m);
+}
+
+.title-s {
+  font-family: var(--type-font-family-titles);
+  font-weight: var(--type-font-weight-bold);
+  font-size: var(--sizes-type-font-size-titles-s);
+  line-height: var(--sizes-type-line-height-titles-s);
+  margin-block: 0 var(--sizes-type-paragraph-space-titles-s);
+}
+
+.title-xs {
+  font-family: var(--type-font-family-titles);
+  font-weight: var(--type-font-weight-bold);
+  font-size: var(--sizes-type-font-size-titles-xs);
+  line-height: var(--sizes-type-line-height-titles-xs);
+  margin-block: 0 var(--sizes-type-paragraph-space-titles-xs);
+}
+
+.body-xl {
+  font-family: var(--type-font-family-body);
+  font-weight: var(--type-font-weight-regular);
+  font-size: var(--sizes-type-font-size-body-xl);
+  line-height: var(--sizes-type-line-height-body-xl);
+  margin-block: 0 var(--sizes-type-paragraph-space-body-xl);
+}
+
+.body-l {
+  font-family: var(--type-font-family-body);
+  font-weight: var(--type-font-weight-regular);
+  font-size: var(--sizes-type-font-size-body-l);
+  line-height: var(--sizes-type-line-height-body-l);
+  margin-block: 0 var(--sizes-type-paragraph-space-body-l);
+}
+
+.body-m {
+  font-family: var(--type-font-family-body);
+  font-weight: var(--type-font-weight-regular);
+  font-size: var(--sizes-type-font-size-body-m);
+  line-height: var(--sizes-type-line-height-body-m);
+  margin-block: 0 var(--sizes-type-paragraph-space-body-m);
+}
+
+.body-s {
+  font-family: var(--type-font-family-body);
+  font-weight: var(--type-font-weight-regular);
+  font-size: var(--sizes-type-font-size-body-s);
+  line-height: var(--sizes-type-line-height-body-s);
+  margin-block: 0 var(--sizes-type-paragraph-space-body-s);
+}
+
+.body-xs {
+  font-family: var(--type-font-family-body);
+  font-weight: var(--type-font-weight-regular);
+  font-size: var(--sizes-type-font-size-body-xs);
+  line-height: var(--sizes-type-line-height-body-xs);
+  margin-block: 0 var(--sizes-type-paragraph-space-body-xs);
+}
+
+.body-xxs {
+  font-family: var(--type-font-family-body);
+  font-weight: var(--type-font-weight-regular);
+  font-size: var(--sizes-type-font-size-body-xxs);
+  line-height: var(--sizes-type-line-height-body-xs);
+  margin-block: 0 var(--sizes-type-paragraph-space-body-xs);
+}
+
+.outstanding-xs {
+  font-family: var(--type-font-family-body);
+  font-weight: var(--type-font-weight-bold);
+  font-size: var(--sizes-type-font-size-body-xs);
+  line-height: var(--sizes-type-line-height-body-xs);
+  margin-block: 0 var(--sizes-type-paragraph-space-body-xs);
+}
+
+.button {
+  font-family: var(--type-font-family-body);
+  font-weight: var(--type-font-weight-bold);
+  font-size: var(--sizes-type-font-size-body-xs);
+  line-height: var(--sizes-type-line-height-body-xs);
+  margin-block: 0 var(--sizes-type-paragraph-space-body-xs);
+}
+
+.link-button {
+  font-family: var(--type-font-family-body);
+  font-weight: var(--type-font-weight-bold);
+  font-size: var(--sizes-type-font-size-body-xs);
+  line-height: var(--sizes-type-line-height-body-xs);
+  margin-block: 0 var(--sizes-type-paragraph-space-body-xs);
+}
+
+.link {
+  font-family: var(--type-font-family-body);
+  font-weight: var(--type-font-weight-regular);
+  font-size: var(--sizes-type-font-size-body-xs);
+  line-height: var(--sizes-type-line-height-body-xs);
+  margin-block: 0 var(--sizes-type-paragraph-space-body-xs);
+  text-decoration: underline;
+}

@@ -1,0 +1,35 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import { TypeSpecimens } from './blocks/blocks';
+
+<Meta title="Fundamentos/Tipografía" />
+
+# Tipografía
+
+Hay dos familias, que son variables de Figma:
+
+- **Literata** (`Type/font-family/titles`): títulos.
+- **Lato** (`Type/font-family/body`): cuerpo, botones y enlaces.
+
+Ambas se sirven desde el propio proyecto con Fontsource, en pesos Regular (400) y Bold (700).
+
+**Usa siempre un estilo de texto; no cambies a mano el tamaño ni el peso.** Cada estilo de Figma es una clase CSS con el mismo nombre, en minúsculas y con guiones:
+
+```html
+<h1 class="title-xl">…</h1>
+<p class="body-xs">…</p>
+```
+
+Cada estilo combina:
+- tamaño (`sizes/type/font-size/…`);
+- interlineado (`sizes/type/line-height/…`);
+- espacio de párrafo (`sizes/type/paragraph-space/…`), que se aplica como margen inferior.
+
+## Recomendaciones de accesibilidad
+
+- **El cuerpo de texto general es `Body XS` (16 px).** No uses tamaños menores para texto de lectura. `Body XXS` (14 px) es solo para notas y metadatos.
+- **Usa un único `Title` por nivel de encabezado** y no te saltes niveles. Elige el estilo por jerarquía visual y la etiqueta (`h1`–`h6`) por estructura.
+- **Los enlaces van siempre subrayados** (estilo `link`), para no depender solo del color.
+
+<Unstyled>
+  <TypeSpecimens />
+</Unstyled>

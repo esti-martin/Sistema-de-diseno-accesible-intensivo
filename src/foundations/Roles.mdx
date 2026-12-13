@@ -1,0 +1,83 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import { AliasTable } from './blocks/blocks';
+
+<Meta title="Fundamentos/Color: roles" />
+
+# Roles de color (Alias)
+
+Los roles son la colección `Alias` de Figma. Cada rol dice **para qué** se usa un color y apunta a un color de la paleta.
+Los componentes usan siempre un rol, nunca un color de la paleta.
+
+Los roles se agrupan por lo que pintan:
+
+- **surface:** fondos de páginas, secciones, botones y avisos.
+- **text:** títulos, cuerpo, enlaces y textos de estado.
+- **icons:** iconos.
+- **borders:** bordes y anillo de foco.
+
+Cada fila muestra el contraste WCAG 2.x calculado al momento:
+
+- **AA:** 4,5:1 para texto normal y 3:1 para texto grande, iconos y bordes.
+- **AAA:** 7:1.
+
+Un rol con poco contraste sobre blanco no está mal por sí mismo: por ejemplo, los tonos *light* son fondos y los *-white* van sobre fondos oscuros. Comprueba siempre el contraste con el fondo real donde se usa.
+
+<Unstyled>
+
+## Superficies
+
+### Fondos
+<AliasTable prefix="Color/surface/background/" against="Color/text/body/black" />
+
+### Botones
+<AliasTable prefix="Color/surface/button/" against="Color/text/button/on-button-default-light" />
+
+### Estados
+<AliasTable prefix="Color/surface/states/" against="Color/text/body/black" large />
+
+## Texto
+
+### Títulos
+<AliasTable prefix="Color/text/title/" />
+
+### Cuerpo
+<AliasTable prefix="Color/text/body/" />
+
+`Color/text/body/white` está pensado para usarse sobre fondos oscuros, como `Color/surface/background/primary dark`:
+
+<AliasTable prefix="Color/text/body/white" against="Color/surface/background/primary dark" />
+
+### Enlaces
+<AliasTable prefix="Color/text/link/" />
+
+### Texto de botones
+<AliasTable prefix="Color/text/button/" />
+
+### Texto de estados
+<AliasTable prefix="Color/text/states/" />
+
+## Iconos
+
+### Por defecto
+<AliasTable prefix="Color/icons/default/" large />
+
+### En botones
+<AliasTable prefix="Color/icons/button/" large />
+
+### Estados
+<AliasTable prefix="Color/icons/states/" large />
+
+## Bordes
+
+### Por defecto
+<AliasTable prefix="Color/borders/default/" large />
+
+### En botones
+El anillo de foco es `Color/borders/button/on-button-focus`.
+
+<AliasTable prefix="Color/borders/button/" large />
+
+### Estados
+<AliasTable prefix="Color/borders/states/" large />
+
+</Unstyled>

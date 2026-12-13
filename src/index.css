@@ -1,0 +1,18 @@
+/* Estilos base de la aplicación. Solo tokens: ver src/tokens/tokens.css */
+@import './tokens/index.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-surface-background-neutral);
+  color: var(--color-text-body-black);
+  font-family: var(--type-font-family-body);
+  font-weight: var(--type-font-weight-regular);
+  font-size: var(--sizes-type-font-size-body-xs);
+  line-height: var(--sizes-type-line-height-body-xs);
+}

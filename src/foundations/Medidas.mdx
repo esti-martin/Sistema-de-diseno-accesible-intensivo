@@ -1,0 +1,43 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import { SizeScale, FocusExample } from './blocks/blocks';
+
+<Meta title="Fundamentos/Medidas" />
+
+# Medidas: espacio y forma
+
+Las medidas siguen la misma estructura que el color:
+
+- La escala `Size/…` (Primitive) contiene todos los valores en px.
+- Los roles `sizes/…` (Alias) dicen para qué se usa cada uno: espaciado, bordes, radios y tipografía.
+
+**Los componentes usan siempre los roles `sizes/…`.**
+
+<Unstyled>
+
+## Espaciado · `sizes/spacing/…`
+Márgenes, rellenos y separación entre elementos. La escala va de 4 en 4 hasta 16, y después 24, 32 y 40.
+
+<SizeScale prefix="sizes/spacing/" kind="spacing" />
+
+## Radios · `sizes/radius/…`
+Desde esquinas rectas (`none`) hasta totalmente redondeado (`200`, para botones tipo píldora).
+
+<SizeScale prefix="sizes/radius/" kind="radius" />
+
+## Grosor de bordes · `sizes/borders/…`
+
+<SizeScale prefix="sizes/borders/" kind="border" />
+
+## Foco
+El anillo de foco usa el color `Color/borders/button/on-button-focus`. Su grosor y su separación del control son `sizes/borders/2`. **El foco no se quita nunca.**
+
+Figma también cita un tamaño mínimo de objetivo táctil de 44 × 44 px (`target/min`), pero todavía no existe como variable. Está en la lista de pendientes.
+
+<FocusExample />
+
+## Escala base · `Size/…`
+Todos los valores disponibles en la colección `Primitive`. Es solo de referencia: no se usa directamente.
+
+<SizeScale prefix="Size/" kind="size" />
+
+</Unstyled>
