@@ -34,6 +34,7 @@
     "oxlint": "^1.94.0",
     "playwright": "latest",
     "react-docgen": "^8.0.2",
+    "remark-gfm": "^4.0.1",
     "storybook": "^11.0.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.4.0",

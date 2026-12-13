@@ -13,14 +13,5 @@ export default definePreview({
        date: /Date$/i,
       },
     },
-    options: {
-      storySort: {
-        order: [
-          'Fundamentos',
-          ['Introducción', 'Color: paleta', 'Color: roles', 'Tipografía', 'Medidas'],
-          '*',
-        ],
-      },
-    },
   },
 });

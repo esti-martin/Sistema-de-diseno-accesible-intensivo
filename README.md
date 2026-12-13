@@ -23,3 +23,11 @@ Para actualizar los tokens tras un cambio en Figma, actualiza `tokens.json` y ej
 ```bash
 npm run tokens
 ```
+
+## Storybook publicado
+
+Storybook se publica en Vercel: https://sistema-de-diseno-accesible-intensi-two.vercel.app
+
+- Cada cambio que entra en `main` se publica automáticamente.
+- Cada pull request recibe su propia vista previa en Vercel.
+- La configuración del despliegue está en `vercel.json`.
