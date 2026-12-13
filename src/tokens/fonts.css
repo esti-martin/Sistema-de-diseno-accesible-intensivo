@@ -1,0 +1,6 @@
+/* Fuentes de los estilos de texto de Figma (Type/font-family/titles y Type/font-family/body),
+ * servidas desde el propio proyecto con Fontsource. Pesos: Regular y Bold. */
+@import '@fontsource/literata/400.css';
+@import '@fontsource/literata/700.css';
+@import '@fontsource/lato/400.css';
+@import '@fontsource/lato/700.css';

@@ -1,0 +1,68 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { figmaUrl } from '../tokens/tokens';
+
+<Meta title="Fundamentos/Introducción" />
+
+# Fundamentos del sistema de diseño Autiblog
+
+Estos son los cimientos sobre los que se construyen todos los componentes: **color**, **tipografía** y **medidas**.
+Todo lo que ves en estas páginas se genera a partir de `src/tokens/tokens.json`, que es la copia en código de las variables de Figma.
+
+## Principios
+
+1. **El diseño es la fuente de verdad y está en Figma.** <a href={figmaUrl}>Abrir la página de Fundamentos en Figma</a>.
+2. **Mismos nombres que en Figma**, en tokens, componentes y propiedades.
+3. **Solo tokens.** Ni colores hexadecimales, ni medidas en `px`, ni nombres de fuente escritos a mano.
+4. **Si el código y Figma no coinciden, se pregunta antes de cambiar nada.**
+
+## Cómo se organizan los tokens
+
+Igual que en Figma, hay dos capas:
+
+| Capa | Colección en Figma | Qué contiene | ¿Se usa en componentes? |
+| --- | --- | --- | --- |
+| **Primitive** | `Primitive` | La paleta (`Color/Brown Rust/500`…), la escala de medidas (`Size/16`…) y las familias y pesos (`Type/…`). | No: solo sirve para dar valor a los roles. |
+| **Alias** | `Alias` | Los roles: para qué sirve cada color (`Color/text/link/default`) o medida (`sizes/spacing/16`). | **Sí, siempre.** |
+
+Además están los **estilos de texto** (`Title XL`, `Body XS`, `Button`…), que combinan familia, peso, tamaño, interlineado y espacio de párrafo.
+
+```
+Primitive  →  Alias  →  Componente
+#a6603a       Color/Brown Rust/500
+              ↳ Color/surface/button/on-button  →  fondo del Botón
+```
+
+## De Figma al código
+
+El nombre de la variable CSS es la ruta de Figma con `/` y espacios cambiados por `-`, en minúsculas. Las erratas de Figma se mantienen para que el nombre coincida 1 a 1.
+
+| En Figma | En CSS |
+| --- | --- |
+| `Color/Brown Rust/500` | `var(--color-brown-rust-500)` |
+| `Color/surface/background/secundary light` | `var(--color-surface-background-secundary-light)` |
+| `sizes/spacing/16` | `var(--sizes-spacing-16)` |
+| Estilo de texto `Title XL` | `class="title-xl"` |
+
+```css
+.mi-componente {
+  padding: var(--sizes-spacing-16);
+  border-radius: var(--sizes-radius-8);
+  background: var(--color-surface-background-primary-light);
+  color: var(--color-text-body-black);
+}
+```
+
+Para actualizar los tokens, cambia primero Figma, actualiza `src/tokens/tokens.json` y ejecuta `npm run tokens`.
+Así se regenera `src/tokens/tokens.css`, que nunca se edita a mano.
+
+## Pendientes detectados en Figma
+
+Al pasar Figma a código han salido estas diferencias. Se han dejado como están en las variables hasta que se decidan en Figma:
+
+- **Marco "Color" desactualizado.** Habla de roles (`color/background/page`, `color/text/primary`, `color/brand`…) y colores (teja, tinta, crema) que no existen como variables. En código se usan las variables `Alias`.
+- **Erratas en nombres:** `secundary light` (en vez de *secondary*) y `succes` (en vez de *success*). También hay mezcla de mayúsculas, como `Color/text/title/Brown`.
+- **Marco "Tipografía":** dice "una sola familia, Inter", pero los estilos usan Literata y Lato. Los interlineados aparecen en % y las variables están en px.
+- **`Body XXS`** usa Inter en Figma y no tiene variables de interlineado ni de espacio de párrafo. En código usa Lato, con las de `Body XS`.
+- **`link`** está enlazado a variables de otra librería (`wp/preset/…`). En código es `Body XS` subrayado.
+- **Marco "Espacio y forma":** cita `space/52`–`space/200`, `radius/control`, `radius/card`, `focus/width`, `focus/offset` y `target/min` (44 px), que no son variables. En código solo existen las variables reales.
+- **Color de foco:** el marco lo pinta en teja, pero la variable es `Color/borders/button/on-button-focus` → `Amaranth/600`.
