@@ -16,10 +16,46 @@
 // No hay excepciones: si hace falta un valor nuevo, se crea primero en Figma y se añade a tokens.json.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync, readdirSync } from 'node:fs';
-import { extname, join, relative, resolve, sep } from 'node:path';
+import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const SCRIPT_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+
+// En modo hook, Claude Code manda por stdin un JSON con la carpeta de la sesión (`cwd`) y, al editar,
+// el fichero (`tool_input.file_path`). $CLAUDE_PROJECT_DIR apunta a la carpeta principal del repo
+// aunque la sesión trabaje en un worktree (.claude/worktrees/…), así que la carpeta que se revisa
+// sale de ese JSON y no de dónde está este script.
+const HOOK_INPUT = process.argv[2] === '--hook' ? readHookInput() : null;
+const ROOT = projectRoot(HOOK_INPUT);
+
+function readHookInput() {
+  try {
+    return JSON.parse(readFileSync(0, 'utf8') || '{}');
+  } catch {
+    return {};
+  }
+}
+
+/** Raíz del repo (o worktree) donde está el fichero editado o la sesión; si no, la de este script. */
+function projectRoot(input) {
+  const file = input?.tool_input?.file_path;
+  const candidates = [file && dirname(resolve(input.cwd ?? '.', file)), input?.cwd];
+  for (const dir of candidates) {
+    if (!dir) continue;
+    let start = dir;
+    while (!existsSync(start) && dirname(start) !== start) start = dirname(start);
+    try {
+      const top = execFileSync('git', ['-C', start, 'rev-parse', '--show-toplevel'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim();
+      if (top && existsSync(join(top, 'src/tokens/tokens.json'))) return resolve(top);
+    } catch {
+      // No es un repo git: se prueba el siguiente candidato.
+    }
+  }
+  return SCRIPT_ROOT;
+}
 const tokens = JSON.parse(readFileSync(join(ROOT, 'src/tokens/tokens.json'), 'utf8'));
 
 // ── Qué ficheros se revisan ──
@@ -299,7 +335,12 @@ async function lintCss(file, text) {
   } catch {
     return [{ file: rel(file), line: 1, rule: 'Stylelint', detail: 'no está instalado: ejecuta npm install.', source: src[0].trim() }];
   }
-  const { results } = await stylelint.lint({ code: text, codeFilename: resolve(ROOT, file), cwd: ROOT });
+  let results;
+  try {
+    ({ results } = await stylelint.lint({ code: text, codeFilename: resolve(ROOT, file), cwd: ROOT }));
+  } catch (error) {
+    return [{ file: rel(file), line: 1, rule: 'Stylelint', detail: `no se ha podido ejecutar: ${error.message}`, source: src[0].trim() }];
+  }
   const result = results[0];
   if (!result || result.ignored) return [];
   return result.warnings
@@ -388,17 +429,10 @@ const runFiles = async (files, read = readFile) => {
 
 // ── Hooks de Claude Code ──
 
-const readStdin = () => {
-  try {
-    return JSON.parse(readFileSync(0, 'utf8') || '{}');
-  } catch {
-    return {};
-  }
-};
 
 /** PreToolUse: calcula cómo quedaría el fichero y bloquea si la edición mete valores en crudo. */
 async function hookPre() {
-  const input = readStdin();
+  const input = HOOK_INPUT;
   const { tool_name: tool, tool_input: args = {} } = input;
   const file = args.file_path;
   if (!file || !isChecked(file)) return 0;
@@ -437,7 +471,7 @@ async function hookPre() {
 
 /** Stop: antes de dar el turno por terminado, revisa todo lo cambiado (también lo escrito por Bash). */
 async function hookStop() {
-  const input = readStdin();
+  const input = HOOK_INPUT;
   const files = changedFiles().filter(isChecked);
   const problems = await checkMany(files);
   if (!problems.length) return 0;
