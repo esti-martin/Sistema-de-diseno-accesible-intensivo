@@ -2,6 +2,7 @@
 // Comprueba que el código solo usa tokens: ni colores ni medidas escritos a mano.
 // Es la única fuente de la regla; la usan los hooks de Claude Code, el pre-commit de git,
 // la GitHub Action, el build de Vercel y la skill codigo-nuevo-componente.
+// En los .css pasa además Stylelint (stylelint.config.mjs) y junta sus errores con los suyos.
 //
 // Uso:
 //   node scripts/check-tokens.mjs                  todos los ficheros del repo
@@ -284,6 +285,53 @@ export function check(file, text, forceKind) {
   });
 }
 
+// ── Stylelint (stylelint.config.mjs) para los .css ──
+
+let stylelint;
+const STYLELINT_EXT = new Set(['.css', '.scss']);
+
+/** Pasa Stylelint por el CSS y devuelve sus errores con el mismo formato que check(). */
+async function lintCss(file, text) {
+  if (!STYLELINT_EXT.has(extname(file))) return [];
+  const src = text.split('\n');
+  try {
+    stylelint ??= (await import('stylelint')).default;
+  } catch {
+    return [{ file: rel(file), line: 1, rule: 'Stylelint', detail: 'no está instalado: ejecuta npm install.', source: src[0].trim() }];
+  }
+  const { results } = await stylelint.lint({ code: text, codeFilename: resolve(ROOT, file), cwd: ROOT });
+  const result = results[0];
+  if (!result || result.ignored) return [];
+  return result.warnings
+    .filter((w) => w.severity === 'error')
+    .map((w) => ({
+      file: rel(file),
+      line: w.line,
+      rule: 'Stylelint',
+      detail: `${w.text.replace(/\s*\([\w/@-]+\)\s*$/, '')} (${w.rule})`,
+      source: (src[w.line - 1] ?? '').trim(),
+      stylelintRule: w.rule,
+    }));
+}
+
+/** check() + Stylelint. Si los dos marcan la misma línea, se deja el mensaje con sugerencia de token
+ *  y se anota qué reglas de Stylelint lo confirman. */
+async function checkFull(file, text) {
+  const own = check(file, text);
+  const fromStylelint = await lintCss(file, text);
+  const byLine = new Map();
+  for (const p of fromStylelint) {
+    if (!byLine.has(p.line)) byLine.set(p.line, new Set());
+    byLine.get(p.line).add(p.stylelintRule);
+  }
+  const ownLines = new Set(own.map((p) => p.line));
+  const tagged = own.map((p) =>
+    byLine.has(p.line) ? { ...p, detail: `${p.detail} [Stylelint: ${[...byLine.get(p.line)].join(', ')}]` } : p,
+  );
+  const extra = fromStylelint.filter((p) => !ownLines.has(p.line)).map(({ stylelintRule: _r, ...p }) => p);
+  return [...tagged, ...extra].sort((a, b) => a.line - b.line);
+}
+
 // ── Listas de ficheros ──
 
 const git = (...args) => {
@@ -330,10 +378,12 @@ const report = (problems, files) => {
   return 1;
 };
 
-const runFiles = (files, read = readFile) => {
+const checkMany = async (files, read = readFile) =>
+  (await Promise.all(files.map((f) => checkFull(f, read(f))))).flat();
+
+const runFiles = async (files, read = readFile) => {
   const list = [...new Set(files)].filter(isChecked);
-  const problems = list.flatMap((f) => check(f, read(f)));
-  return report(problems, list.length);
+  return report(await checkMany(list, read), list.length);
 };
 
 // ── Hooks de Claude Code ──
@@ -347,7 +397,7 @@ const readStdin = () => {
 };
 
 /** PreToolUse: calcula cómo quedaría el fichero y bloquea si la edición mete valores en crudo. */
-function hookPre() {
+async function hookPre() {
   const input = readStdin();
   const { tool_name: tool, tool_input: args = {} } = input;
   const file = args.file_path;
@@ -371,8 +421,8 @@ function hookPre() {
   // Solo cuenta lo que la edición añade; lo que ya estaba lo recoge el hook Stop o el pre-commit.
   const key = (p) => `${p.rule}|${p.detail}|${p.source}`;
   const old = new Map();
-  for (const p of check(file, before)) old.set(key(p), (old.get(key(p)) ?? 0) + 1);
-  const added = check(file, after).filter((p) => {
+  for (const p of await checkFull(file, before)) old.set(key(p), (old.get(key(p)) ?? 0) + 1);
+  const added = (await checkFull(file, after)).filter((p) => {
     const n = old.get(key(p)) ?? 0;
     if (n > 0) {
       old.set(key(p), n - 1);
@@ -386,10 +436,10 @@ function hookPre() {
 }
 
 /** Stop: antes de dar el turno por terminado, revisa todo lo cambiado (también lo escrito por Bash). */
-function hookStop() {
+async function hookStop() {
   const input = readStdin();
   const files = changedFiles().filter(isChecked);
-  const problems = files.flatMap((f) => check(f, readFile(f)));
+  const problems = await checkMany(files);
   if (!problems.length) return 0;
   const message = `Hay valores escritos a mano en ficheros cambiados.\n${format(problems)}\n${FOOTER}`;
   if (input.stop_hook_active) {
@@ -406,15 +456,15 @@ function hookStop() {
 
 const argv = process.argv.slice(2);
 let code;
-if (argv[0] === '--hook') code = argv[1] === 'stop' ? hookStop() : hookPre();
+if (argv[0] === '--hook') code = await (argv[1] === 'stop' ? hookStop() : hookPre());
 else if (argv[0] === '--staged') {
   const staged = lines(git('diff', '--cached', '--name-only', '--diff-filter=ACMR'));
-  code = runFiles(staged, (f) => git('show', `:${f}`));
-} else if (argv[0] === '--changed') code = runFiles(changedFiles());
-else if (argv.length) code = runFiles(argv.flatMap(walk));
+  code = await runFiles(staged, (f) => git('show', `:${f}`));
+} else if (argv[0] === '--changed') code = await runFiles(changedFiles());
+else if (argv.length) code = await runFiles(argv.flatMap(walk));
 else {
   // Sin git (p. ej. algunos builds de Vercel) se recorre la carpeta entera.
   const tracked = lines(git('ls-files', '--cached', '--others', '--exclude-standard'));
-  code = runFiles(tracked.length ? tracked : walk('.'));
+  code = await runFiles(tracked.length ? tracked : walk('.'));
 }
 process.exit(code);

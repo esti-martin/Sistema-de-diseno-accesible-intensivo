@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint && npm run lint:tokens",
+    "lint": "oxlint && npm run lint:css && npm run lint:tokens",
     "lint:tokens": "node scripts/check-tokens.mjs",
+    "lint:css": "stylelint \"**/*.{css,scss}\" --allow-empty-input",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
@@ -38,6 +39,9 @@
     "react-docgen": "^8.0.2",
     "remark-gfm": "^4.0.1",
     "storybook": "^11.0.5",
+    "stylelint": "^18.2.0",
+    "stylelint-declaration-strict-value": "^1.13.0",
+    "stylelint-value-no-unknown-custom-properties": "^6.1.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.4.0",
     "vitest": "latest"
