@@ -9,7 +9,7 @@ Receta para crear una componente con el mismo patrón que Botón, Enlaces, NavIt
 
 ## Reglas que no se negocian
 
-- **Figma es la fuente de verdad** y se usan sus nombres tal cual, erratas incluidas (`secundary`, `succes`). Ver [references/nombres.md](references/nombres.md).
+- **Figma es la fuente de verdad** y se usan sus nombres tal cual (las erratas se corrigen primero en Figma). Ver [references/nombres.md](references/nombres.md).
 - **Solo tokens.** Todo relleno, trazo, padding, gap, radio y texto de la componente queda enlazado a una variable de la colección `Alias` o a un estilo de texto local. Nunca un hex, unos px escritos a mano ni una fuente suelta. Si falta un token, **para y pregunta**; no lo crees por tu cuenta. En la ficha, los textos siguen la misma regla. La única excepción son los colores de anotación de la plantilla (ver `ficha.md`).
 - **Si lo que se pide choca con lo que ya hay en Figma, pregunta antes de cambiar nada.** No toques componentes ni fichas que ya existan.
 
@@ -65,6 +65,7 @@ En la página `05 Componentes`, dentro de la sección `Componentes` (ver `ids.md
 - El foco visible se pinta con los mismos tokens que el `Button` (lee sus variantes `Status=Focus` como referencia): anillo `Color/borders/button/on-button-focus` de `sizes/borders/2`, separado del control con padding `sizes/spacing/2`.
 - Las sombras se aplican con un **estilo de efecto local** (`Shadow S`, `Shadow S hover`, `Shadow inner`, `Shadow L`) y `setEffectStyleIdAsync`, nunca con un efecto suelto. Si hace falta una sombra nueva, para y pregunta.
 - Si la componente tiene un estado deshabilitado, se llama `Disabled`.
+- Si se puede pulsar, enlaza `minHeight` y `minWidth` de la parte pulsable (no del marco del anillo de foco) a `sizes/target/min` (44 px). Solo los enlaces dentro de un texto están exentos.
 - Añade las propiedades aprobadas con `addComponentProperty` (`Text` de tipo TEXT y el resto) y enlázalas a las capas.
 - Ordena las variantes en rejilla: filas por `Type` y columnas por `Status`, como el `Button`.
 - Pon una `description` en el set con una frase de propósito y "Ficha: página > Nombre".
