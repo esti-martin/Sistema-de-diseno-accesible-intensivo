@@ -1,0 +1,4 @@
+#!/bin/sh
+# Impide el commit si lo preparado tiene colores o medidas escritos a mano (ver AGENTS.md).
+# Se activa solo con `npm install` (script "prepare": git config core.hooksPath .githooks).
+exec node "$(git rev-parse --show-toplevel)/scripts/check-tokens.mjs" --staged
