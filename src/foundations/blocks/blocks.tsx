@@ -95,7 +95,7 @@ const td: CSSProperties = { padding: gap('8'), borderBlockEnd: border, verticalA
 
 const Level = ({ ratio, large }: { ratio: number; large: boolean }) => {
   const level = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? (large ? 'AA' : 'AA grande') : 'No cumple';
-  const state = ratio >= 4.5 || (large && ratio >= 3) ? 'succes' : ratio >= 3 ? 'warning' : 'error';
+  const state = ratio >= 4.5 || (large && ratio >= 3) ? 'success' : ratio >= 3 ? 'warning' : 'error';
   return (
     <span
       className="body-xxs"

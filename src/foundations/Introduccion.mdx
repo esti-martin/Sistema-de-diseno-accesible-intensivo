@@ -34,12 +34,12 @@ Primitive  →  Alias  →  Componente
 
 ## De Figma al código
 
-El nombre de la variable CSS es la ruta de Figma con `/` y espacios cambiados por `-`, en minúsculas. Las erratas de Figma se mantienen para que el nombre coincida 1 a 1.
+El nombre de la variable CSS es la ruta de Figma con `/` y espacios cambiados por `-`, en minúsculas. Los nombres coinciden 1 a 1 con Figma; si hay una errata, se corrige primero en Figma.
 
 | En Figma | En CSS |
 | --- | --- |
 | `Color/Brown Rust/500` | `var(--color-brown-rust-500)` |
-| `Color/surface/background/secundary light` | `var(--color-surface-background-secundary-light)` |
+| `Color/surface/background/secondary light` | `var(--color-surface-background-secondary-light)` |
 | `sizes/spacing/16` | `var(--sizes-spacing-16)` |
 | Estilo de texto `Title XL` | `class="title-xl"` |
 | Estilo de efecto `Shadow S` | `box-shadow: var(--shadow-s)` |
@@ -58,10 +58,9 @@ Así se regenera `src/tokens/tokens.css`, que nunca se edita a mano.
 
 ## Pendientes detectados en Figma
 
-Al pasar Figma a código han salido estas diferencias. Se han dejado como están en las variables hasta que se decidan en Figma:
+No hay diferencias abiertas entre Figma y el código. Las últimas se corrigieron el 14-12-2026:
 
-- **Marco "Color" desactualizado.** Habla de roles (`color/background/page`, `color/text/primary`, `color/brand`…) y colores (teja, tinta, crema) que no existen como variables. En código se usan las variables `Alias`.
-- **Erratas en nombres:** `secundary light` (en vez de *secondary*) y `succes` (en vez de *success*). También hay mezcla de mayúsculas, como `Color/text/title/Brown`.
-- **Marco "Tipografía":** dice "una sola familia, Inter", pero los estilos usan Literata y Lato. Los interlineados aparecen en % y las variables están en px.
-- **`Body XXS`** usa Inter en Figma y no tiene variables de interlineado ni de espacio de párrafo. En código usa Lato, con las de `Body XS`.
-- **`link`** está enlazado a variables de otra librería (`wp/preset/…`). En código es `Body XS` subrayado.
+- Erratas en las variables: `secondary light`, `success` y `Color/text/title/brown`.
+- `Body XXS` usa Lato y tiene sus propias variables de interlineado (21 px, 150 %) y de espacio de párrafo.
+- Los estilos `Link` y `Link button` usan solo variables del proyecto.
+- Fundamentos: el marco "Color" se ha quitado (los roles están en *Roles de color* y en las tablas de variables) y el de "Tipografía" muestra los 15 estilos reales.

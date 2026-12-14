@@ -3,7 +3,7 @@
 ## Reglas del sistema de diseño
 
 - **El diseño es la fuente de verdad y está en Figma**: [Autiblog – Curso Diseño Accesible](https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/Autiblog---Curso-Dise%C3%B1o-Accesible--Esti-?node-id=10-1169). Los tokens salen de sus variables (colecciones `Primitive` y `Alias`) y de sus estilos de texto.
-- **Usamos siempre los mismos nombres que en Figma**, tanto en los tokens como en los componentes y en sus propiedades. Erratas incluidas (`secundary`, `succes`): se corrigen primero en Figma y luego en el código.
+- **Usamos siempre los mismos nombres que en Figma**, tanto en los tokens como en los componentes y en sus propiedades. Si aparece una errata, se corrige primero en Figma y luego en el código.
   - Conversión a variable CSS: la ruta de Figma con `/` y espacios cambiados por `-`, en minúsculas. `Color/Brown Rust/500` → `--color-brown-rust-500`; `sizes/spacing/16` → `--sizes-spacing-16`.
   - Los estilos de texto se usan como clase: `Title XL` → `.title-xl`.
   - Los estilos de efecto (sombras) se usan como variable: `Shadow S` → `box-shadow: var(--shadow-s)`.

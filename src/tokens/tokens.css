@@ -93,6 +93,7 @@
   --size-14: 14px;
   --size-16: 16px;
   --size-20: 20px;
+  --size-21: 21px;
   --size-24: 24px;
   --size-32: 32px;
   --size-40: 40px;
@@ -113,7 +114,7 @@
   /* ── Alias (roles) ── */
   --color-surface-background-neutral: var(--color-black-0);
   --color-surface-background-primary-light: var(--color-brown-rust-25);
-  --color-surface-background-secundary-light: var(--color-amaranth-25);
+  --color-surface-background-secondary-light: var(--color-amaranth-25);
   --color-surface-background-primary-dark: var(--color-brown-rust-500);
   --color-surface-background-secondary-dark: var(--color-chambray-500);
   --color-surface-button-on-button: var(--color-brown-rust-500);
@@ -121,9 +122,9 @@
   --color-surface-button-on-button-active: var(--color-brown-rust-900);
   --color-surface-button-on-button-disabled: var(--color-black-500);
   --color-surface-button-on-button-secondary: var(--color-brown-rust-25);
-  --color-surface-states-succes-default: var(--color-success-500);
-  --color-surface-states-succes-dark: var(--color-success-900);
-  --color-surface-states-succes-light: var(--color-success-100);
+  --color-surface-states-success-default: var(--color-success-500);
+  --color-surface-states-success-dark: var(--color-success-900);
+  --color-surface-states-success-light: var(--color-success-100);
   --color-surface-states-warning-default: var(--color-warning-500);
   --color-surface-states-warning-dark: var(--color-warning-900);
   --color-surface-states-warning-light: var(--color-warning-100);
@@ -153,9 +154,9 @@
   --color-text-states-hover: var(--color-brown-rust-900);
   --color-text-states-active: var(--color-brown-rust-800);
   --color-text-states-visited: var(--color-chambray-500);
-  --color-text-states-succes-default: var(--color-success-500);
-  --color-text-states-succes-dark: var(--color-success-900);
-  --color-text-states-succes-light: var(--color-success-100);
+  --color-text-states-success-default: var(--color-success-500);
+  --color-text-states-success-dark: var(--color-success-900);
+  --color-text-states-success-light: var(--color-success-100);
   --color-text-states-warning-default: var(--color-warning-500);
   --color-text-states-warning-dark: var(--color-warning-900);
   --color-text-states-warning-light: var(--color-warning-100);
@@ -176,9 +177,9 @@
   --color-icons-default-secondary: var(--color-chambray-500);
   --color-icons-default-black: var(--color-black-900);
   --color-icons-default-light-black: var(--color-black-700);
-  --color-icons-states-succes-default: var(--color-success-500);
-  --color-icons-states-succes-dark: var(--color-success-900);
-  --color-icons-states-succes-light: var(--color-success-100);
+  --color-icons-states-success-default: var(--color-success-500);
+  --color-icons-states-success-dark: var(--color-success-900);
+  --color-icons-states-success-light: var(--color-success-100);
   --color-icons-states-warning-default: var(--color-warning-500);
   --color-icons-states-warning-dark: var(--color-warning-900);
   --color-icons-states-warning-light: var(--color-warning-100);
@@ -202,9 +203,9 @@
   --color-borders-input-hover: var(--color-brown-rust-900);
   --color-borders-input-active: var(--color-brown-rust-900);
   --color-borders-input-disabled: var(--color-black-100);
-  --color-borders-states-succes-default: var(--color-success-500);
-  --color-borders-states-succes-dark: var(--color-success-900);
-  --color-borders-states-succes-light: var(--color-success-100);
+  --color-borders-states-success-default: var(--color-success-500);
+  --color-borders-states-success-dark: var(--color-success-900);
+  --color-borders-states-success-light: var(--color-success-100);
   --color-borders-states-warning-default: var(--color-warning-500);
   --color-borders-states-warning-dark: var(--color-warning-900);
   --color-borders-states-warning-light: var(--color-warning-100);
@@ -259,6 +260,7 @@
   --sizes-type-font-size-titles-m: var(--size-32);
   --sizes-type-font-size-titles-l: var(--size-52);
   --sizes-type-font-size-titles-xl: var(--size-64);
+  --sizes-type-line-height-body-xxs: var(--size-21);
   --sizes-type-line-height-body-xs: var(--size-24);
   --sizes-type-line-height-body-s: var(--size-32);
   --sizes-type-line-height-body-m: var(--size-40);
@@ -269,6 +271,7 @@
   --sizes-type-line-height-titles-m: var(--size-40);
   --sizes-type-line-height-titles-l: var(--size-64);
   --sizes-type-line-height-titles-xl: var(--size-76);
+  --sizes-type-paragraph-space-body-xxs: var(--size-8);
   --sizes-type-paragraph-space-body-xs: var(--size-8);
   --sizes-type-paragraph-space-body-s: var(--size-12);
   --sizes-type-paragraph-space-body-m: var(--size-16);
@@ -372,8 +375,8 @@
   font-family: var(--type-font-family-body);
   font-weight: var(--type-font-weight-regular);
   font-size: var(--sizes-type-font-size-body-xxs);
-  line-height: var(--sizes-type-line-height-body-xs);
-  margin-block: 0 var(--sizes-type-paragraph-space-body-xs);
+  line-height: var(--sizes-type-line-height-body-xxs);
+  margin-block: 0 var(--sizes-type-paragraph-space-body-xxs);
 }
 
 .outstanding-xs {

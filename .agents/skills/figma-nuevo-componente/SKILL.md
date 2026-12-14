@@ -9,7 +9,7 @@ Receta para crear una componente con el mismo patrón que Botón, Enlaces, NavIt
 
 ## Reglas que no se negocian
 
-- **Figma es la fuente de verdad** y se usan sus nombres tal cual, erratas incluidas (`secundary`, `succes`). Ver [references/nombres.md](references/nombres.md).
+- **Figma es la fuente de verdad** y se usan sus nombres tal cual (las erratas se corrigen primero en Figma). Ver [references/nombres.md](references/nombres.md).
 - **Solo tokens.** Todo relleno, trazo, padding, gap, radio y texto de la componente queda enlazado a una variable de la colección `Alias` o a un estilo de texto local. Nunca un hex, unos px escritos a mano ni una fuente suelta. Si falta un token, **para y pregunta**; no lo crees por tu cuenta. En la ficha, los textos siguen la misma regla. La única excepción son los colores de anotación de la plantilla (ver `ficha.md`).
 - **Si lo que se pide choca con lo que ya hay en Figma, pregunta antes de cambiar nada.** No toques componentes ni fichas que ya existan.
 
