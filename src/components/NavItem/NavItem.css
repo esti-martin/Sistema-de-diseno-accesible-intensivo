@@ -1,0 +1,159 @@
+/* NavItem. Tokens leídos de las variables enlazadas en el set `NavItem` de Figma (5:1389). */
+
+.ab-nav-item {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ab-nav-item__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sizes-spacing-8);
+  /* Área táctil (WCAG 2.5.8): sizes/target/min en la parte pulsable. */
+  min-block-size: var(--sizes-target-min);
+  min-inline-size: var(--sizes-target-min);
+  padding-block: var(--sizes-spacing-8);
+  padding-inline: var(--sizes-spacing-16);
+  color: var(--color-text-button-on-button-default-dark);
+  text-decoration: none;
+}
+
+/* El texto salta de línea; nunca se trunca. */
+.ab-nav-item__text {
+  position: relative;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ab-nav-item__icon {
+  display: inline-flex;
+  color: var(--color-icons-button-on-button-primary-dark);
+}
+
+/* ── Barra inferior de Hover y Active (Text e Icon) ──
+   En Figma es un trazo interior de sizes/borders/4: se pinta encima, sin mover el contenido. */
+
+.ab-nav-item__link::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--sizes-borders-4);
+  background: transparent;
+  pointer-events: none;
+}
+
+/* ── Foco: anillo de sizes/borders/2, separado sizes/spacing/2 y con radio sizes/radius/8, como en Figma ── */
+
+.ab-nav-item__link::after {
+  content: '';
+  position: absolute;
+  display: none;
+  inset: calc(-1 * (var(--sizes-spacing-2) + var(--sizes-borders-2)));
+  border: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
+  border-radius: var(--sizes-radius-8);
+  pointer-events: none;
+}
+
+/* Solo se quita el outline del navegador cuando se ve el anillo de ::after. */
+.ab-nav-item__link:focus-visible {
+  outline: none; /* sustituido por el anillo de ::after */
+}
+
+.ab-nav-item__link:focus-visible::after {
+  display: block;
+}
+
+/* ── Text e Icon ── */
+
+.ab-nav-item__link[data-type='Icon'] {
+  padding: 0;
+}
+
+.ab-nav-item__link:is([data-type='Text'], [data-type='Icon']):hover:not([aria-current='page']) {
+  color: var(--color-text-button-on-button-default-colored);
+}
+
+.ab-nav-item__link:is([data-type='Text'], [data-type='Icon']):hover:not([aria-current='page'])::before {
+  background: var(--color-borders-button-on-button-secondary-default);
+}
+
+.ab-nav-item__link[data-type='Icon']:hover:not([aria-current='page']) .ab-nav-item__icon {
+  color: var(--color-icons-button-on-button-secondary-default);
+}
+
+/* Página actual: color y barra, nunca solo el color (WCAG 1.4.1). */
+.ab-nav-item__link:is([data-type='Text'], [data-type='Icon'])[aria-current='page'] {
+  color: var(--color-text-button-on-button-active-colored);
+}
+
+.ab-nav-item__link:is([data-type='Text'], [data-type='Icon'])[aria-current='page']::before {
+  background: var(--color-borders-button-on-button-primary-active);
+}
+
+.ab-nav-item__link[data-type='Icon'][aria-current='page'] .ab-nav-item__icon {
+  color: var(--color-icons-button-on-button-active);
+}
+
+/* ── CTA ── */
+
+.ab-nav-item__link[data-type='CTA'] {
+  padding-inline: var(--sizes-spacing-24);
+  border-radius: var(--sizes-radius-40);
+  background: var(--color-surface-button-on-button);
+  color: var(--color-text-button-on-button-default-light);
+  box-shadow: var(--shadow-s);
+}
+
+.ab-nav-item__link[data-type='CTA']:hover:not([aria-current='page']) {
+  background: var(--color-surface-button-on-button-hover);
+  box-shadow: var(--shadow-s-hover);
+}
+
+/* Página actual: fondo más oscuro, sombra interior y barra bajo el texto. */
+.ab-nav-item__link[data-type='CTA'][aria-current='page'] {
+  background: var(--color-surface-button-on-button-active);
+  box-shadow: var(--shadow-inner);
+}
+
+.ab-nav-item__link[data-type='CTA'] .ab-nav-item__text::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--sizes-borders-4);
+  background: transparent;
+  pointer-events: none;
+}
+
+.ab-nav-item__link[data-type='CTA'][aria-current='page'] .ab-nav-item__text::before {
+  background: var(--color-borders-button-on-button-primary-light);
+}
+
+/* ── Colores forzados (alto contraste de Windows) ── */
+
+@media (forced-colors: active) {
+  .ab-nav-item__link[data-type='CTA'] {
+    border: var(--sizes-borders-1) solid LinkText;
+  }
+
+  .ab-nav-item__link:focus-visible::after {
+    border-color: Highlight;
+  }
+
+  /* Las barras son fondos: se les quita el ajuste automático para que no desaparezcan. */
+  .ab-nav-item__link::before,
+  .ab-nav-item__text::before {
+    forced-color-adjust: none;
+  }
+
+  .ab-nav-item__link:not([data-type='CTA']):hover:not([aria-current='page'])::before,
+  .ab-nav-item__link:not([data-type='CTA'])[aria-current='page']::before,
+  .ab-nav-item__link[data-type='CTA'][aria-current='page'] .ab-nav-item__text::before {
+    background: LinkText;
+  }
+}
