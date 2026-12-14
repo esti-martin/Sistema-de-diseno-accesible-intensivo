@@ -38,6 +38,7 @@ src/docs/blocks.tsx     bloques de documentación compartidos (ver docs.md)
 |---|---|---|
 | `Button` | `type` (variante de Figma) frente al `type` nativo de `<button>` | `type` es la variante y `htmlType` el atributo nativo, por defecto `'button'` (14-12-2026) |
 | `Link` | `type` (variante de Figma) frente al `type` nativo de `<a>` (tipo MIME) | `type` es la variante; el atributo nativo no se expone (14-12-2026) |
+| `NavItem` | `type` (variante de Figma) frente al `type` nativo de `<a>` (tipo MIME) | `type` es la variante; el `type` nativo de `<a>` no se expone (14-12-2026) |
 
 ## La componente (`.tsx`)
 

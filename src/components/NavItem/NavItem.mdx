@@ -1,0 +1,280 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import {
+  ApgLink,
+  AriaTable,
+  ContrastTable,
+  DoDont,
+  KeyboardTable,
+  Note,
+  TokenTable,
+  WcagTable,
+  WhenToUse,
+} from '../../docs/blocks';
+import * as NavItemStories from './NavItem.stories';
+
+<Meta of={NavItemStories} />
+
+# Elementos de menú
+
+El componente NavItem representa cada opción o enlace individual dentro de las estructuras de navegación principales del producto: cabeceras, barras laterales y pies de página. Indica, visualmente y en el código, en qué página está la persona usuaria.
+
+<a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=5-1389">Ver el set NavItem en Figma</a> · <ApgLink pattern="Link" slug="link" />
+
+<Canvas of={NavItemStories.TecladoShiftTab} />
+
+```tsx
+import { NavItem } from '../components/NavItem';
+
+<nav aria-label="Principal">
+  <ul>
+    <NavItem href="/inicio">Inicio</NavItem>
+    <NavItem href="/tienda" current>Tienda</NavItem>
+    <NavItem type="Icon" href="/carrito" icon={<Carrito />} aria-label="Carrito" />
+    <NavItem type="CTA" href="/suscripcion">Suscríbete</NavItem>
+  </ul>
+</nav>
+```
+
+## Cuándo usarlo
+
+<WhenToUse
+  yes={[
+    'Para definir los enlaces principales en la barra de navegación superior (<header>).',
+    'Para indicar visualmente y por código en qué sección del sitio se encuentra la persona.',
+  ]}
+  no={[
+    'Dentro de párrafos de texto, artículos o tarjetas: usa Link.',
+    'Para abrir modales, ejecutar procesos o enviar formularios: usa Button.',
+  ]}
+/>
+
+<Note>
+  A diferencia de Link y de Button, NavItem está diseñado exclusivamente para articular la navegación de la
+  interfaz. Es un `<li>` con un enlace dentro: va siempre en un `<ul>` dentro de un `<nav>` con nombre.
+</Note>
+
+## Variantes
+
+Se eligen con la prop `type`, que es la propiedad `Type` de Figma.
+
+### Text
+
+La opción de menú habitual: una o dos palabras.
+
+<Canvas of={NavItemStories.Text} />
+
+### Icon
+
+Solo icono, para destinos muy reconocibles como el carrito. **Obligatorio `aria-label`**: TypeScript da un error si falta.
+
+<Canvas of={NavItemStories.Icon} />
+
+### CTA
+
+La opción destacada del menú, con aspecto de botón. Sigue siendo un enlace: lleva a otra página.
+
+<Canvas of={NavItemStories.CTA} />
+
+## Do and don't
+
+<DoDont
+  dos={[
+    'Envolver los NavItem dentro de una lista (<ul> / <li>) integrada en una región <nav>.',
+    'Marcar la página activa con la prop current, que pone aria-current="page" en el <a>.',
+    'Asignar una etiqueta accesible clara mediante aria-label en la variante Icon.',
+    'Acompañar el estado Active con un indicador gráfico además del color: la barra inferior.',
+    'Mantener el foco visible con un contraste no textual de al menos 3:1 respecto al fondo.',
+  ]}
+  donts={[
+    'Colocar NavItem sueltos en contenedores <div> sin estructura semántica de lista y navegación.',
+    'Usar disabled o una clase inactive para ocultar o deshabilitar el ítem de la página actual.',
+    'Dejar la variante de solo icono sin texto alternativo para tecnologías de asistencia.',
+    'Confiar únicamente en el cambio de color para marcar la opción activa del menú.',
+    'Eliminar el anillo de foco.',
+  ]}
+/>
+
+## Anatomía
+
+1. **Elemento de lista:** el `<li>`. Da la posición en la lista («2 de 5»).
+2. **Área de interacción:** el `<a href>`. Lleva el área táctil mínima, el fondo (CTA) y la barra inferior.
+3. **Texto** (Text y CTA): una o dos palabras, con el estilo de texto `Button`. Es el nombre accesible.
+4. **Icono** (Icon): decorativo, con `aria-hidden="true"`. El nombre lo da `aria-label`.
+5. **Anillo de foco:** solo con el foco de teclado. Está fuera del enlace y no ocupa sitio.
+
+## Propiedades
+
+<ArgTypes of={NavItemStories} />
+
+`onClick`, `target`, `rel` y el resto de atributos del `<a>` también se aceptan y llegan tal cual al DOM. El atributo nativo `type` de `<a>` no se expone: `type` es la variante de Figma.
+
+## Estados
+
+| Estado | Cuándo | Cómo se ve |
+| --- | --- | --- |
+| Default | En reposo | El de cada variante |
+| Hover | El puntero está encima | Text e Icon: color de acento y barra inferior de `sizes/borders/4`. CTA: fondo más oscuro y sombra `Shadow S hover` |
+| Focus | Foco de teclado | Anillo de 2, separado 2 del enlace |
+| Active | Es la página actual (`current`) | Text e Icon: color oscuro y barra inferior. CTA: fondo más oscuro, sombra interior y barra bajo el texto. Con el puntero encima no cambia |
+| ActiveFocus | Página actual con el foco de teclado | Active y el anillo de foco a la vez |
+
+Hover no tiene historia, porque Storybook no lo puede forzar sin un addon. Pasa el puntero por encima de cualquier ejemplo para verlo.
+
+<Canvas of={NavItemStories.TextActive} />
+
+<Canvas of={NavItemStories.IconActive} />
+
+<Canvas of={NavItemStories.CTAActive} />
+
+<Canvas of={NavItemStories.Focus} />
+
+<Canvas of={NavItemStories.ActiveFocus} />
+
+## Tokens
+
+<TokenTable
+  part="Área de interacción"
+  rows={[
+    { property: 'Alto y ancho mínimos', token: 'sizes/target/min' },
+    { property: 'Padding vertical', token: 'sizes/spacing/8' },
+    { property: 'Padding horizontal (Text)', token: 'sizes/spacing/16' },
+    { property: 'Padding horizontal (CTA)', token: 'sizes/spacing/24' },
+    { property: 'Separación', token: 'sizes/spacing/8' },
+    { property: 'Grosor de la barra inferior', token: 'sizes/borders/4' },
+  ]}
+/>
+
+<TokenTable part="Texto" rows={[{ property: 'Estilo de texto', token: 'Button' }]} />
+
+<TokenTable
+  part="Text e Icon"
+  rows={[
+    { property: 'Texto', token: 'Color/text/button/on-button-default-dark' },
+    { property: 'Icono', token: 'Color/icons/button/on-button-primary-dark' },
+    { property: 'Texto en Hover', token: 'Color/text/button/on-button-default-colored' },
+    { property: 'Icono en Hover', token: 'Color/icons/button/on-button-secondary-default' },
+    { property: 'Barra en Hover', token: 'Color/borders/button/on-button-secondary-default' },
+    { property: 'Texto en Active', token: 'Color/text/button/on-button-active-colored' },
+    { property: 'Icono en Active', token: 'Color/icons/button/on-button-active' },
+    { property: 'Barra en Active', token: 'Color/borders/button/on-button-primary-active' },
+  ]}
+/>
+
+<TokenTable
+  part="CTA"
+  rows={[
+    { property: 'Fondo', token: 'Color/surface/button/on-button' },
+    { property: 'Fondo en Hover', token: 'Color/surface/button/on-button-hover' },
+    { property: 'Fondo en Active', token: 'Color/surface/button/on-button-active' },
+    { property: 'Texto', token: 'Color/text/button/on-button-default-light' },
+    { property: 'Barra bajo el texto en Active', token: 'Color/borders/button/on-button-primary-light' },
+    { property: 'Radio', token: 'sizes/radius/40' },
+    { property: 'Sombra', token: 'Shadow S' },
+    { property: 'Sombra en Hover', token: 'Shadow S hover' },
+    { property: 'Sombra en Active', token: 'Shadow inner' },
+  ]}
+/>
+
+<TokenTable
+  part="Anillo de foco"
+  rows={[
+    { property: 'Color', token: 'Color/borders/button/on-button-focus' },
+    { property: 'Grosor', token: 'sizes/borders/2' },
+    { property: 'Separación', token: 'sizes/spacing/2' },
+    { property: 'Radio', token: 'sizes/radius/8' },
+  ]}
+/>
+
+## Accesibilidad
+
+<ApgLink pattern="Link" slug="link" />
+
+Cada NavItem es un enlace nativo dentro de un landmark de navegación ([Landmarks](https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/)). No es un `role="menu"`: ese patrón es para menús de aplicación, y una navegación de sitio no lo necesita.
+
+### Teclado
+
+<KeyboardTable
+  rows={[
+    { keys: ['Tab'], action: 'Traslada el foco al NavItem siguiente, siguiendo el orden del DOM.' },
+    { keys: ['Shift + Tab'], action: 'Traslada el foco al NavItem anterior.' },
+    { keys: ['Enter'], action: 'Navega a la URL del href.' },
+    { keys: ['Espacio'], action: 'No activa el enlace: desplaza la página, como cualquier enlace nativo.' },
+  ]}
+/>
+
+<Note>
+  Las flechas no se usan: en la APG son opcionales para una navegación de sitio y, si se añadieran algún día,
+  serían de la componente Nav, no de cada NavItem.
+</Note>
+
+### Roles, estados y propiedades
+
+<AriaTable
+  rows={[
+    { attribute: 'role="listitem"', element: '<li>', value: 'Nativo', note: 'Da la posición en la lista.' },
+    { attribute: 'role="link"', element: '<a href>', value: 'Nativo', note: 'No hace falta escribirlo.' },
+    { attribute: 'aria-current', element: '<a>', value: 'page', note: 'Prop current. Sin current no se pone el atributo.' },
+    { attribute: 'aria-label', element: '<a>', value: 'Texto descriptivo', note: 'Obligatorio en la variante Icon. En las demás, no se usa.' },
+    { attribute: 'aria-hidden="true"', element: 'icono', value: 'Siempre', note: 'El icono es decorativo.' },
+  ]}
+/>
+
+### Foco
+
+El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2` del enlace, con radio `sizes/radius/8`. Con el ratón no aparece (`:focus-visible`). El anillo no se quita nunca. El orden del foco es el del DOM.
+
+### Nombre accesible y lectores de pantalla
+
+- **Text y CTA:** el nombre es el texto visible, sin `aria-label`, para que funcione el control por voz.
+- **Icon:** el nombre es el `aria-label`, en el idioma de la página.
+- Al recibir el foco, NVDA, VoiceOver y TalkBack anuncian el nombre, el rol, si es la página actual y la posición: «Tienda, enlace, página actual, 2 de 5».
+
+### Contraste
+
+<ContrastTable
+  rows={[
+    { label: 'Texto de Text', fg: 'Color/text/button/on-button-default-dark', bg: 'Color/surface/background/neutral', min: 4.5 },
+    { label: 'Texto de Text en Hover', fg: 'Color/text/button/on-button-default-colored', bg: 'Color/surface/background/neutral', min: 4.5 },
+    { label: 'Texto de Text en Active', fg: 'Color/text/button/on-button-active-colored', bg: 'Color/surface/background/neutral', min: 4.5 },
+    { label: 'Texto de CTA', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button', min: 4.5 },
+    { label: 'Texto de CTA en Hover', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button-hover', min: 4.5 },
+    { label: 'Texto de CTA en Active', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button-active', min: 4.5 },
+    { label: 'Icono', fg: 'Color/icons/button/on-button-primary-dark', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Barra en Hover', fg: 'Color/borders/button/on-button-secondary-default', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Barra en Active', fg: 'Color/borders/button/on-button-primary-active', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Barra de CTA en Active', fg: 'Color/borders/button/on-button-primary-light', bg: 'Color/surface/button/on-button-active', min: 3 },
+    { label: 'Anillo de foco sobre la página', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/neutral', min: 3 },
+  ]}
+/>
+
+### Área táctil
+
+Todas las variantes miden al menos `sizes/target/min` de alto y de ancho, también la de solo icono. Cumple el criterio 2.5.8 (24×24) y la recomendación de 44×44.
+
+### Criterios WCAG 2.2
+
+<WcagTable
+  rows={[
+    { id: '1.3.1', name: 'Información y relaciones', slug: 'info-and-relationships', how: '<nav>, <ul>, <li> y <a href> nativos.', check: 'auto' },
+    { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'Active y Hover añaden una barra, no solo color.', check: 'manual' },
+    { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 4,5:1 o más en todos los estados.', check: 'auto' },
+    { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea; nunca se trunca.', check: 'manual' },
+    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Icono, barras y anillo de foco a 3:1 o más.', check: 'auto' },
+    { id: '1.4.12', name: 'Espaciado del texto', slug: 'text-spacing', how: 'Sin alturas fijas en el texto.', check: 'manual' },
+    { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Tab llega y Enter navega.', check: 'auto' },
+    { id: '2.4.3', name: 'Orden del foco', slug: 'focus-order', how: 'Orden del DOM, sin tabindex.', check: 'auto' },
+    { id: '2.4.7', name: 'Foco visible', slug: 'focus-visible', how: 'Anillo :focus-visible con tokens.', check: 'auto' },
+    { id: '2.4.11', name: 'Foco no tapado', slug: 'focus-not-obscured-minimum', how: 'Depende de la página: nada fijo encima del menú.', check: 'manual' },
+    { id: '2.5.3', name: 'Etiqueta en el nombre', slug: 'label-in-name', how: 'El nombre es el texto visible; aria-label solo en Icon.', check: 'auto' },
+    { id: '2.5.8', name: 'Tamaño del objetivo', slug: 'target-size-minimum', how: 'Mínimo sizes/target/min.', check: 'auto' },
+    { id: '4.1.2', name: 'Nombre, función y valor', slug: 'name-role-value', how: 'Rol de enlace nativo y aria-current="page".', check: 'auto' },
+  ]}
+/>
+
+### Comprobaciones manuales
+
+- [ ] NVDA + Firefox: «Tienda, enlace, página actual, 2 de 5»; en Icon, «Carrito, enlace».
+- [ ] VoiceOver + Safari: lo mismo, con «página actual» en el enlace activo.
+- [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y no se corta.
+- [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
+- [ ] Colores forzados (alto contraste de Windows): se ven la barra de la página actual, el borde de CTA y el foco.
