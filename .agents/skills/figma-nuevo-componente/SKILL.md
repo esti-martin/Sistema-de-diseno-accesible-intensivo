@@ -42,7 +42,7 @@ Pide lo que falte con `AskUserQuestion`:
 2. Su propósito y en qué se diferencia de las componentes cercanas (por ejemplo, Botón frente a Enlace).
 3. Sus variantes:
    - los valores de `Type` (si tiene tipos);
-   - los de `Status`, usando por defecto los ya existentes: `Default`, `Hover`, `Focus`, y `Active` y `ActiveFocus` si es seleccionable.
+   - los de `Status`, usando por defecto los ya existentes: `Default`, `Hover`, `Focus`, `Active` y `ActiveFocus` si es seleccionable, y `Disabled` si se puede deshabilitar.
 4. Otras propiedades: texto (`Text`), booleanas, de intercambio de instancia (icono).
 5. Los tokens de color, de medida y el estilo de texto, o una referencia visual (enlace de Figma, imagen, Storybook).
 
@@ -62,7 +62,9 @@ En la página `05 Componentes`, dentro de la sección `Componentes` (ver `ids.md
 
 - Crea un `COMPONENT_SET` llamado igual que la componente, con variantes `Type=…, Status=…` (solo `Status=…` si no tiene tipos). Si es una sola pieza sin variantes, como `Nav`, haz un `COMPONENT` suelto.
 - Usa autolayout en cada variante, con todas las propiedades enlazadas a variables `Alias` (`setBoundVariable` y `setBoundVariableForPaint`) y los textos con su estilo local (`textStyleId`).
-- El foco visible se pinta con los mismos tokens de borde de foco que el `Button` (lee sus variantes `Status=Focus` como referencia).
+- El foco visible se pinta con los mismos tokens que el `Button` (lee sus variantes `Status=Focus` como referencia): anillo `Color/borders/button/on-button-focus` de `sizes/borders/2`, separado del control con padding `sizes/spacing/2`.
+- Las sombras se aplican con un **estilo de efecto local** (`Shadow S`, `Shadow S hover`, `Shadow inner`, `Shadow L`) y `setEffectStyleIdAsync`, nunca con un efecto suelto. Si hace falta una sombra nueva, para y pregunta.
+- Si la componente tiene un estado deshabilitado, se llama `Disabled`.
 - Añade las propiedades aprobadas con `addComponentProperty` (`Text` de tipo TEXT y el resto) y enlázalas a las capas.
 - Ordena las variantes en rejilla: filas por `Type` y columnas por `Status`, como el `Button`.
 - Pon una `description` en el set con una frase de propósito y "Ficha: página > Nombre".
@@ -70,7 +72,7 @@ En la página `05 Componentes`, dentro de la sección `Componentes` (ver `ids.md
 - Colócalo 80 px por debajo de lo último de la sección. Si se sale, amplía la sección con `resizeWithoutConstraints`.
 - Para los bordes, enlaza `strokeTopWeight`, `strokeBottomWeight`, `strokeLeftWeight` y `strokeRightWeight` a `sizes/borders/*`.
 - Figma añade un sufijo a la propiedad (`Text` → `Text#54:0`). Léelo de `componentPropertyDefinitions` antes de usar `setProperties` (función `claveProp()` del script).
-- Comprueba que no queda nada sin enlazar dentro de las variantes (rellenos y trazos sin `boundVariables`, textos sin `textStyleId`). Devuelve los IDs y una captura del set.
+- Comprueba que no queda nada sin enlazar dentro de las variantes (rellenos y trazos sin `boundVariables`, textos sin `textStyleId`, efectos sin `effectStyleId`). Devuelve los IDs y una captura del set.
 
 ### 5. Crear la página de la ficha (1 llamada)
 

@@ -297,9 +297,59 @@ export const FocusExample = () => (
       background: v('Color/surface/button/on-button'),
       color: v('Color/text/button/on-button-default-light'),
       outline: `${v('sizes/borders/2')} solid ${v('Color/borders/button/on-button-focus')}`,
-      outlineOffset: v('sizes/borders/2'),
+      outlineOffset: v('sizes/spacing/2'),
     }}
   >
     Suscríbete
   </button>
+);
+
+/** Estilos de efecto (sombras): cada uno aplicado a una caja, con las variables Alias de las que sale. */
+export const ShadowList = () => (
+  <div
+    style={{
+      display: 'grid',
+      gridTemplateColumns: `repeat(auto-fill, minmax(${v('Size/200')}, 1fr))`,
+      gap: gap('32'),
+      marginBlockEnd: gap('32'),
+    }}
+  >
+    {tokens.effectStyles.map((s) => (
+      <figure key={s.name} style={{ margin: 0 }}>
+        <span
+          aria-hidden
+          style={{
+            display: 'block',
+            blockSize: v('Size/90'),
+            background: v('Color/surface/background/neutral'),
+            border,
+            borderRadius: v('sizes/radius/8'),
+            boxShadow: v(s.name),
+          }}
+        />
+        <figcaption className="body-xxs" style={{ margin: 0, paddingBlockStart: gap('12') }}>
+          <strong>{s.name}</strong> · {s.type === 'innerShadow' ? 'interior' : 'exterior'}
+          <br />
+          <Code>{cssVar(s.name)}</Code>
+          <dl style={{ margin: 0, paddingBlockStart: gap('4') }}>
+            {(
+              [
+                ['x', s.offsetX],
+                ['y', s.offsetY],
+                ['Desenfoque', s.blur],
+                ['Color', s.color],
+              ] as const
+            ).map(([label, ref]) => (
+              <div key={label}>
+                <dt style={{ display: 'inline' }}>{label}: </dt>
+                <dd style={{ display: 'inline', margin: 0 }}>
+                  <Code wrap>{refName(ref)}</Code> · {String(resolve(refName(ref)))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
 );

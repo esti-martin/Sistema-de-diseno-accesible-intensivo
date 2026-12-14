@@ -6,7 +6,8 @@
 - **Usamos siempre los mismos nombres que en Figma**, tanto en los tokens como en los componentes y en sus propiedades. Erratas incluidas (`secundary`, `succes`): se corrigen primero en Figma y luego en el código.
   - Conversión a variable CSS: la ruta de Figma con `/` y espacios cambiados por `-`, en minúsculas. `Color/Brown Rust/500` → `--color-brown-rust-500`; `sizes/spacing/16` → `--sizes-spacing-16`.
   - Los estilos de texto se usan como clase: `Title XL` → `.title-xl`.
-- **Solo se usan tokens**: nada de valores en crudo ni medidas escritas a mano (ni hex, ni `px`, ni nombres de fuente). Los valores viven solo en `src/tokens/tokens.json`; `src/tokens/tokens.css` se genera con `npm run tokens`.
+  - Los estilos de efecto (sombras) se usan como variable: `Shadow S` → `box-shadow: var(--shadow-s)`.
+- **Solo se usan tokens**: nada de valores en crudo ni medidas escritas a mano (ni hex, ni `px`, ni nombres de fuente, ni sombras). Los valores viven solo en `src/tokens/tokens.json`; `src/tokens/tokens.css` se genera con `npm run tokens`.
 - **Si el código y Figma no coinciden, pregunta antes de cambiar nada.**
 
 <!-- BEGIN:storybook-skills -->

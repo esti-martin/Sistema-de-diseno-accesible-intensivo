@@ -48,6 +48,21 @@ for (const t of tokens.alias) {
   if (!known.has(target)) throw new Error(`${t.name} apunta a ${target}, que no existe en Primitive`);
 }
 
+// Estilos de efecto de Figma (sombras) → variable CSS `--shadow-…` lista para `box-shadow`.
+// Cada parte apunta a una variable Alias, igual que en Figma.
+const SHADOW_TYPES = { dropShadow: '', innerShadow: 'inset ' };
+const knownAlias = new Set(tokens.alias.map((t) => t.name));
+const effectStyles = tokens.effectStyles ?? [];
+for (const s of effectStyles) {
+  if (!(s.type in SHADOW_TYPES)) throw new Error(`${s.name}: tipo de efecto desconocido ${s.type}`);
+  for (const key of ['color', 'offsetX', 'offsetY', 'blur']) {
+    const target = s[key].slice(1, -1);
+    if (!knownAlias.has(target)) throw new Error(`${s.name}.${key} apunta a ${target}, que no existe en Alias`);
+  }
+}
+const shadowValue = (s) =>
+  `${SHADOW_TYPES[s.type]}${ref(s.offsetX)} ${ref(s.offsetY)} ${ref(s.blur)} ${ref(s.color)}`;
+
 const lines = [
   '/* ARCHIVO GENERADO por scripts/build-tokens.mjs a partir de src/tokens/tokens.json.',
   ' * No lo edites a mano: cambia Figma, actualiza tokens.json y ejecuta `npm run tokens`. */',
@@ -58,6 +73,9 @@ const lines = [
   '',
   '  /* ── Alias (roles) ── */',
   ...tokens.alias.map((t) => `  ${cssVar(t.name)}: ${ref(t.value)};`),
+  '',
+  '  /* ── Estilos de efecto (sombras) ── */',
+  ...effectStyles.map((s) => `  ${cssVar(s.name)}: ${shadowValue(s)};`),
   '}',
   '',
   '/* ── Estilos de texto ── */',
@@ -80,5 +98,5 @@ for (const s of tokens.textStyles) {
 const outFile = new URL('src/tokens/tokens.css', root);
 writeFileSync(outFile, lines.join('\n'));
 console.log(
-  `tokens.css: ${tokens.primitive.length} Primitive, ${tokens.alias.length} Alias, ${tokens.textStyles.length} estilos de texto → ${fileURLToPath(outFile)}`,
+  `tokens.css: ${tokens.primitive.length} Primitive, ${tokens.alias.length} Alias, ${tokens.textStyles.length} estilos de texto, ${effectStyles.length} sombras → ${fileURLToPath(outFile)}`,
 );
