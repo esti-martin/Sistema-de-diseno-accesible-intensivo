@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "storybook",
-  "buildCommand": "npm run build-storybook",
+  "buildCommand": "npm run lint:tokens && npm run build-storybook",
   "outputDirectory": "storybook-static"
 }

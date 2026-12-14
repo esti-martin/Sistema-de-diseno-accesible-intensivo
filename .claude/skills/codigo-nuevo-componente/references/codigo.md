@@ -71,4 +71,4 @@ src/docs/blocks.tsx     bloques de documentación compartidos (ver docs.md)
 
 ## Comprobación de tokens
 
-`scripts/comprobar-tokens.sh <carpeta>` busca hex, `px`, `rem`, `rgb()` y nombres de fuente en los `.css` y `.tsx`. Tiene que salir limpio.
+`scripts/comprobar-tokens.sh <carpeta>` llama a `scripts/check-tokens.mjs` (`npm run lint:tokens`), la misma regla que aplican los hooks de Claude Code, el pre-commit y la CI. Revisa `.css`, `.tsx`, `.ts` y `.mdx` y rechaza: colores en hex, con funciones (`rgb()`, `oklch()`…) o con nombre (`white`); medidas con unidad (`px`, `rem`, `em`, `vw`…) y números sueltos en estilos de React (`padding: 16`); tokens que no existen en `tokens.json` (`var(--sizes-spacing-13)`, `v('Color/…')`); nombres de fuente; sombras a mano; `outline: none` sin sustituto y texto truncado. Se permiten `0`, porcentajes, `transparent`, `currentColor` y los colores de sistema dentro de `@media (forced-colors)`. No hay excepciones: tiene que salir limpio.

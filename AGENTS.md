@@ -8,6 +8,7 @@
   - Los estilos de texto se usan como clase: `Title XL` → `.title-xl`.
   - Los estilos de efecto (sombras) se usan como variable: `Shadow S` → `box-shadow: var(--shadow-s)`.
 - **Solo se usan tokens**: nada de valores en crudo ni medidas escritas a mano (ni hex, ni `px`, ni nombres de fuente, ni sombras). Los valores viven solo en `src/tokens/tokens.json`; `src/tokens/tokens.css` se genera con `npm run tokens`.
+  - **Se comprueba solo**: `scripts/check-tokens.mjs` (`npm run lint:tokens`) rechaza colores (hex, `rgb()`, `oklch()`, con nombre…), medidas con unidad (`px`, `rem`, `em`, `vw`…), números sueltos en estilos de React y tokens que no existen en `tokens.json`. Lo ejecutan los hooks de Claude Code (`.claude/settings.json`: antes de cada edición y al terminar cada turno), el pre-commit de git (`.githooks/`, se activa con `npm install`), la GitHub Action de cada PR y el build de Vercel. No hay excepciones: si falta un token, se pregunta y se crea primero en Figma.
 - **Si el código y Figma no coinciden, pregunta antes de cambiar nada.**
 
 <!-- BEGIN:storybook-skills -->
