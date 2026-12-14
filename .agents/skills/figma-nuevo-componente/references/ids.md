@@ -41,7 +41,7 @@ Los IDs se leyeron el 13-12-2026 y la plantilla se creó el 14-12-2026. Si uno n
 
 ## Variables y estilos
 
-- Colecciones: `Primitive` (colores base, `Size/*`, `Type/*`) y `Alias` (`Color/surface`, `Color/text`, `Color/icons`, `Color/borders`, `Color/shadow`, `sizes/spacing`, `sizes/borders`, `sizes/radius`, `sizes/shadow`, `sizes/type`). Las componentes se enlazan **solo a `Alias`**.
+- Colecciones: `Primitive` (colores base, `Size/*`, `Type/*`) y `Alias` (`Color/surface`, `Color/text`, `Color/icons`, `Color/borders`, `Color/shadow`, `sizes/spacing`, `sizes/borders`, `sizes/radius`, `sizes/shadow`, `sizes/target`, `sizes/type`). Las componentes se enlazan **solo a `Alias`**.
 - Estilos de efecto locales (sombras, creados el 14-12-2026): `Shadow S`, `Shadow S hover`, `Shadow inner`, `Shadow L`. Su color sale de `Color/shadow/default` o `Color/shadow/soft` y sus medidas de `sizes/shadow/<estilo>/offset-x|offset-y|blur`.
 - Estilos de texto locales: `Title XL`, `Title L`, `Title M`, `Title S`, `Title XS`, `Body XL`, `Body L`, `Body M`, `Body S`, `Body XS`, `Body XXS`, `link/button`, `Outstanding XS`, `Button`, `link`.
 

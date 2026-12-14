@@ -47,5 +47,6 @@ Se corrige primero en Figma, y solo si la persona lo pide:
 - En la tabla Properties de algunas fichas aparece `Property 1` o `Property 2` (NavItem, PricingCards), porque reflejan esos nombres por defecto.
 - En el componente `PricingCards`, la etiqueta "El más popular" usa un estilo y unas variables externas (`autiblog.es/Lato/Bold`, `wp/preset/font-size/*`), además de padding y radio sin enlazar.
 - En `Badge`, los bordes de `Success` (2,59:1) y `Warning` (2,48:1) no llegan a 3:1 frente al blanco. El texto sí cumple en todas las variantes.
+- Ya corregido (14-12-2026): la tarjeta "Espacio y forma" de Fundamentos usa los nombres reales (`sizes/spacing`, `sizes/radius`, `sizes/target/min`); Button, Link, NavItem, Input y Skip to content tienen `minHeight`/`minWidth` = `sizes/target/min`, y Button/Link Primary y Secondary pasaron de 40–42 a 44 px.
 - Ya corregido (14-12-2026): las sombras de todas las componentes usan estilos de efecto (`Shadow …`); el padding de 2 px de los anillos de foco está enlazado a `sizes/spacing/2`; el `Input` usa `Color/borders/input/*` y tiene estado `Disabled`.
 - Ya corregido (14-12-2026): todos los textos de las fichas tienen estilo local y la Nota usa tokens de `Alias`. Los colores de anotación de las fichas son una excepción documentada (ver `ficha.md`).

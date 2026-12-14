@@ -96,6 +96,7 @@
   --size-24: 24px;
   --size-32: 32px;
   --size-40: 40px;
+  --size-44: 44px;
   --size-52: 52px;
   --size-64: 64px;
   --size-76: 76px;
@@ -245,6 +246,8 @@
   --sizes-shadow-l-offset-x: var(--size-4);
   --sizes-shadow-l-offset-y: var(--size-8);
   --sizes-shadow-l-blur: var(--size-16);
+  --sizes-target-min-aa: var(--size-24);
+  --sizes-target-min: var(--size-44);
   --sizes-type-font-size-body-xxs: var(--size-14);
   --sizes-type-font-size-body-xs: var(--size-16);
   --sizes-type-font-size-body-s: var(--size-20);

@@ -8,7 +8,7 @@ import { SizeScale, FocusExample, ShadowList } from './blocks/blocks';
 Las medidas siguen la misma estructura que el color:
 
 - La escala `Size/…` (Primitive) contiene todos los valores en px.
-- Los roles `sizes/…` (Alias) dicen para qué se usa cada uno: espaciado, bordes, radios, sombras y tipografía.
+- Los roles `sizes/…` (Alias) dicen para qué se usa cada uno: espaciado, bordes, radios, sombras, área táctil y tipografía.
 
 **Los componentes usan siempre los roles `sizes/…`.**
 
@@ -31,9 +31,24 @@ Desde esquinas rectas (`none`) hasta totalmente redondeado (`200`, para botones 
 ## Foco
 El anillo de foco usa el color `Color/borders/button/on-button-focus`. Su grosor es `sizes/borders/2` y su separación del control, `sizes/spacing/2`. **El foco no se quita nunca.**
 
-Figma también cita un tamaño mínimo de objetivo táctil de 44 × 44 px (`target/min`), pero todavía no existe como variable. Está en la lista de pendientes.
-
 <FocusExample />
+
+## Área táctil mínima · `sizes/target/…`
+Tamaño mínimo de la parte que se pulsa en cualquier control (botones, enlaces tipo botón, NavItem, campos, Skip to content):
+
+- `sizes/target/min` (44 px): **el que usan los componentes.** Es la recomendación de WCAG 2.5.5 y de las guías de móvil. En Figma está enlazado como `min-height` y `min-width` de la parte pulsable, así que el control no baja de 44 × 44 px aunque cambie su padding.
+- `sizes/target/min-aa` (24 px): el mínimo obligatorio de WCAG 2.5.8. Sirve de límite para casos especiales; ningún componente debe quedarse en él.
+
+Los enlaces dentro de un párrafo (Link *En línea*) están exentos: su tamaño lo marca la línea de texto.
+
+```css
+.mi-control {
+  min-block-size: var(--sizes-target-min);
+  min-inline-size: var(--sizes-target-min);
+}
+```
+
+<SizeScale prefix="sizes/target/" kind="spacing" />
 
 ## Sombras · estilos de efecto
 Las sombras son **estilos de efecto** de Figma (`Shadow S`, `Shadow L`…). Cada parte apunta a una variable `Alias`:

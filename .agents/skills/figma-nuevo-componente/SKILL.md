@@ -65,6 +65,7 @@ En la página `05 Componentes`, dentro de la sección `Componentes` (ver `ids.md
 - El foco visible se pinta con los mismos tokens que el `Button` (lee sus variantes `Status=Focus` como referencia): anillo `Color/borders/button/on-button-focus` de `sizes/borders/2`, separado del control con padding `sizes/spacing/2`.
 - Las sombras se aplican con un **estilo de efecto local** (`Shadow S`, `Shadow S hover`, `Shadow inner`, `Shadow L`) y `setEffectStyleIdAsync`, nunca con un efecto suelto. Si hace falta una sombra nueva, para y pregunta.
 - Si la componente tiene un estado deshabilitado, se llama `Disabled`.
+- Si se puede pulsar, enlaza `minHeight` y `minWidth` de la parte pulsable (no del marco del anillo de foco) a `sizes/target/min` (44 px). Solo los enlaces dentro de un texto están exentos.
 - Añade las propiedades aprobadas con `addComponentProperty` (`Text` de tipo TEXT y el resto) y enlázalas a las capas.
 - Ordena las variantes en rejilla: filas por `Type` y columnas por `Status`, como el `Button`.
 - Pon una `description` en el set con una frase de propósito y "Ficha: página > Nombre".

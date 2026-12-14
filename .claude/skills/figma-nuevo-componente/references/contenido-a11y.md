@@ -28,7 +28,7 @@ Si el rol no está claro, pregunta.
 Tres cajas:
 
 1. **Estados visuales por variante**: lista numerada de los `Status` del set y cuándo se activa cada uno.
-2. **Dimensiones táctiles**: el área mínima es de 24×24 px CSS (WCAG 2.5.8) y se recomienda 44×44 en móvil.
+2. **Dimensiones táctiles**: el mínimo obligatorio es 24×24 px CSS (`sizes/target/min-aa`, WCAG 2.5.8) y los componentes usan 44×44 (`sizes/target/min`), enlazado como `min-height` y `min-width` de la parte pulsable.
 3. **Contraste y percepción**: los bordes y los indicadores de estado deben tener un contraste de 3:1 o más con lo que tienen al lado, y el estado no puede depender solo del color.
 
 ## Semantics and focus
