@@ -3,8 +3,13 @@ import remarkGfm from 'remark-gfm';
 
 export default defineMain({
   "stories": [
-    "../src/**/*.mdx",
-    "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"
+    "../src/foundations/**/*.mdx",
+    // Componentes: el grupo del menú se llama "Componentes" y cada una toma el nombre de su carpeta.
+    {
+      directory: "../src/components",
+      titlePrefix: "Componentes",
+      files: "**/*.@(mdx|stories.@(js|jsx|mjs|ts|tsx))",
+    },
   ],
   "addons": [
     "@chromatic-com/storybook",
@@ -29,6 +34,7 @@ export default defineMain({
       order: [
         "Fundamentos",
         ["Introducción", "Color: paleta", "Color: roles", "Tipografía", "Medidas"],
+        "Componentes",
         "*",
       ],
     },

@@ -1,0 +1,159 @@
+/* Button. Tokens leídos de las variables enlazadas en el set `Button` de Figma (4:1040). */
+
+.ab-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sizes-spacing-8);
+  /* Área táctil (WCAG 2.5.8): sizes/target/min en la parte pulsable. */
+  min-block-size: var(--sizes-target-min);
+  min-inline-size: var(--sizes-target-min);
+  margin: 0;
+  padding-block: var(--sizes-spacing-8);
+  padding-inline: var(--sizes-spacing-24);
+  /* Borde transparente: reserva el sitio y se vuelve visible con colores forzados. */
+  border: var(--sizes-borders-1) solid transparent;
+  border-radius: var(--sizes-radius-40);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* El texto salta de línea; nunca se trunca. */
+.ab-button__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ab-button__icon {
+  display: inline-flex;
+  color: var(--color-icons-button-on-button-secondary-default);
+}
+
+/* ── Foco: anillo de sizes/borders/2, separado sizes/spacing/2 y con radio sizes/radius/8, como en Figma ── */
+
+.ab-button::after {
+  content: '';
+  position: absolute;
+  display: none;
+  inset: calc(-1 * (var(--sizes-borders-1) + var(--sizes-spacing-2) + var(--sizes-borders-2)));
+  border: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
+  border-radius: var(--sizes-radius-8);
+  pointer-events: none;
+}
+
+/* Solo se quita el outline del navegador cuando se ve el anillo de ::after. */
+.ab-button:focus-visible {
+  outline: none; /* sustituido por el anillo de ::after */
+}
+
+.ab-button:focus-visible::after {
+  display: block;
+}
+
+/* ── Primary ── */
+
+.ab-button[data-type='Primary'] {
+  background: var(--color-surface-button-on-button);
+  color: var(--color-text-button-on-button-default-light);
+  box-shadow: var(--shadow-s);
+}
+
+.ab-button[data-type='Primary'] .ab-button__icon {
+  color: var(--color-icons-button-on-button-primary-light);
+}
+
+.ab-button[data-type='Primary']:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--color-surface-button-on-button-hover);
+  box-shadow: var(--shadow-s-hover);
+}
+
+.ab-button[data-type='Primary']:active:not(:disabled, [aria-disabled='true']) {
+  background: var(--color-surface-button-on-button-active);
+  box-shadow: none;
+}
+
+/* ── Secondary ── */
+
+.ab-button[data-type='Secondary'] {
+  background: var(--color-surface-button-on-button-secondary);
+  border-color: var(--color-borders-button-on-button-secondary-default);
+  color: var(--color-text-button-on-button-default-colored);
+}
+
+.ab-button[data-type='Secondary']:hover:not(:disabled, [aria-disabled='true']) {
+  border-width: var(--sizes-borders-2);
+  border-color: var(--color-borders-button-on-button-secondary-hover);
+  color: var(--color-text-button-on-button-hover-colored);
+}
+
+.ab-button[data-type='Secondary']:active:not(:disabled, [aria-disabled='true']) {
+  border-width: var(--sizes-borders-2);
+  border-color: var(--color-borders-button-on-button-primary-active);
+  color: var(--color-text-button-on-button-active-colored);
+}
+
+/* ── Ghost e Icon: sin fondo; en Hover y Active, una línea inferior ── */
+
+.ab-button[data-type='Ghost'],
+.ab-button[data-type='Icon'] {
+  border-radius: 0;
+  color: var(--color-text-button-on-button-default-colored);
+}
+
+.ab-button[data-type='Icon'] {
+  padding: 0;
+}
+
+.ab-button:is([data-type='Ghost'], [data-type='Icon']):hover:not(:disabled, [aria-disabled='true']) {
+  border-block-end: var(--sizes-borders-4) solid var(--color-borders-button-on-button-secondary-hover);
+  color: var(--color-text-button-on-button-hover-colored);
+}
+
+.ab-button:is([data-type='Ghost'], [data-type='Icon']):active:not(:disabled, [aria-disabled='true']) {
+  border-block-end: var(--sizes-borders-4) solid var(--color-borders-button-on-button-primary-active);
+  color: var(--color-text-button-on-button-active-colored);
+}
+
+.ab-button[data-type='Icon']:hover:not(:disabled, [aria-disabled='true']) .ab-button__icon {
+  color: var(--color-icons-button-on-button-secondary-hover);
+}
+
+.ab-button[data-type='Icon']:active:not(:disabled, [aria-disabled='true']) .ab-button__icon {
+  color: var(--color-icons-button-on-button-active);
+}
+
+/* ── Disabled: el mismo aspecto en todas las variantes ── */
+
+.ab-button:disabled,
+.ab-button[aria-disabled='true'] {
+  background: var(--color-surface-button-on-button-disabled);
+  border-color: var(--color-borders-button-on-button-disabled);
+  border-radius: var(--sizes-radius-40);
+  color: var(--color-text-button-on-button-disabled);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.ab-button:is(:disabled, [aria-disabled='true']) .ab-button__icon {
+  color: var(--color-icons-button-on-button-disabled);
+}
+
+/* ── Colores forzados (alto contraste de Windows) ── */
+
+@media (forced-colors: active) {
+  .ab-button {
+    border-color: ButtonText;
+  }
+
+  .ab-button:focus-visible::after {
+    border-color: Highlight;
+  }
+
+  .ab-button:is(:disabled, [aria-disabled='true']),
+  .ab-button:is(:disabled, [aria-disabled='true']) .ab-button__icon {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

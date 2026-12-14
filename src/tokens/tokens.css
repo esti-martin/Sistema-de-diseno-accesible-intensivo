@@ -117,7 +117,7 @@
   --color-surface-background-secondary-light: var(--color-amaranth-25);
   --color-surface-background-primary-dark: var(--color-brown-rust-500);
   --color-surface-background-secondary-dark: var(--color-chambray-500);
-  --color-surface-button-on-button: var(--color-brown-rust-500);
+  --color-surface-button-on-button: var(--color-brown-rust-600);
   --color-surface-button-on-button-hover: var(--color-brown-rust-700);
   --color-surface-button-on-button-active: var(--color-brown-rust-900);
   --color-surface-button-on-button-disabled: var(--color-black-500);
@@ -147,7 +147,7 @@
   --color-text-link-visited: var(--color-chambray-500);
   --color-text-button-on-button-default-light: var(--color-brown-rust-25);
   --color-text-button-on-button-default-dark: var(--color-black-900);
-  --color-text-button-on-button-default-colored: var(--color-brown-rust-500);
+  --color-text-button-on-button-default-colored: var(--color-brown-rust-600);
   --color-text-button-on-button-hover-colored: var(--color-brown-rust-700);
   --color-text-button-on-button-active-colored: var(--color-brown-rust-900);
   --color-text-button-on-button-disabled: var(--color-black-25);

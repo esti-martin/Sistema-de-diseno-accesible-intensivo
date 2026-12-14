@@ -1,0 +1,296 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import {
+  ApgLink,
+  AriaTable,
+  ContrastTable,
+  DoDont,
+  KeyboardTable,
+  Note,
+  TokenTable,
+  WcagTable,
+  WhenToUse,
+} from '../../docs/blocks';
+import * as ButtonStories from './Button.stories';
+
+<Meta of={ButtonStories} />
+
+# Botones
+
+El componente «Botón» permite a las personas usuarias desencadenar una acción inmediata dentro de la interfaz: enviar un formulario, abrir un diálogo, confirmar una operación o eliminar un elemento.
+
+<a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=4-1040">Ver el set Button en Figma</a> · <ApgLink pattern="Button" slug="button" />
+
+<Canvas of={ButtonStories.Primary} />
+
+```tsx
+import { Button } from '../components/Button';
+
+<Button onClick={guardar}>Guardar cambios</Button>
+```
+
+## Cuándo usarlo
+
+<WhenToUse
+  yes={[
+    'Para enviar, guardar, actualizar o borrar información en formularios.',
+    'Para abrir o cerrar elementos flotantes: diálogos, menús desplegables, paneles laterales.',
+    'Para confirmar o cancelar procesos dentro de la aplicación.',
+    'Una sola acción principal (Primary) por pantalla; las demás, Secondary o Ghost.',
+  ]}
+  no={[
+    'Para llevar a otra página o a una URL: usa un enlace (<a>).',
+    'Para frases completas o explicaciones de texto.',
+    'Varios botones Primary compitiendo en la misma vista.',
+  ]}
+/>
+
+<Note>
+  Los botones ejecutan acciones en la misma página o en segundo plano. Para navegar a otra página, pantalla o
+  recurso con una URL distinta, usa un enlace, aunque visualmente necesite la estética de un botón.
+</Note>
+
+## Variantes
+
+Se eligen con la prop `type`, que es la propiedad `Type` de Figma.
+
+### Primary
+
+La acción principal de la pantalla. Solo una por vista.
+
+<Canvas of={ButtonStories.Primary} />
+
+### Secondary
+
+Acciones secundarias, junto a una Primary o solas cuando no son la acción principal.
+
+<Canvas of={ButtonStories.Secondary} />
+
+### Ghost
+
+Acciones terciarias o de poco peso, como «Cancelar».
+
+<Canvas of={ButtonStories.Ghost} />
+
+### Icon
+
+Solo icono, para acciones muy reconocibles. **Obligatorio `aria-label`**: TypeScript da un error si falta.
+
+<Canvas of={ButtonStories.Icon} />
+
+### Con icono
+
+La propiedad `Show icon` de Figma es la prop `icon`: un icono decorativo delante del texto. No cambia el nombre accesible.
+
+<Canvas of={ButtonStories.ConIcono} />
+
+## Do and don't
+
+<DoDont
+  dos={[
+    'Usar el elemento nativo <button>: trae el teclado y la semántica de serie.',
+    'Dar a la variante Icon un nombre accesible con aria-label.',
+    'Que el nombre accesible contenga el texto visible (Label in Name).',
+    'Añadir «…» a la etiqueta si el botón abre un diálogo: «Guardar como…».',
+  ]}
+  donts={[
+    'Usar <div> o <span> con un onClick.',
+    'Dejar un botón de solo icono sin nombre accesible.',
+    'Poner un aria-label que contradiga o cambie el texto visible.',
+    'Reducir la zona de pulsación por debajo de sizes/target/min.',
+    'Quitar el anillo de foco.',
+  ]}
+/>
+
+## Anatomía
+
+1. **Contenedor:** el `<button>`. Lleva el fondo, el borde, el radio y el área táctil mínima.
+2. **Icono** (opcional): decorativo, con `aria-hidden="true"`. En la variante Icon es el único contenido visible.
+3. **Texto:** la etiqueta, con el estilo de texto `Button`. Es el nombre accesible.
+4. **Anillo de foco:** solo con el foco de teclado. Está fuera del contenedor y no ocupa sitio.
+
+## Propiedades
+
+<ArgTypes of={ButtonStories} />
+
+`disabled`, `onClick`, `aria-describedby` y el resto de atributos del `<button>` también se aceptan y llegan tal cual al DOM.
+
+## Estados
+
+| Estado | Cuándo | Cómo se ve |
+| --- | --- | --- |
+| Default | En reposo | El de cada variante |
+| Hover | El puntero está encima | Primary: fondo más oscuro y sombra `Shadow S hover`. Secondary: borde de 2. Ghost e Icon: línea inferior de 4 |
+| Focus | Foco de teclado | Anillo de 2, separado 2 del botón |
+| Active | Mientras se pulsa (puntero, <kbd>Enter</kbd> o <kbd>Espacio</kbd>) | Color más oscuro (`-active`) y sin sombra |
+| Disabled | La acción no está disponible | Fondo gris en todas las variantes; sale del orden de tabulación |
+
+Hover y Active no tienen historia, porque Storybook no los puede forzar sin un addon. Pasa el puntero por encima de cualquier ejemplo, o pulsa sobre él, para verlos.
+
+<Canvas of={ButtonStories.Focus} />
+
+<Canvas of={ButtonStories.Disabled} />
+
+## Tokens
+
+<TokenTable
+  part="Contenedor"
+  rows={[
+    { property: 'Alto y ancho mínimos', token: 'sizes/target/min' },
+    { property: 'Padding vertical', token: 'sizes/spacing/8' },
+    { property: 'Padding horizontal', token: 'sizes/spacing/24' },
+    { property: 'Separación icono-texto', token: 'sizes/spacing/8' },
+    { property: 'Radio', token: 'sizes/radius/40' },
+    { property: 'Borde', token: 'sizes/borders/1' },
+  ]}
+/>
+
+<TokenTable
+  part="Texto"
+  rows={[{ property: 'Estilo de texto', token: 'Button' }]}
+/>
+
+<TokenTable
+  part="Primary"
+  rows={[
+    { property: 'Fondo', token: 'Color/surface/button/on-button' },
+    { property: 'Fondo en Hover', token: 'Color/surface/button/on-button-hover' },
+    { property: 'Fondo en Active', token: 'Color/surface/button/on-button-active' },
+    { property: 'Texto', token: 'Color/text/button/on-button-default-light' },
+    { property: 'Icono', token: 'Color/icons/button/on-button-primary-light' },
+    { property: 'Sombra', token: 'Shadow S' },
+    { property: 'Sombra en Hover', token: 'Shadow S hover' },
+  ]}
+/>
+
+<TokenTable
+  part="Secondary"
+  rows={[
+    { property: 'Fondo', token: 'Color/surface/button/on-button-secondary' },
+    { property: 'Borde', token: 'Color/borders/button/on-button-secondary-default' },
+    { property: 'Borde en Hover (grosor sizes/borders/2)', token: 'Color/borders/button/on-button-secondary-hover' },
+    { property: 'Borde en Active', token: 'Color/borders/button/on-button-primary-active' },
+    { property: 'Texto', token: 'Color/text/button/on-button-default-colored' },
+    { property: 'Texto en Hover', token: 'Color/text/button/on-button-hover-colored' },
+    { property: 'Texto en Active', token: 'Color/text/button/on-button-active-colored' },
+  ]}
+/>
+
+<TokenTable
+  part="Ghost e Icon"
+  rows={[
+    { property: 'Texto', token: 'Color/text/button/on-button-default-colored' },
+    { property: 'Icono', token: 'Color/icons/button/on-button-secondary-default' },
+    { property: 'Línea inferior en Hover', token: 'Color/borders/button/on-button-secondary-hover' },
+    { property: 'Grosor de la línea', token: 'sizes/borders/4' },
+    { property: 'Línea inferior en Active', token: 'Color/borders/button/on-button-primary-active' },
+  ]}
+/>
+
+<TokenTable
+  part="Disabled"
+  rows={[
+    { property: 'Fondo', token: 'Color/surface/button/on-button-disabled' },
+    { property: 'Texto', token: 'Color/text/button/on-button-disabled' },
+    { property: 'Icono', token: 'Color/icons/button/on-button-disabled' },
+    { property: 'Borde', token: 'Color/borders/button/on-button-disabled' },
+  ]}
+/>
+
+<TokenTable
+  part="Anillo de foco"
+  rows={[
+    { property: 'Color', token: 'Color/borders/button/on-button-focus' },
+    { property: 'Grosor', token: 'sizes/borders/2' },
+    { property: 'Separación', token: 'sizes/spacing/2' },
+    { property: 'Radio', token: 'sizes/radius/8' },
+  ]}
+/>
+
+## Accesibilidad
+
+<ApgLink pattern="Button" slug="button" />
+
+### Teclado
+
+<KeyboardTable
+  rows={[
+    { keys: ['Tab'], action: 'Lleva el foco al botón siguiendo el orden del DOM.' },
+    { keys: ['Shift + Tab'], action: 'Lleva el foco al botón en sentido inverso.' },
+    { keys: ['Enter', 'Espacio'], action: 'Ejecuta la acción. Si no cambia de contexto, el foco se queda en el botón; si abre un diálogo, el foco pasa al diálogo.' },
+  ]}
+/>
+
+<Note>
+  Un botón con `disabled` sale del orden de tabulación y no responde. Si tiene que seguir siendo enfocable (por
+  ejemplo, para leer por qué no está disponible), usa `aria-disabled="true"` e impide la acción en el manejador:
+  `aria-disabled` no bloquea nada por sí solo.
+</Note>
+
+### Roles, estados y propiedades
+
+<AriaTable
+  rows={[
+    { attribute: 'role="button"', element: '<button>', value: 'Nativo', note: 'No hace falta escribirlo.' },
+    { attribute: 'type', element: '<button>', value: 'button (por defecto), submit o reset', note: 'Prop htmlType.' },
+    { attribute: 'aria-label', element: '<button>', value: 'Texto descriptivo', note: 'Obligatorio en la variante Icon. En las demás, no se usa.' },
+    { attribute: 'aria-describedby', element: '<button>', value: 'id de una descripción', note: 'Opcional, si la acción necesita explicación.' },
+    { attribute: 'disabled', element: '<button>', value: 'true', note: 'Saca el botón del orden de tabulación.' },
+    { attribute: 'aria-hidden="true"', element: 'icono', value: 'Siempre', note: 'El icono es decorativo.' },
+  ]}
+/>
+
+### Foco
+
+El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2` del botón, con radio `sizes/radius/8`. Con el ratón no aparece (`:focus-visible`). El anillo no se quita nunca.
+
+### Nombre accesible y lectores de pantalla
+
+- **Primary, Secondary y Ghost:** el nombre es el texto visible. Si el botón se repite en una lista, añade el objeto: «Suscríbete: Newsletter».
+- **Icon:** el nombre es el `aria-label`, en el idioma de la página.
+- Al recibir el foco, NVDA, VoiceOver y TalkBack anuncian «Nombre, botón» y su estado: «Suscríbete, botón» o «Suscríbete, botón, atenuado».
+
+### Contraste
+
+<ContrastTable
+  rows={[
+    { label: 'Texto de Primary', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button', min: 4.5 },
+    { label: 'Texto de Primary en Hover', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button-hover', min: 4.5 },
+    { label: 'Texto de Secondary', fg: 'Color/text/button/on-button-default-colored', bg: 'Color/surface/button/on-button-secondary', min: 4.5 },
+    { label: 'Texto de Ghost sobre la página', fg: 'Color/text/button/on-button-default-colored', bg: 'Color/surface/background/neutral', min: 4.5 },
+    { label: 'Borde de Secondary sobre la página', fg: 'Color/borders/button/on-button-secondary-default', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Icono sobre la página', fg: 'Color/icons/button/on-button-secondary-default', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Anillo de foco sobre la página', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Texto de Disabled (WCAG no lo exige)', fg: 'Color/text/button/on-button-disabled', bg: 'Color/surface/button/on-button-disabled', min: 4.5 },
+  ]}
+/>
+
+### Área táctil
+
+Todas las variantes miden al menos `sizes/target/min` de alto y de ancho, también la de solo icono. Cumple el criterio 2.5.8 (24×24) y la recomendación de 44×44.
+
+### Criterios WCAG 2.2
+
+<WcagTable
+  rows={[
+    { id: '1.3.1', name: 'Información y relaciones', slug: 'info-and-relationships', how: 'Elemento <button> nativo.', check: 'auto' },
+    { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'Hover y Active cambian también el borde o la línea, no solo el color.', check: 'manual' },
+    { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 4,5:1 o más en todas las variantes.', check: 'auto' },
+    { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea y el botón crece; nunca se trunca.', check: 'manual' },
+    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Bordes, iconos y anillo de foco a 3:1 o más.', check: 'auto' },
+    { id: '1.4.12', name: 'Espaciado del texto', slug: 'text-spacing', how: 'Sin alturas fijas en el texto.', check: 'manual' },
+    { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Enter y Espacio activan el botón.', check: 'auto' },
+    { id: '2.4.7', name: 'Foco visible', slug: 'focus-visible', how: 'Anillo :focus-visible con tokens.', check: 'auto' },
+    { id: '2.4.11', name: 'Foco no tapado', slug: 'focus-not-obscured-minimum', how: 'Depende de la página: nada fijo encima del botón.', check: 'manual' },
+    { id: '2.5.3', name: 'Etiqueta en el nombre', slug: 'label-in-name', how: 'El nombre es el texto visible; aria-label solo en Icon.', check: 'auto' },
+    { id: '2.5.8', name: 'Tamaño del objetivo', slug: 'target-size-minimum', how: 'Mínimo sizes/target/min.', check: 'auto' },
+    { id: '4.1.2', name: 'Nombre, función y valor', slug: 'name-role-value', how: 'Rol, nombre y estado nativos.', check: 'auto' },
+  ]}
+/>
+
+### Comprobaciones manuales
+
+- [ ] NVDA + Firefox: «Suscríbete, botón»; en Icon, «Ver el carrito, botón»; deshabilitado, «atenuado» o «no disponible».
+- [ ] VoiceOver + Safari: lo mismo, y que <kbd>Control</kbd> + <kbd>Opción</kbd> + <kbd>Espacio</kbd> lo activa.
+- [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y no se corta.
+- [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
+- [ ] Colores forzados (alto contraste de Windows): se ven el borde, el foco y el estado deshabilitado.

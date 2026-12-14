@@ -17,6 +17,11 @@
 
 - Para crear una componente nueva en Figma (componente maestro + página con su ficha de 3 láminas) usa la skill `/figma-nuevo-componente`.
 
+## Componentes en código
+
+- Para pasar una componente de Figma a código y a Storybook usa la skill `/codigo-nuevo-componente`. Antes de escribir código busca su patrón en la [APG](https://www.w3.org/WAI/ARIA/apg/patterns/) y cierra un contrato de accesibilidad (teclado, roles, estados, foco y WCAG 2.2 AA) que tiene que aprobar una persona.
+- **Ninguna componente se da por terminada si no es accesible**: cada tecla del contrato tiene su test, axe se ejecuta en modo `error` en todas las historias (`.storybook/preview.tsx`) y oxlint revisa `jsx-a11y`.
+
 ## Storybook
 
 For every change to how the UI looks (you create, change, or delete a component, story, style, theme, or design token), follow these steps in order. First invoke the Storybook skills of steps 1 and 2, before you edit any file. Then follow each skill at its step.

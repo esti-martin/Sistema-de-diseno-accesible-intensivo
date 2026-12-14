@@ -1,0 +1,146 @@
+{/* Plantilla. Cada texto sale de la ficha de Figma y del contrato aprobado; ver references/docs.md.
+    No dejes ningún texto entre corchetes. */}
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import {
+  ApgLink,
+  AriaTable,
+  ContrastTable,
+  DoDont,
+  KeyboardTable,
+  Note,
+  TokenTable,
+  WcagTable,
+  WhenToUse,
+} from '../../docs/blocks';
+import * as NombreStories from './Nombre.stories';
+
+<Meta of={NombreStories} />
+
+# [Título visible de la ficha, p. ej. "Botones"]
+
+[Overview: qué es y para qué sirve, en 1 o 2 frases, con el tono de la ficha.]
+
+<a href="[enlace al set en Figma]">Ver en Figma</a> · <ApgLink pattern="Button" slug="button" />
+
+<Canvas of={NombreStories.Primary} />
+
+## Cuándo usarlo
+
+<WhenToUse
+  yes={['[…]', '[…]', '[…]']}
+  no={['[…]', '[…]', '[…]']}
+/>
+
+<Note>[La aclaración que la diferencia de la componente más parecida.]</Note>
+
+## Variantes
+
+### Primary
+
+[Cuándo se usa esta variante.]
+
+<Canvas of={NombreStories.Primary} />
+
+### Secondary
+
+[Cuándo se usa esta variante.]
+
+<Canvas of={NombreStories.Secondary} />
+
+## Do and don't
+
+<DoDont dos={['[…]', '[…]', '[…]']} donts={['[…]', '[…]', '[…]']} />
+
+## Anatomía
+
+1. **Contenedor:** […]
+2. **Icono:** [… opcional, decorativo]
+3. **Texto:** […, es el nombre accesible]
+
+## Propiedades
+
+<ArgTypes of={NombreStories} />
+
+## Estados
+
+| Estado | Cuándo | Cómo se ve | Tokens |
+| --- | --- | --- | --- |
+| Default | En reposo | […] | `Color/surface/button/on-button` |
+| Hover | Puntero encima | […] | `Color/surface/button/on-button-hover` |
+| Focus | Foco con teclado | Anillo de 2 alrededor | `Color/borders/button/on-button-focus` |
+| Active | Mientras se pulsa | […] | `Color/surface/button/on-button-active` |
+| Disabled | No se puede usar | […] | `Color/surface/button/on-button-disabled` |
+
+<Canvas of={NombreStories.Focus} />
+<Canvas of={NombreStories.Disabled} />
+
+## Tokens
+
+<TokenTable
+  part="Contenedor"
+  rows={[
+    { property: 'Fondo', token: 'Color/surface/button/on-button' },
+    { property: 'Padding horizontal', token: 'sizes/spacing/16' },
+    { property: 'Radio', token: 'sizes/radius/8' },
+    { property: 'Alto y ancho mínimos', token: 'sizes/target/min' },
+  ]}
+/>
+
+## Accesibilidad
+
+<ApgLink pattern="Button" slug="button" />
+
+### Teclado
+
+<KeyboardTable
+  rows={[
+    { keys: ['Tab', 'Shift + Tab'], action: 'El foco entra y sale siguiendo el orden de la página.' },
+    { keys: ['Enter'], action: 'Ejecuta la acción.' },
+    { keys: ['Espacio'], action: 'Ejecuta la acción.' },
+  ]}
+/>
+
+### Roles, estados y propiedades
+
+<AriaTable
+  rows={[
+    { attribute: 'rol button', element: '<button>', value: 'nativo' },
+    { attribute: 'disabled', element: '<button>', value: 'cuando disabled es true', note: 'Sale del orden de tabulación.' },
+  ]}
+/>
+
+### Foco
+
+[Cómo se ve el foco y adónde va.]
+
+### Nombre accesible y lectores de pantalla
+
+[De dónde sale el nombre en cada variante y qué se anuncia: "Suscríbete, botón".]
+
+### Contraste
+
+<ContrastTable
+  rows={[
+    { label: 'Texto Primary sobre su fondo', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button', min: 4.5 },
+    { label: 'Anillo de foco sobre la página', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/neutral', min: 3 },
+  ]}
+/>
+
+### Criterios WCAG 2.2
+
+<WcagTable
+  rows={[
+    { id: '2.1.1', slug: 'keyboard', name: 'Teclado', how: 'Enter y Espacio activan el botón.', check: 'auto' },
+    { id: '2.4.7', slug: 'focus-visible', name: 'Foco visible', how: 'Anillo :focus-visible con tokens.', check: 'auto' },
+    { id: '2.5.8', slug: 'target-size-minimum', name: 'Tamaño del objetivo', how: 'Mínimo sizes/target/min.', check: 'auto' },
+    { id: '1.4.10', slug: 'reflow', name: 'Reflujo', how: 'El texto salta de línea.', check: 'manual' },
+  ]}
+/>
+
+### Comprobaciones manuales
+
+- [ ] NVDA + Firefox: […]
+- [ ] VoiceOver + Safari: […]
+- [ ] Zoom al 200 % y 320 px de ancho
+- [ ] Espaciado de texto (WCAG 1.4.12)
+- [ ] Colores forzados (alto contraste de Windows)

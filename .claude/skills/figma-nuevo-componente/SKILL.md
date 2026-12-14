@@ -1,6 +1,6 @@
 ---
 name: figma-nuevo-componente
-description: Crea una componente nueva en el Figma del sistema de diseño Autiblog con su patrón fijo, el componente maestro en "05 Componentes" y una página "> Nombre" con la ficha de componente de 3 láminas (Uso, Especificaciones, Accesibilidad). Úsala cuando pidan "crea una componente/componente nuevo en Figma", "añade X al sistema de diseño", "haz la ficha de componente de X" o rellenar o completar una ficha. No sirve para el código React ni las stories, que siguen los pasos de AGENTS.md (/component-docs, /write-stories).
+description: Crea una componente nueva en el Figma del sistema de diseño Autiblog con su patrón fijo, el componente maestro en "05 Componentes" y una página "> Nombre" con la ficha de componente de 3 láminas (Uso, Especificaciones, Accesibilidad). Úsala cuando pidan "crea una componente/componente nuevo en Figma", "añade X al sistema de diseño", "haz la ficha de componente de X" o rellenar o completar una ficha. No sirve para el código React ni las stories: para eso está /codigo-nuevo-componente.
 ---
 
 # Nueva componente en Figma (Autiblog)
@@ -99,4 +99,4 @@ Haz una captura de cada lámina y revisa que no haya textos cortados, solapes, s
 - Enlaces al set y a la página de la ficha (`https://www.figma.com/design/<fileKey>/?node-id=<id con guion>`).
 - Tokens usados, secciones omitidas y por qué, y decisiones que quedan pendientes.
 - Llamadas a Figma gastadas.
-- Siguiente paso, si quieren el código: seguir `AGENTS.md` (`/component-docs` y luego `/write-stories`).
+- Siguiente paso, si quieren el código: la skill `/codigo-nuevo-componente`.
