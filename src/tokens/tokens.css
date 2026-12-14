@@ -226,6 +226,7 @@
   --sizes-spacing-24: var(--size-24);
   --sizes-spacing-32: var(--size-32);
   --sizes-spacing-40: var(--size-40);
+  --sizes-spacing-64: var(--size-64);
   --sizes-borders-none: var(--size-none);
   --sizes-borders-1: var(--size-1);
   --sizes-borders-2: var(--size-2);
