@@ -14,5 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # El comprobador no tiene dependencias: no hace falta npm ci.
+          cache: npm
+      # Stylelint y sus plugins son dependencias de desarrollo.
+      - run: npm ci
+      # Revisa todo el repo; en los .css pasa también Stylelint (stylelint.config.mjs).
       - run: node scripts/check-tokens.mjs
