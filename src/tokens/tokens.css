@@ -169,7 +169,7 @@
   --color-text-input-disabled: var(--color-black-500);
   --color-icons-button-on-button-primary-light: var(--color-brown-rust-25);
   --color-icons-button-on-button-primary-dark: var(--color-black-900);
-  --color-icons-button-on-button-secondary-default: var(--color-brown-rust-500);
+  --color-icons-button-on-button-secondary-default: var(--color-brown-rust-600);
   --color-icons-button-on-button-secondary-hover: var(--color-brown-rust-700);
   --color-icons-button-on-button-active: var(--color-brown-rust-900);
   --color-icons-button-on-button-disabled: var(--color-black-25);
@@ -191,7 +191,7 @@
   --color-icons-states-information-light: var(--color-chambray-100);
   --color-borders-button-on-button-primary-light: var(--color-brown-rust-25);
   --color-borders-button-on-button-primary-dark: var(--color-black-900);
-  --color-borders-button-on-button-secondary-default: var(--color-brown-rust-500);
+  --color-borders-button-on-button-secondary-default: var(--color-brown-rust-600);
   --color-borders-button-on-button-secondary-hover: var(--color-brown-rust-700);
   --color-borders-button-on-button-primary-active: var(--color-brown-rust-900);
   --color-borders-button-on-button-disabled: var(--color-black-25);
