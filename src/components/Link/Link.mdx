@@ -1,0 +1,289 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import {
+  ApgLink,
+  AriaTable,
+  ContrastTable,
+  DoDont,
+  KeyboardTable,
+  Note,
+  TokenTable,
+  WcagTable,
+  WhenToUse,
+} from '../../docs/blocks';
+import * as LinkStories from './Link.stories';
+
+<Meta of={LinkStories} />
+
+# Enlaces
+
+El componente «Enlace» permite a las personas usuarias navegar entre páginas, pantallas, secciones del mismo documento o recursos externos, como descargar un archivo o abrir una URL.
+
+<a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=8-549">Ver el set Link en Figma</a> · <ApgLink pattern="Link" slug="link" />
+
+<Canvas of={LinkStories.Primary} />
+
+```tsx
+import { Link } from '../components/Link';
+
+<Link href="/suscripcion">Suscríbete</Link>
+```
+
+## Cuándo usarlo
+
+<WhenToUse
+  yes={[
+    'Para llevar a otra página de la aplicación o a un sitio web externo.',
+    'Para saltar a una sección de la misma página (href="#seccion").',
+    'Para descargar un archivo alojado en el servidor (un PDF, un ZIP).',
+    'Para abrir el correo (mailto:) o hacer una llamada (tel:).',
+  ]}
+  no={[
+    'Para abrir o cerrar diálogos, desplegar menús, cambiar de pestaña o enviar datos: usa un Button.',
+    'Con href="#" o href="javascript:void(0)" para simular un botón.',
+  ]}
+/>
+
+<Note>
+  Algunos enlaces se ven como botones (Primary, Secondary, Ghost), pero su función es solo navegar. Si el control
+  ejecuta una acción en la misma página, es un `Button`.
+</Note>
+
+## Variantes
+
+Se eligen con la prop `type`, que es la propiedad `Type` de Figma.
+
+### Primary
+
+El enlace principal de la pantalla, con aspecto de botón. Solo uno por vista.
+
+<Canvas of={LinkStories.Primary} />
+
+### Secondary
+
+Enlaces secundarios con aspecto de botón.
+
+<Canvas of={LinkStories.Secondary} />
+
+### Ghost
+
+Enlaces de poco peso, como los de un menú.
+
+<Canvas of={LinkStories.Ghost} />
+
+### Icon
+
+Solo icono. **Obligatorio `aria-label`**: TypeScript da un error si falta.
+
+<Canvas of={LinkStories.Icon} />
+
+### En línea
+
+Dentro de un párrafo. Va en negrita (estilo de texto `Link button`) y con una línea inferior de `sizes/borders/2`, para no depender solo del color, y está exento del área táctil mínima.
+
+<Canvas of={LinkStories.EnLinea} />
+
+### Con icono y pestaña nueva
+
+La propiedad `Show icon` de Figma es la prop `icon`: un icono decorativo detrás del texto, por ejemplo para un enlace externo. Con `target="_blank"` la componente añade sola `rel="noopener noreferrer"` y el texto oculto «(se abre en una pestaña nueva)».
+
+<Canvas of={LinkStories.PestanaNueva} />
+
+## Do and don't
+
+<DoDont
+  dos={[
+    'Usar el elemento nativo <a href> con una URL de destino válida.',
+    'Textos que digan adónde lleva el enlace: «Ver catálogo de productos».',
+    'Avisar visualmente y en el código si abre una pestaña nueva o descarga un archivo.',
+    'Marcar la página actual de un menú con aria-current="page".',
+    'Mantener un indicador de foco con un contraste de al menos 3:1.',
+  ]}
+  donts={[
+    'Usar <button>, <div> o <span> para navegar con JavaScript.',
+    'Frases genéricas como «Haz clic aquí», «Más información» o «Enlace».',
+    'Ocultar que se abre una pestaña nueva o que se descarga un archivo pesado.',
+    'Diferenciar un enlace en reposo o en Hover solo por el color.',
+    'Quitar el anillo de foco.',
+  ]}
+/>
+
+## Anatomía
+
+1. **Texto:** dice adónde lleva el enlace. Es el nombre accesible.
+2. **Icono** (opcional): decorativo, con `aria-hidden="true"`. Por ejemplo, para señalar un enlace externo. En la variante Icon es el único contenido visible.
+3. **Contenedor o área de interacción:** el `<a>`. Con aspecto de botón lleva el fondo, el borde, el radio y el área táctil mínima. En línea, su tamaño lo marca la línea de texto.
+4. **Anillo de foco:** solo con el foco de teclado.
+
+## Propiedades
+
+<ArgTypes of={LinkStories} />
+
+`target`, `download`, `aria-current`, `aria-describedby`, `onClick` y el resto de atributos del `<a>` también se aceptan y llegan tal cual al DOM.
+
+## Estados
+
+| Estado | Cuándo | Cómo se ve |
+| --- | --- | --- |
+| Default | En reposo | El de cada variante. En línea, negrita y línea inferior de 2 |
+| Hover | El puntero está encima | Primary: fondo más oscuro y sombra `Shadow S hover`. Secondary: borde de 2. Ghost, Icon y En línea: línea inferior de 4 |
+| Focus | Foco de teclado | Anillo de 2, separado 2 del enlace |
+
+Hover no tiene historia, porque Storybook no lo puede forzar sin un addon. Pasa el puntero por encima de cualquier ejemplo para verlo. El set de Figma no tiene estado Active, así que el enlace no cambia al pulsarlo.
+
+<Canvas of={LinkStories.Focus} />
+
+<Canvas of={LinkStories.FocusEnLinea} />
+
+## Tokens
+
+<TokenTable
+  part="Contenedor (todas menos En línea)"
+  rows={[
+    { property: 'Alto y ancho mínimos', token: 'sizes/target/min' },
+    { property: 'Padding vertical', token: 'sizes/spacing/8' },
+    { property: 'Padding horizontal', token: 'sizes/spacing/24' },
+    { property: 'Separación texto-icono', token: 'sizes/spacing/8' },
+    { property: 'Radio', token: 'sizes/radius/40' },
+    { property: 'Borde', token: 'sizes/borders/1' },
+  ]}
+/>
+
+<TokenTable
+  part="Texto"
+  rows={[
+    { property: 'Estilo de texto (todas)', token: 'Link button' },
+  ]}
+/>
+
+<TokenTable
+  part="Primary"
+  rows={[
+    { property: 'Fondo', token: 'Color/surface/button/on-button' },
+    { property: 'Fondo en Hover', token: 'Color/surface/button/on-button-hover' },
+    { property: 'Texto', token: 'Color/text/button/on-button-default-light' },
+    { property: 'Icono', token: 'Color/icons/button/on-button-primary-light' },
+    { property: 'Sombra', token: 'Shadow S' },
+    { property: 'Sombra en Hover', token: 'Shadow S hover' },
+  ]}
+/>
+
+<TokenTable
+  part="Secondary"
+  rows={[
+    { property: 'Fondo', token: 'Color/surface/button/on-button-secondary' },
+    { property: 'Borde', token: 'Color/borders/button/on-button-secondary-default' },
+    { property: 'Borde en Hover (grosor sizes/borders/2)', token: 'Color/borders/button/on-button-secondary-hover' },
+    { property: 'Texto', token: 'Color/text/button/on-button-default-colored' },
+    { property: 'Texto en Hover', token: 'Color/text/button/on-button-hover-colored' },
+  ]}
+/>
+
+<TokenTable
+  part="Ghost, Icon y En línea"
+  rows={[
+    { property: 'Texto', token: 'Color/text/button/on-button-default-colored' },
+    { property: 'Texto en Hover', token: 'Color/text/button/on-button-hover-colored' },
+    { property: 'Icono', token: 'Color/icons/button/on-button-secondary-default' },
+    { property: 'Icono en Hover', token: 'Color/icons/button/on-button-secondary-hover' },
+    { property: 'Línea inferior de En línea (grosor sizes/borders/2)', token: 'Color/borders/button/on-button-secondary-default' },
+    { property: 'Línea inferior en Hover', token: 'Color/borders/button/on-button-secondary-hover' },
+    { property: 'Grosor de la línea en Hover', token: 'sizes/borders/4' },
+  ]}
+/>
+
+<TokenTable
+  part="Anillo de foco"
+  rows={[
+    { property: 'Color', token: 'Color/borders/button/on-button-focus' },
+    { property: 'Grosor', token: 'sizes/borders/2' },
+    { property: 'Separación', token: 'sizes/spacing/2' },
+    { property: 'Radio', token: 'sizes/radius/8' },
+  ]}
+/>
+
+## Accesibilidad
+
+<ApgLink pattern="Link" slug="link" />
+
+### Teclado
+
+<KeyboardTable
+  rows={[
+    { keys: ['Tab'], action: 'Lleva el foco al enlace siguiendo el orden del DOM.' },
+    { keys: ['Shift + Tab'], action: 'Lleva el foco al enlace en sentido inverso.' },
+    { keys: ['Enter'], action: 'Sigue el enlace: navega a la URL del href.' },
+    { keys: ['Espacio'], action: 'No sigue el enlace. Es el comportamiento nativo: desplaza la página hacia abajo.' },
+    { keys: ['Shift + F10'], action: 'Abre el menú contextual del enlace (lo pone el navegador).' },
+  ]}
+/>
+
+### Roles, estados y propiedades
+
+<AriaTable
+  rows={[
+    { attribute: 'role="link"', element: '<a href>', value: 'Nativo', note: 'Solo con href. Sin href no es un enlace ni recibe el foco; por eso href es obligatorio.' },
+    { attribute: 'aria-label', element: '<a>', value: 'Texto descriptivo', note: 'Obligatorio en la variante Icon. En las demás, solo si tiene que empezar por el texto visible.' },
+    { attribute: 'aria-current', element: '<a>', value: 'page', note: 'En el enlace de la página actual de un menú.' },
+    { attribute: 'target / rel', element: '<a>', value: '_blank / noopener noreferrer', note: 'La componente añade rel y el aviso oculto.' },
+    { attribute: 'aria-hidden="true"', element: 'icono', value: 'Siempre', note: 'El icono es decorativo.' },
+  ]}
+/>
+
+### Foco
+
+El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2` del enlace, con radio `sizes/radius/8`. En línea, el anillo es un `outline` que sigue al texto aunque salte de línea. Con el ratón no aparece (`:focus-visible`). Al seguir el enlace, el foco pasa al destino.
+
+### Nombre accesible y lectores de pantalla
+
+- **Primary, Secondary, Ghost y En línea:** el nombre es el texto visible. Si el enlace se repite en una lista, añade el objeto: «Suscríbete: Newsletter».
+- **Icon:** el nombre es el `aria-label`, en el idioma de la página.
+- **Pestaña nueva:** el nombre termina en «(se abre en una pestaña nueva)».
+- Al recibir el foco, NVDA, VoiceOver y TalkBack anuncian «Nombre, enlace»: «Suscríbete, enlace». En la página actual, «Tienda, enlace, página actual».
+
+### Contraste
+
+<ContrastTable
+  rows={[
+    { label: 'Texto de Primary', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button', min: 4.5 },
+    { label: 'Texto de Primary en Hover', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button-hover', min: 4.5 },
+    { label: 'Texto de Secondary', fg: 'Color/text/button/on-button-default-colored', bg: 'Color/surface/button/on-button-secondary', min: 4.5 },
+    { label: 'Texto de Ghost y En línea sobre la página', fg: 'Color/text/button/on-button-default-colored', bg: 'Color/surface/background/neutral', min: 4.5 },
+    { label: 'Borde de Secondary sobre la página', fg: 'Color/borders/button/on-button-secondary-default', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Línea de En línea sobre la página', fg: 'Color/borders/button/on-button-secondary-default', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Icono sobre la página', fg: 'Color/icons/button/on-button-secondary-default', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Anillo de foco sobre la página', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/neutral', min: 3 },
+  ]}
+/>
+
+### Área táctil
+
+Primary, Secondary, Ghost e Icon miden al menos `sizes/target/min` de alto y de ancho. Cumplen el criterio 2.5.8 (24×24) y la recomendación de 44×44. En línea está exenta porque va dentro de un párrafo (excepción «en línea» de 2.5.8).
+
+### Criterios WCAG 2.2
+
+<WcagTable
+  rows={[
+    { id: '1.3.1', name: 'Información y relaciones', slug: 'info-and-relationships', how: 'Elemento <a href> nativo.', check: 'auto' },
+    { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'En línea va en negrita y con línea inferior; Hover añade borde o línea, no solo color.', check: 'auto' },
+    { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 4,5:1 o más en todas las variantes.', check: 'auto' },
+    { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea; nunca se trunca.', check: 'manual' },
+    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Bordes, iconos y anillo de foco a 3:1 o más.', check: 'auto' },
+    { id: '1.4.12', name: 'Espaciado del texto', slug: 'text-spacing', how: 'Sin alturas fijas en el texto.', check: 'manual' },
+    { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Enter sigue el enlace.', check: 'auto' },
+    { id: '2.4.4', name: 'Propósito de los enlaces', slug: 'link-purpose-in-context', how: 'El texto dice adónde lleva; depende del contenido.', check: 'manual' },
+    { id: '2.4.7', name: 'Foco visible', slug: 'focus-visible', how: 'Anillo :focus-visible con tokens.', check: 'auto' },
+    { id: '2.4.11', name: 'Foco no tapado', slug: 'focus-not-obscured-minimum', how: 'Depende de la página: nada fijo encima del enlace.', check: 'manual' },
+    { id: '2.5.3', name: 'Etiqueta en el nombre', slug: 'label-in-name', how: 'El nombre empieza por el texto visible; aria-label solo en Icon.', check: 'auto' },
+    { id: '2.5.8', name: 'Tamaño del objetivo', slug: 'target-size-minimum', how: 'Mínimo sizes/target/min; En línea, exento.', check: 'auto' },
+    { id: '4.1.2', name: 'Nombre, función y valor', slug: 'name-role-value', how: 'Rol, nombre y aria-current nativos.', check: 'auto' },
+  ]}
+/>
+
+### Comprobaciones manuales
+
+- [ ] NVDA + Firefox: «Suscríbete, enlace»; en Icon, «Ver el carrito, enlace»; en la página actual, «página actual».
+- [ ] VoiceOver + Safari: lo mismo, y que el aviso «(se abre en una pestaña nueva)» se lee.
+- [ ] Rotor de VoiceOver o lista de enlaces de NVDA: cada enlace se entiende fuera de contexto.
+- [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y no se corta.
+- [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
+- [ ] Colores forzados (alto contraste de Windows): se ven el borde y el foco.

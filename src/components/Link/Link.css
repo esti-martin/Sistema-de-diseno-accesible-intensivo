@@ -1,0 +1,148 @@
+/* Link. Tokens leídos de las variables enlazadas en el set `Link` de Figma (8:549). */
+
+.ab-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sizes-spacing-8);
+  /* Área táctil (WCAG 2.5.8): sizes/target/min en la parte pulsable. */
+  min-block-size: var(--sizes-target-min);
+  min-inline-size: var(--sizes-target-min);
+  padding-block: var(--sizes-spacing-8);
+  padding-inline: var(--sizes-spacing-24);
+  /* Borde transparente: reserva el sitio y se vuelve visible con colores forzados. */
+  border: var(--sizes-borders-1) solid transparent;
+  border-radius: var(--sizes-radius-40);
+  text-decoration: none;
+}
+
+/* El texto salta de línea; nunca se trunca. */
+.ab-link__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ab-link__icon {
+  display: inline-flex;
+  color: var(--color-icons-button-on-button-secondary-default);
+}
+
+/* Texto solo para lectores de pantalla (aviso de pestaña nueva). */
+.ab-link__oculto {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Foco: anillo de sizes/borders/2, separado sizes/spacing/2 y con radio sizes/radius/8, como en Figma ── */
+
+.ab-link::after {
+  content: '';
+  position: absolute;
+  display: none;
+  inset: calc(-1 * (var(--sizes-borders-1) + var(--sizes-spacing-2) + var(--sizes-borders-2)));
+  border: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
+  border-radius: var(--sizes-radius-8);
+  pointer-events: none;
+}
+
+/* Solo se quita el outline del navegador cuando se ve el anillo de ::after. */
+.ab-link:not([data-type='En línea']):focus-visible {
+  outline: none; /* sustituido por el anillo de ::after */
+}
+
+.ab-link:not([data-type='En línea']):focus-visible::after {
+  display: block;
+}
+
+/* ── Primary ── */
+
+.ab-link[data-type='Primary'] {
+  background: var(--color-surface-button-on-button);
+  color: var(--color-text-button-on-button-default-light);
+  box-shadow: var(--shadow-s);
+}
+
+.ab-link[data-type='Primary'] .ab-link__icon {
+  color: var(--color-icons-button-on-button-primary-light);
+}
+
+.ab-link[data-type='Primary']:hover {
+  background: var(--color-surface-button-on-button-hover);
+  box-shadow: var(--shadow-s-hover);
+}
+
+/* ── Secondary ── */
+
+.ab-link[data-type='Secondary'] {
+  background: var(--color-surface-button-on-button-secondary);
+  border-color: var(--color-borders-button-on-button-secondary-default);
+  color: var(--color-text-button-on-button-default-colored);
+}
+
+.ab-link[data-type='Secondary']:hover {
+  border-width: var(--sizes-borders-2);
+  border-color: var(--color-borders-button-on-button-secondary-hover);
+  color: var(--color-text-button-on-button-hover-colored);
+}
+
+/* ── Ghost e Icon: sin fondo; en Hover, una línea inferior ── */
+
+.ab-link[data-type='Ghost'],
+.ab-link[data-type='Icon'] {
+  border-radius: 0;
+  color: var(--color-text-button-on-button-default-colored);
+}
+
+.ab-link[data-type='Icon'] {
+  padding: 0;
+}
+
+.ab-link:is([data-type='Ghost'], [data-type='Icon']):hover {
+  border-block-end: var(--sizes-borders-4) solid var(--color-borders-button-on-button-secondary-hover);
+  color: var(--color-text-button-on-button-hover-colored);
+}
+
+.ab-link[data-type='Icon']:hover .ab-link__icon {
+  color: var(--color-icons-button-on-button-secondary-hover);
+}
+
+/* ── En línea: dentro de un párrafo. Estilo de texto `Link button` (negrita) y línea inferior de 2,
+   para no depender solo del color (WCAG 1.4.1). Exento del área táctil ── */
+
+.ab-link[data-type='En línea'] {
+  display: inline;
+  min-block-size: auto;
+  min-inline-size: auto;
+  padding: 0;
+  border: 0;
+  border-block-end: var(--sizes-borders-2) solid var(--color-borders-button-on-button-secondary-default);
+  border-radius: 0;
+  margin: 0;
+  color: var(--color-text-button-on-button-default-colored);
+}
+
+.ab-link[data-type='En línea']:hover {
+  border-block-end: var(--sizes-borders-4) solid var(--color-borders-button-on-button-secondary-hover);
+  color: var(--color-text-button-on-button-hover-colored);
+}
+
+/* El anillo sigue las líneas del texto si el enlace salta de línea. */
+.ab-link[data-type='En línea']:focus-visible {
+  outline: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
+  outline-offset: var(--sizes-spacing-2);
+}
+
+/* ── Colores forzados (alto contraste de Windows) ── */
+
+@media (forced-colors: active) {
+  .ab-link:not([data-type='En línea']) {
+    border-color: LinkText;
+  }
+
+  .ab-link:focus-visible::after {
+    border-color: Highlight;
+  }
+}
