@@ -12,6 +12,10 @@
 <!-- BEGIN:storybook-skills -->
 <!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
 
+## Figma
+
+- Para crear una componente nueva en Figma (componente maestro + página con su ficha de 3 láminas) usa la skill `/figma-nuevo-componente`.
+
 ## Storybook
 
 For every change to how the UI looks (you create, change, or delete a component, story, style, theme, or design token), follow these steps in order. First invoke the Storybook skills of steps 1 and 2, before you edit any file. Then follow each skill at its step.

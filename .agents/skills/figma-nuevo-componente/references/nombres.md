@@ -1,0 +1,50 @@
+# Convenciones de nombres
+
+## Componentes (página `05 Componentes`)
+
+- **Nombre del set** en inglés y en PascalCase, o como ya esté en Figma: `Button`, `Link`, `NavItem`, `PricingCards`. Es el mismo nombre que tendrá el componente React.
+- **Variantes** con `Type=<valor>, Status=<valor>`, en ese orden. Valores en PascalCase.
+  - `Type`: `Primary`, `Secondary`, `Ghost`, `Icon`, `Text`, `CTA`… Un valor en español es válido si ya existe así (`En línea` en `Link`).
+  - `Status`: `Default`, `Hover`, `Focus`, y para elementos seleccionables `Active` y `ActiveFocus`.
+- **Propiedades de componente**: `Text` para la etiqueta. Si hay más, usa nombres cortos en inglés y PascalCase, igual que las variantes.
+- **No uses `Property 1=`.** Es el nombre por defecto de Figma y es deuda (ver más abajo).
+
+## Ficha
+
+- **Página**: `> ` + nombre del set, por ejemplo `> Badge`. Va después de la última página `> …`.
+- **Láminas**: `1 Uso`, `2 Especificaciones`, `3 Accesibilidad`.
+- **Capas de sección** en inglés y **títulos visibles** en español:
+
+| Capa | Título visible |
+|---|---|
+| `Overview` | Overview |
+| `When to use` | Uso |
+| `Variants` | Variantes |
+| `Do and don’t` | Do and don’t |
+| `Anatomy` | Anatomía |
+| `Properties` | Propiedades |
+| `States` | Estados |
+| `Measurements` | Medidas |
+| `Tokens` | Tokens |
+| `Keyboard` | Teclado |
+| `Pointer and touch` | Pointer and touch |
+| `Semantics and focus` | Semantics and focus |
+| `Content` | Content |
+
+- **Título visible de la cabecera** en español y en plural o descriptivo: "Botones", "Enlaces", "Elementos de menú". Si no hay un nombre claro, pregunta.
+
+## Conversión a código (para el informe final)
+
+Las rutas de Figma pasan a variable CSS cambiando `/` y espacios por `-`, en minúsculas: `Color/surface/button/on-button` → `--color-surface-button-on-button`.
+
+## Deuda conocida (no corregir sin permiso)
+
+Se corrige primero en Figma, y solo si la persona lo pide:
+
+- `Input`, `PricingCards`, `Logo` e `Icons` usan `Property 1=…` en vez de `Type`/`Status`.
+- `Icons` tiene una variante `Property 1=Buscar,icon=external-link`.
+- La página del Botón se llama `>  Botón`, con dos espacios.
+- En la tabla Properties de algunas fichas aparece `Property 1` o `Property 2` (NavItem, PricingCards), porque reflejan esos nombres por defecto.
+- En el componente `PricingCards`, la etiqueta "El más popular" usa un estilo y unas variables externas (`autiblog.es/Lato/Bold`, `wp/preset/font-size/*`), además de padding y radio sin enlazar.
+- En `Badge`, los bordes de `Success` (2,59:1) y `Warning` (2,48:1) no llegan a 3:1 frente al blanco. El texto sí cumple en todas las variantes.
+- Ya corregido (14-12-2026): todos los textos de las fichas tienen estilo local y la Nota usa tokens de `Alias`. Los colores de anotación de las fichas son una excepción documentada (ver `ficha.md`).
