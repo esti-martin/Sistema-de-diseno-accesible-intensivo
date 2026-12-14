@@ -18,11 +18,22 @@ export type TextStyle = {
   textDecoration?: string;
 };
 
+/** Estilo de efecto de Figma (sombra). Cada parte es una referencia `{…}` a un Alias. */
+export type EffectStyle = {
+  name: string;
+  type: 'dropShadow' | 'innerShadow';
+  color: string;
+  offsetX: string;
+  offsetY: string;
+  blur: string;
+};
+
 export const tokens = tokensJson as {
   figma: string;
   primitive: Primitive[];
   alias: Alias[];
   textStyles: TextStyle[];
+  effectStyles: EffectStyle[];
 };
 
 export const figmaUrl = tokens.figma;

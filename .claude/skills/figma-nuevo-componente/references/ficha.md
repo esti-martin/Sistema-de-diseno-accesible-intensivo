@@ -70,7 +70,7 @@ Se creó el 14-12-2026 a partir de las láminas del Botón. Está vacía de cont
   - Se renumeran los marcadores y las leyendas para que vayan seguidos.
   - Por último, se ajusta el tamaño de `Anatomy/Diagrama`.
 - **Measurements**: con `cotas(variante, valores)`. Coloca la instancia en el hueco y reajusta automáticamente las piezas `Cota/Banda` y `Cota/Linea` y las etiquetas `Cota/Alto total`, `Cota/Alto contenido`, `Cota/Padding izquierda`, `Cota/Padding derecha`, `Cota/Padding arriba`, `Cota/Padding abajo` y `Cota/Ancho`. Los valores se leen de las variables del componente. Después, se revisa con una captura ampliada (scale 3).
-- **Tokens**: cada parte de la componente es un `Tokens/Grupo` seguido de sus filas. Se usa `Fila medida` para espaciados y radios, `Fila color` para rellenos y bordes y `Fila texto` para el estilo de texto, y se escribe solo lo que devuelve `tokensDe()`.
+- **Tokens**: cada parte de la componente es un `Tokens/Grupo` seguido de sus filas. Se usa `Fila medida` para espaciados y radios, `Fila color` para rellenos y bordes y `Fila texto` para el estilo de texto y el de efecto (sombra), y se escribe solo lo que devuelve `tokensDe()`.
 - **Leyendas de anatomía**: con `leyenda()`, que deja la parte en `Outstanding XS` y la descripción en `Body XS`.
 
 ### Estilos y colores de la plantilla

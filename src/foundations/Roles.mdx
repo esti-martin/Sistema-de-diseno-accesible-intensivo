@@ -10,10 +10,11 @@ Los componentes usan siempre un rol, nunca un color de la paleta.
 
 Los roles se agrupan por lo que pintan:
 
-- **surface:** fondos de páginas, secciones, botones y avisos.
+- **surface:** fondos de páginas, secciones, botones, campos y avisos.
 - **text:** títulos, cuerpo, enlaces y textos de estado.
 - **icons:** iconos.
 - **borders:** bordes y anillo de foco.
+- **shadow:** color de las sombras. Se documenta en *Medidas*, junto a los estilos de sombra.
 
 Cada fila muestra el contraste WCAG 2.x calculado al momento:
 
@@ -31,6 +32,9 @@ Un rol con poco contraste sobre blanco no está mal por sí mismo: por ejemplo, 
 
 ### Botones
 <AliasTable prefix="Color/surface/button/" against="Color/text/button/on-button-default-light" />
+
+### Campos
+<AliasTable prefix="Color/surface/input/" against="Color/text/input/disabled" />
 
 ### Estados
 <AliasTable prefix="Color/surface/states/" against="Color/text/body/black" large />
@@ -52,6 +56,11 @@ Un rol con poco contraste sobre blanco no está mal por sí mismo: por ejemplo, 
 
 ### Texto de botones
 <AliasTable prefix="Color/text/button/" />
+
+### Texto de campos
+Los campos deshabilitados están exentos del contraste mínimo (WCAG 1.4.3), pero este rol cumple AA igualmente.
+
+<AliasTable prefix="Color/text/input/" />
 
 ### Texto de estados
 <AliasTable prefix="Color/text/states/" />
@@ -76,6 +85,12 @@ Un rol con poco contraste sobre blanco no está mal por sí mismo: por ejemplo, 
 El anillo de foco es `Color/borders/button/on-button-focus`.
 
 <AliasTable prefix="Color/borders/button/" large />
+
+### En campos
+Bordes del Input en Hover, Active y Disabled. Default usa `Color/borders/default/light black`; Focus, `Color/borders/button/on-button-primary-dark`, y Error, `Color/borders/states/error/default`.
+`input/disabled` no llega a 3:1 a propósito: los controles deshabilitados están exentos (WCAG 1.4.11) y el borde claro ayuda a distinguirlos de los activos.
+
+<AliasTable prefix="Color/borders/input/" large />
 
 ### Estados
 <AliasTable prefix="Color/borders/states/" large />

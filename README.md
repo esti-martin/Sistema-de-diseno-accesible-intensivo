@@ -14,8 +14,8 @@ Se abre en http://localhost:6006. La sección **Fundamentos** documenta la palet
 
 ## Tokens
 
-- `src/tokens/tokens.json`: valores copiados de las variables y estilos de texto de Figma. Es el único sitio con valores.
-- `src/tokens/tokens.css`: **generado**, no se edita a mano. Contiene las variables CSS y las clases de estilos de texto.
+- `src/tokens/tokens.json`: valores copiados de las variables, los estilos de texto y los estilos de efecto (sombras) de Figma. Es el único sitio con valores.
+- `src/tokens/tokens.css`: **generado**, no se edita a mano. Contiene las variables CSS, las sombras (`--shadow-…`) y las clases de estilos de texto.
 - `src/tokens/fonts.css`: carga Literata y Lato.
 
 Para actualizar los tokens tras un cambio en Figma, actualiza `tokens.json` y ejecuta:

@@ -1,21 +1,21 @@
 import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
-import { SizeScale, FocusExample } from './blocks/blocks';
+import { SizeScale, FocusExample, ShadowList } from './blocks/blocks';
 
 <Meta title="Fundamentos/Medidas" />
 
-# Medidas: espacio y forma
+# Medidas: espacio, forma y sombras
 
 Las medidas siguen la misma estructura que el color:
 
 - La escala `Size/…` (Primitive) contiene todos los valores en px.
-- Los roles `sizes/…` (Alias) dicen para qué se usa cada uno: espaciado, bordes, radios y tipografía.
+- Los roles `sizes/…` (Alias) dicen para qué se usa cada uno: espaciado, bordes, radios, sombras y tipografía.
 
 **Los componentes usan siempre los roles `sizes/…`.**
 
 <Unstyled>
 
 ## Espaciado · `sizes/spacing/…`
-Márgenes, rellenos y separación entre elementos. La escala va de 4 en 4 hasta 16, y después 24, 32 y 40.
+Márgenes, rellenos y separación entre elementos. Empieza en 2 (la separación del anillo de foco), va de 4 en 4 hasta 16, y después 24, 32 y 40.
 
 <SizeScale prefix="sizes/spacing/" kind="spacing" />
 
@@ -29,11 +29,28 @@ Desde esquinas rectas (`none`) hasta totalmente redondeado (`200`, para botones 
 <SizeScale prefix="sizes/borders/" kind="border" />
 
 ## Foco
-El anillo de foco usa el color `Color/borders/button/on-button-focus`. Su grosor y su separación del control son `sizes/borders/2`. **El foco no se quita nunca.**
+El anillo de foco usa el color `Color/borders/button/on-button-focus`. Su grosor es `sizes/borders/2` y su separación del control, `sizes/spacing/2`. **El foco no se quita nunca.**
 
 Figma también cita un tamaño mínimo de objetivo táctil de 44 × 44 px (`target/min`), pero todavía no existe como variable. Está en la lista de pendientes.
 
 <FocusExample />
+
+## Sombras · estilos de efecto
+Las sombras son **estilos de efecto** de Figma (`Shadow S`, `Shadow L`…). Cada parte apunta a una variable `Alias`:
+
+- el color, a `Color/shadow/…` (negro con transparencia, de la familia `Color/Shadow` de la paleta);
+- el desplazamiento y el desenfoque, a `sizes/shadow/<estilo>/offset-x|offset-y|blur`.
+
+En CSS, cada estilo es una variable lista para `box-shadow`: `Shadow S` → `box-shadow: var(--shadow-s)`.
+
+| Estilo | Dónde se usa |
+| --- | --- |
+| `Shadow S` | Botones, enlaces tipo botón, NavItem CTA y campos (Input) con valor o con error. |
+| `Shadow S hover` | Hover de botones, enlaces tipo botón y NavItem CTA. |
+| `Shadow inner` | Active y ActiveFocus de NavItem CTA. |
+| `Shadow L` | Tarjetas (PricingCards). |
+
+<ShadowList />
 
 ## Escala base · `Size/…`
 Todos los valores disponibles en la colección `Primitive`. Es solo de referencia: no se usa directamente.

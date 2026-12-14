@@ -22,6 +22,7 @@ Los IDs se leyeron el 13-12-2026 y la plantilla se creó el 14-12-2026. Si uno n
 | `> Nav` | `23:5949` |
 | `> PricingCards` | `19:664` |
 | `> Badge` (la prueba de la skill) | `54:1553` |
+| `> Input` | `54:2535`: láminas `1 Uso` `54:2536`, `2 Especificaciones` `54:2608`, `3 Accesibilidad` `54:2816` |
 | `_Plantilla ficha` (justo después del separador) | `54:176`: láminas `1 Uso` `54:177`, `2 Especificaciones` `54:265`, `3 Accesibilidad` `54:589` |
 
 ## 05 Componentes
@@ -40,7 +41,8 @@ Los IDs se leyeron el 13-12-2026 y la plantilla se creó el 14-12-2026. Si uno n
 
 ## Variables y estilos
 
-- Colecciones: `Primitive` (colores base, `Size/*`, `Type/*`) y `Alias` (`Color/surface`, `Color/text`, `Color/icons`, `Color/borders`, `sizes/spacing`, `sizes/borders`, `sizes/radius`, `sizes/type`). Las componentes se enlazan **solo a `Alias`**.
+- Colecciones: `Primitive` (colores base, `Size/*`, `Type/*`) y `Alias` (`Color/surface`, `Color/text`, `Color/icons`, `Color/borders`, `Color/shadow`, `sizes/spacing`, `sizes/borders`, `sizes/radius`, `sizes/shadow`, `sizes/type`). Las componentes se enlazan **solo a `Alias`**.
+- Estilos de efecto locales (sombras, creados el 14-12-2026): `Shadow S`, `Shadow S hover`, `Shadow inner`, `Shadow L`. Su color sale de `Color/shadow/default` o `Color/shadow/soft` y sus medidas de `sizes/shadow/<estilo>/offset-x|offset-y|blur`.
 - Estilos de texto locales: `Title XL`, `Title L`, `Title M`, `Title S`, `Title XS`, `Body XL`, `Body L`, `Body M`, `Body S`, `Body XS`, `Body XXS`, `link/button`, `Outstanding XS`, `Button`, `link`.
 
 Tokens que usa la ficha:

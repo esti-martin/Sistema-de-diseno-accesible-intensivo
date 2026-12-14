@@ -24,7 +24,7 @@ Igual que en Figma, hay dos capas:
 | **Primitive** | `Primitive` | La paleta (`Color/Brown Rust/500`…), la escala de medidas (`Size/16`…) y las familias y pesos (`Type/…`). | No: solo sirve para dar valor a los roles. |
 | **Alias** | `Alias` | Los roles: para qué sirve cada color (`Color/text/link/default`) o medida (`sizes/spacing/16`). | **Sí, siempre.** |
 
-Además están los **estilos de texto** (`Title XL`, `Body XS`, `Button`…), que combinan familia, peso, tamaño, interlineado y espacio de párrafo.
+Además están los **estilos de texto** (`Title XL`, `Body XS`, `Button`…), que combinan familia, peso, tamaño, interlineado y espacio de párrafo, y los **estilos de efecto** (`Shadow S`, `Shadow L`…), que son las sombras.
 
 ```
 Primitive  →  Alias  →  Componente
@@ -42,6 +42,7 @@ El nombre de la variable CSS es la ruta de Figma con `/` y espacios cambiados po
 | `Color/surface/background/secundary light` | `var(--color-surface-background-secundary-light)` |
 | `sizes/spacing/16` | `var(--sizes-spacing-16)` |
 | Estilo de texto `Title XL` | `class="title-xl"` |
+| Estilo de efecto `Shadow S` | `box-shadow: var(--shadow-s)` |
 
 ```css
 .mi-componente {
@@ -64,5 +65,5 @@ Al pasar Figma a código han salido estas diferencias. Se han dejado como están
 - **Marco "Tipografía":** dice "una sola familia, Inter", pero los estilos usan Literata y Lato. Los interlineados aparecen en % y las variables están en px.
 - **`Body XXS`** usa Inter en Figma y no tiene variables de interlineado ni de espacio de párrafo. En código usa Lato, con las de `Body XS`.
 - **`link`** está enlazado a variables de otra librería (`wp/preset/…`). En código es `Body XS` subrayado.
-- **Marco "Espacio y forma":** cita `space/52`–`space/200`, `radius/control`, `radius/card`, `focus/width`, `focus/offset` y `target/min` (44 px), que no son variables. En código solo existen las variables reales.
+- **Marco "Espacio y forma":** cita `space/52`–`space/200`, `radius/control`, `radius/card` y `target/min` (44 px), que no son variables. En código solo existen las variables reales.
 - **Color de foco:** el marco lo pinta en teja, pero la variable es `Color/borders/button/on-button-focus` → `Amaranth/600`.
