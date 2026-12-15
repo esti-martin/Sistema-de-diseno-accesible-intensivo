@@ -1,0 +1,119 @@
+/* Nav. Tokens leídos de las variables enlazadas en `Nav` (5:1221), `Logo` (24:9135)
+   y `Skip to content` (24:8698) de Figma. */
+
+.ab-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sizes-spacing-24);
+  inline-size: 100%;
+  max-inline-size: var(--sizes-layout-max-width);
+  margin-inline: auto;
+}
+
+/* Logo a un lado y navegación al otro. Si no cabe, salta de línea: nunca se recorta. */
+.ab-nav__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sizes-spacing-24);
+  inline-size: 100%;
+}
+
+/* ── Enlace de salto (componente `Skip to content`) ──
+   Fuera de la vista hasta que recibe el foco; sin display: none, para que se pueda enfocar. */
+
+.ab-nav__skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sizes-spacing-8);
+  min-block-size: var(--sizes-target-min);
+  min-inline-size: var(--sizes-target-min);
+  padding-block: var(--sizes-spacing-16);
+  padding-inline: var(--sizes-spacing-24);
+  border-radius: var(--sizes-radius-8);
+  background: var(--color-surface-button-on-button-active);
+  color: var(--color-text-button-on-button-default-light);
+  text-decoration: none;
+}
+
+.ab-nav__skip:not(:focus) {
+  position: absolute;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ab-nav__skip-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── Logo (componente `Logo`) ── */
+
+.ab-nav__logo {
+  display: inline-flex;
+  padding: var(--sizes-spacing-2);
+  border-radius: var(--sizes-radius-8);
+}
+
+.ab-nav__logo-image {
+  display: inline-flex;
+}
+
+.ab-nav__logo-image > :is(img, svg) {
+  display: block;
+  block-size: var(--sizes-target-min);
+  inline-size: auto;
+}
+
+/* ── Foco del logo y del salto: anillo de sizes/borders/2, separado sizes/spacing/2, radio sizes/radius/8 ── */
+
+.ab-nav__logo:focus-visible,
+.ab-nav__skip:focus-visible {
+  outline: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
+  outline-offset: var(--sizes-spacing-2);
+}
+
+/* ── Navegación (2): grupos separados por sizes/spacing/24 ── */
+
+.ab-nav__navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sizes-spacing-24);
+}
+
+/* Navegación principal (2.1) y secundaria (2.2): sin separación entre elementos (sizes/spacing/none). */
+.ab-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sizes-spacing-none);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ab-nav__list > li {
+  display: flex;
+}
+
+/* El CTA (2.3) va en la misma lista que la secundaria, separado como un grupo más. */
+.ab-nav__list > li:has(> [data-type='CTA']) {
+  margin-inline-start: var(--sizes-spacing-24);
+}
+
+/* ── Colores forzados (alto contraste de Windows) ── */
+
+@media (forced-colors: active) {
+  .ab-nav__skip {
+    border: var(--sizes-borders-1) solid LinkText;
+  }
+
+  .ab-nav__logo:focus-visible,
+  .ab-nav__skip:focus-visible {
+    outline-color: Highlight;
+  }
+}
