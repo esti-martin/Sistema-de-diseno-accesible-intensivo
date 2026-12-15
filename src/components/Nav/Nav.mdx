@@ -103,7 +103,7 @@ import { NavItem } from '../components/NavItem';
 ## Anatomía
 
 1. **Enlace de salto** (opcional, `showSkipToContent`): componente `Skip to content` de Figma. Un `<a href="#contenido-principal">`.
-2. **Logo:** componente `Logo`. Un enlace a la portada; la imagen es decorativa y el nombre lo da `logoLabel`.
+2. **Logo:** la componente [`Logo`](?path=/docs/componentes-logo--docs). Un enlace a la portada; la imagen es decorativa y el nombre lo da `logoLabel`. Sus tokens están en su página.
 3. **Navegación:** el `<nav aria-label="Principal">`, con tres grupos separados por `sizes/spacing/24`:
    1. **Navegación principal** (`principal`): `NavItem` de tipo Text. Inicio, Tienda, Dudas.
    2. **Navegación secundaria** (`secundaria`): Carrito (`NavItem` de tipo Icon) y Buscar (`Button` de tipo Icon dentro de un `<li>`).
@@ -152,15 +152,6 @@ El Nav no tiene estados propios: cada elemento usa los de su componente (`NavIte
 />
 
 <TokenTable
-  part="Logo"
-  rows={[
-    { property: 'Alto de la imagen', token: 'sizes/target/min' },
-    { property: 'Padding', token: 'sizes/spacing/2' },
-    { property: 'Radio', token: 'sizes/radius/8' },
-  ]}
-/>
-
-<TokenTable
   part="Enlace de salto"
   rows={[
     { property: 'Fondo', token: 'Color/surface/button/on-button-active' },
@@ -174,7 +165,7 @@ El Nav no tiene estados propios: cada elemento usa los de su componente (`NavIte
 />
 
 <TokenTable
-  part="Anillo de foco (logo y salto)"
+  part="Anillo de foco del salto"
   rows={[
     { property: 'Color', token: 'Color/borders/button/on-button-focus' },
     { property: 'Grosor', token: 'sizes/borders/2' },
@@ -220,7 +211,7 @@ El Nav es un landmark `banner` (`<header>`) con un landmark `navigation` (`<nav>
 
 ### Foco
 
-- El anillo es el del sistema: `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2`, con radio `sizes/radius/8`. Lo llevan el logo y el enlace de salto; los NavItem y el Button traen el suyo.
+- El anillo es el del sistema: `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2`, con radio `sizes/radius/8`. Lo lleva el enlace de salto; el Logo, los NavItem y el Button traen el suyo.
 - El enlace de salto es el primer elemento con foco. Al activarlo, el foco pasa al `<main>` (el Nav le añade `tabindex="-1"` si no lo tiene) y la página se desplaza hasta él.
 - El orden del foco es el del DOM: sin `tabindex` positivo ni reordenación con CSS.
 

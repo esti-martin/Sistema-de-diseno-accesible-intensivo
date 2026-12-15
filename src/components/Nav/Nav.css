@@ -50,27 +50,10 @@
   overflow-wrap: anywhere;
 }
 
-/* ── Logo (componente `Logo`) ── */
+/* ── Logo: componente `Logo` (src/components/Logo), con su anillo de foco ── */
 
-.ab-nav__logo {
-  display: inline-flex;
-  padding: var(--sizes-spacing-2);
-  border-radius: var(--sizes-radius-8);
-}
+/* ── Foco del salto: anillo de sizes/borders/2, separado sizes/spacing/2, radio sizes/radius/8 ── */
 
-.ab-nav__logo-image {
-  display: inline-flex;
-}
-
-.ab-nav__logo-image > :is(img, svg) {
-  display: block;
-  block-size: var(--sizes-target-min);
-  inline-size: auto;
-}
-
-/* ── Foco del logo y del salto: anillo de sizes/borders/2, separado sizes/spacing/2, radio sizes/radius/8 ── */
-
-.ab-nav__logo:focus-visible,
 .ab-nav__skip:focus-visible {
   outline: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
   outline-offset: var(--sizes-spacing-2);
@@ -112,7 +95,6 @@
     border: var(--sizes-borders-1) solid LinkText;
   }
 
-  .ab-nav__logo:focus-visible,
   .ab-nav__skip:focus-visible {
     outline-color: Highlight;
   }

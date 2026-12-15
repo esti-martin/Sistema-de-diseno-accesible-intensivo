@@ -1,0 +1,193 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import {
+  ApgLink,
+  AriaTable,
+  ContrastTable,
+  DoDont,
+  KeyboardTable,
+  Note,
+  TokenTable,
+  WcagTable,
+  WhenToUse,
+} from '../../docs/blocks';
+import * as LogoStories from './Logo.stories';
+
+<Meta of={LogoStories} />
+
+# Logotipo
+
+El componente «Logo» muestra la marca Autiblog y permite a las personas usuarias volver a la página de inicio desde cualquier página. Es un enlace cuyo único contenido es la imagen del logotipo.
+
+<a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=24-9135">Ver el set Logo en Figma</a> · <a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=64-2511">Ficha</a> · <ApgLink pattern="Link" slug="link" />
+
+<Canvas of={LogoStories.Default} />
+
+```tsx
+import { Logo } from '../components/Logo';
+
+<Logo href="/" aria-label="Autiblog - Ir a la página de inicio" />
+```
+
+## Cuándo usarlo
+
+<WhenToUse
+  yes={[
+    'En la cabecera (Nav), como primer elemento después del enlace de salto. Nav ya lo incluye.',
+    'Como enlace a la página de inicio, igual en todas las páginas.',
+    'En el pie de página, como cierre de marca que también lleva al inicio.',
+    'En pantallas de pago, como único elemento de navegación de la cabecera.',
+  ]}
+  no={[
+    'Como imagen decorativa dentro del contenido: usa una imagen con alt="".',
+    'Para abrir menús o ejecutar acciones: usa Button.',
+    'Recoloreado, deformado o recortado.',
+    'Sobre fondos oscuros: el logotipo negro y el anillo de foco no se ven.',
+  ]}
+/>
+
+<Note>
+  A diferencia de NavItem, no tiene texto visible ni estado activo. Su nombre accesible sale de `aria-label`, que es
+  obligatoria, y siempre lleva a la página de inicio.
+</Note>
+
+## Do and don't
+
+<DoDont
+  dos={[
+    'Dar al enlace un nombre con la marca y el destino: «Autiblog - Ir a la página de inicio».',
+    'Dejar la imagen oculta a los lectores de pantalla para que el nombre no se lea dos veces.',
+    'Mantener visible el anillo de foco al navegar con teclado.',
+    'Conservar el área pulsable mínima de 44 × 44 (sizes/target/min).',
+    'Usar la imagen original de la marca, con sus colores y proporciones.',
+  ]}
+  donts={[
+    'Usar un <div> o una <img> con onClick en lugar de un enlace.',
+    'Dejar el enlace sin nombre accesible.',
+    'Usar nombres genéricos como «logo» o «imagen».',
+    'Quitar el contorno de foco con outline: none.',
+    'Duplicar el nombre con el atributo title.',
+  ]}
+/>
+
+## Anatomía
+
+1. **Imagen del logotipo:** la marca Autiblog. Mide `sizes/target/min` de alto y es decorativa (`aria-hidden`): el nombre lo da el enlace.
+2. **Contenedor y anillo de foco:** el enlace `<a>`, con radio `sizes/radius/8` y una separación de `sizes/spacing/2` más el grosor del anillo alrededor de la imagen. El anillo solo se ve con el foco del teclado.
+
+## Propiedades
+
+<ArgTypes of={LogoStories} />
+
+`id`, `className`, `onClick` y el resto de atributos del `<a>` también se aceptan y llegan tal cual al DOM.
+
+## Estados
+
+| Estado | Cuándo | Cómo se ve | Tokens |
+| --- | --- | --- | --- |
+| Default | En reposo | La imagen sola; el hueco del anillo ya está reservado | — |
+| Hover | Puntero encima | No cambia; el cursor pasa a mano | — |
+| Focus | Foco con teclado (`:focus-visible`) | Anillo de 2 dentro del componente, a 2 de la imagen | `Color/borders/button/on-button-focus`, `sizes/borders/2` |
+
+<Canvas of={LogoStories.Focus} />
+
+## Tokens
+
+<TokenTable
+  part="Contenedor"
+  rows={[
+    { property: 'Separación con la imagen', token: 'sizes/spacing/2' },
+    { property: 'Radio', token: 'sizes/radius/8' },
+    { property: 'Alto y ancho mínimos', token: 'sizes/target/min' },
+  ]}
+/>
+
+<TokenTable
+  part="Imagen"
+  rows={[{ property: 'Alto', token: 'sizes/target/min' }]}
+/>
+
+<TokenTable
+  part="Anillo de foco"
+  rows={[
+    { property: 'Color', token: 'Color/borders/button/on-button-focus' },
+    { property: 'Grosor', token: 'sizes/borders/2' },
+  ]}
+/>
+
+## Accesibilidad
+
+<ApgLink pattern="Link" slug="link" />
+
+Es un `<a href>` nativo: el navegador pone el rol, el foco y el teclado. La APG no dice nada de los enlaces con imagen; el nombre sigue los criterios 2.5.3 y 4.1.2.
+
+### Teclado
+
+<KeyboardTable
+  rows={[
+    { keys: ['Tab', 'Shift + Tab'], action: 'El foco entra y sale siguiendo el orden de la página. En la cabecera va después del enlace de salto.' },
+    { keys: ['Enter'], action: 'Sigue el enlace y carga la página de inicio.' },
+    { keys: ['Espacio'], action: 'No hace nada: es un enlace, así que desplaza la página.' },
+  ]}
+/>
+
+<Note>No tiene estado deshabilitado: el logotipo siempre lleva al inicio, también desde la propia página de inicio.</Note>
+
+### Roles, estados y propiedades
+
+<AriaTable
+  rows={[
+    { attribute: 'rol link', element: '<a href>', value: 'nativo' },
+    { attribute: 'aria-label', element: '<a>', value: 'Autiblog - Ir a la página de inicio', note: 'Prop obligatoria, en el idioma de la página.' },
+    { attribute: 'aria-hidden', element: 'imagen', value: 'true', note: 'La imagen lleva además alt="".' },
+  ]}
+/>
+
+### Foco
+
+El anillo es el del sistema, pero va dentro del componente, como el borde interior de Figma: `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2` de la imagen. Por eso el logo mide lo mismo con foco y sin él. Nunca se quita el anillo.
+
+### Nombre accesible y lectores de pantalla
+
+- El nombre es el `aria-label`: «Autiblog - Ir a la página de inicio». Empieza por «Autiblog», la palabra que se ve en la imagen, así que decir «pulsa Autiblog» funciona con el control por voz (WCAG 2.5.3).
+- NVDA, VoiceOver y TalkBack anuncian «Autiblog - Ir a la página de inicio, enlace».
+- Si hay dos logotipos en la página (cabecera y pie), los dos llevan el mismo nombre, porque van al mismo destino.
+
+### Contraste
+
+<ContrastTable
+  rows={[
+    { label: 'Anillo de foco sobre la página', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Anillo de foco sobre primary light', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/primary light', min: 3 },
+    { label: 'Anillo de foco sobre primary dark', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/primary dark', min: 3 },
+  ]}
+/>
+
+Sobre los fondos oscuros el anillo no llega a 3:1 y el logotipo negro tampoco se ve: esta versión no se usa sobre ellos. El logotipo es texto de marca y está exento de los criterios 1.4.3 y 1.4.5.
+
+### Área táctil
+
+El enlace mide al menos `sizes/target/min` (44 × 44) y la imagen, `sizes/target/min` de alto. Cumple el criterio 2.5.8.
+
+### Criterios WCAG 2.2
+
+<WcagTable
+  rows={[
+    { id: '1.1.1', slug: 'non-text-content', name: 'Contenido no textual', how: 'La imagen es decorativa; el enlace tiene nombre.', check: 'auto' },
+    { id: '1.4.10', slug: 'reflow', name: 'Reflujo', how: 'La imagen escala con el token, sin recortarse.', check: 'manual' },
+    { id: '1.4.11', slug: 'non-text-contrast', name: 'Contraste no textual', how: 'Anillo de foco a 3:1 o más sobre fondos claros.', check: 'auto' },
+    { id: '2.1.1', slug: 'keyboard', name: 'Teclado', how: 'Tab llega al enlace y Enter lo sigue.', check: 'auto' },
+    { id: '2.4.4', slug: 'link-purpose-in-context', name: 'Propósito de los enlaces', how: 'El nombre dice el destino: la página de inicio.', check: 'manual' },
+    { id: '2.4.7', slug: 'focus-visible', name: 'Foco visible', how: 'Anillo :focus-visible con tokens.', check: 'auto' },
+    { id: '2.5.3', slug: 'label-in-name', name: 'Etiqueta en el nombre', how: 'El nombre empieza por «Autiblog».', check: 'manual' },
+    { id: '2.5.8', slug: 'target-size-minimum', name: 'Tamaño del objetivo', how: 'Mínimo sizes/target/min.', check: 'auto' },
+    { id: '4.1.2', slug: 'name-role-value', name: 'Nombre, función y valor', how: 'Rol link nativo con aria-label.', check: 'auto' },
+  ]}
+/>
+
+### Comprobaciones manuales
+
+- [ ] NVDA + Firefox: «Autiblog - Ir a la página de inicio, enlace», sin leer la imagen.
+- [ ] VoiceOver + Safari: el rotor de enlaces lo lista con ese nombre.
+- [ ] Control por voz: «pulsa Autiblog» sigue el enlace.
+- [ ] Zoom al 200 % y 320 px de ancho: la imagen no se corta ni se deforma.
+- [ ] Colores forzados (alto contraste de Windows): el anillo de foco se ve.
