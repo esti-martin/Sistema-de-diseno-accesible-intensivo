@@ -21,6 +21,11 @@ export type SkipToContentProps = Omit<ComponentPropsWithoutRef<'a'>, 'children'>
   href?: string;
   /** Texto visible (la capa de texto de `Skip to content` en Figma). Es el nombre accesible. */
   children?: ReactNode;
+  /**
+   * Lo muestra siempre, con su anillo, tal como se dibuja en Figma. Solo para documentación y
+   * revisiones visuales: en una página real se deja en `false` y aparece al recibir el foco.
+   */
+  visible?: boolean;
 };
 
 /**
@@ -33,6 +38,7 @@ export type SkipToContentProps = Omit<ComponentPropsWithoutRef<'a'>, 'children'>
 export function SkipToContent({
   href = '#contenido-principal',
   children = 'Saltar a contenido principal',
+  visible = false,
   className,
   onClick,
   ...rest
@@ -41,6 +47,7 @@ export function SkipToContent({
     <a
       {...rest}
       href={href}
+      data-visible={visible || undefined}
       className={['ab-skip-to-content', className].filter(Boolean).join(' ')}
       onClick={(event) => {
         onClick?.(event);

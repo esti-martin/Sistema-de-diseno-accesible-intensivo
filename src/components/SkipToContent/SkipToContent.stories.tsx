@@ -1,56 +1,74 @@
+import type { ComponentProps } from 'react';
 import { expect } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 import { SkipToContent } from './SkipToContent';
 
 const meta = preview.meta({
   component: SkipToContent,
-  // Una página mínima: el enlace de salto primero, una cabecera con un enlace y el contenido principal.
-  // El <main> no lleva tabindex: SkipToContent se lo pone al saltar.
-  render: (args) => (
-    <>
-      <SkipToContent {...args} />
-      <header className="body-s">
-        <a href="#inicio">Inicio</a>
-      </header>
-      <main id="contenido-principal" className="body-s">
-        Contenido principal de la página.
-      </main>
-    </>
-  ),
 });
 
 const NOMBRE = 'Saltar a contenido principal';
 
-// ── Por defecto: en el DOM y primero en el orden, pero recortado hasta recibir el foco ──
+/**
+ * Una página mínima para probar el comportamiento: el enlace de salto primero, una cabecera
+ * con un enlace y el contenido principal. El <main> no lleva tabindex: SkipToContent se lo pone.
+ */
+const Pagina = (args: ComponentProps<typeof SkipToContent>) => (
+  <>
+    <SkipToContent {...args} />
+    <header className="body-s">
+      <a href="#inicio">Inicio</a>
+    </header>
+    <main id="contenido-principal" className="body-s">
+      Contenido principal de la página.
+    </main>
+  </>
+);
+
+// ── El componente tal como está en Figma (`Skip to content`, 24:8698): visible y con su anillo ──
 
 export const Default = meta.story({
+  args: { visible: true },
   play: async ({ canvas }) => {
     const salto = canvas.getByRole('link', { name: NOMBRE });
     await expect(salto).toHaveAttribute('href', '#contenido-principal');
+    await expect(salto).toBeVisible();
+    await expect(getComputedStyle(salto).clipPath).toBe('none');
+  },
+});
+
+// ── En una página: oculto hasta recibir el foco ──
+
+export const Oculto = meta.story({
+  render: Pagina,
+  play: async ({ canvas }) => {
+    const salto = canvas.getByRole('link', { name: NOMBRE });
+    // En el DOM y primero en el orden, pero recortado (clip-path), sin display: none.
     await expect(getComputedStyle(salto).clipPath).not.toBe('none');
   },
 });
 
-// ── Foco: se llega con el teclado y aparece con el anillo :focus-visible ──
+// ── Foco: se llega con el teclado y aparece encima de la cabecera, que baja ──
 
 export const Focus = meta.story({
+  render: Pagina,
   play: async ({ canvas, userEvent }) => {
     const salto = canvas.getByRole('link', { name: NOMBRE });
     await userEvent.tab();
     await expect(salto).toHaveFocus();
     await expect(getComputedStyle(salto).clipPath).toBe('none');
     await expect(salto).toBeVisible();
-    // En el flujo, como en Figma: empuja la cabecera hacia abajo.
     const cabecera = canvas.getByRole('banner');
     await expect(cabecera.getBoundingClientRect().top).toBeGreaterThanOrEqual(salto.getBoundingClientRect().bottom);
   },
 });
 
-// ── Teclado: una historia por fila de la tabla del contrato ──
+// ── Teclado: una historia por fila de la tabla de la ficha ──
 
 /** Un segundo Tab deja el enlace, que vuelve a ocultarse, y el foco sigue por la cabecera. */
 export const TecladoTab = meta.story({
   name: 'Teclado: Tab',
+  render: Pagina,
   play: async ({ canvas, userEvent }) => {
     const salto = canvas.getByRole('link', { name: NOMBRE });
     await userEvent.tab();
@@ -64,6 +82,7 @@ export const TecladoTab = meta.story({
 /** Shift+Tab desde la cabecera vuelve al enlace de salto, que aparece de nuevo. */
 export const TecladoShiftTab = meta.story({
   name: 'Teclado: Shift+Tab',
+  render: Pagina,
   play: async ({ canvas, userEvent }) => {
     const salto = canvas.getByRole('link', { name: NOMBRE });
     await userEvent.tab();
@@ -77,6 +96,7 @@ export const TecladoShiftTab = meta.story({
 /** Enter lleva el foco al <main> (con tabindex="-1" añadido), sin pasar por la cabecera. */
 export const TecladoEnter = meta.story({
   name: 'Teclado: Enter',
+  render: Pagina,
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await expect(canvas.getByRole('link', { name: NOMBRE })).toHaveFocus();
@@ -91,11 +111,10 @@ export const TecladoEnter = meta.story({
 
 export const AreaTactil = meta.story({
   name: 'Area tactil',
-  play: async ({ canvas, userEvent }) => {
+  args: { visible: true },
+  play: async ({ canvas }) => {
     const salto = canvas.getByRole('link', { name: NOMBRE });
     const minimo = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sizes-target-min'));
-    // Solo tiene tamaño cuando está visible.
-    await userEvent.tab();
     const caja = salto.getBoundingClientRect();
     await expect(caja.height).toBeGreaterThanOrEqual(minimo);
     await expect(caja.width).toBeGreaterThanOrEqual(minimo);
@@ -108,11 +127,9 @@ const LARGO = 'Saltar al contenido principal de la página, después de la cabec
 
 export const TextoLargo = meta.story({
   name: 'Texto largo',
-  args: { children: LARGO },
-  play: async ({ canvas, userEvent }) => {
+  args: { visible: true, children: LARGO },
+  play: async ({ canvas }) => {
     const salto = canvas.getByRole('link', { name: LARGO });
-    await userEvent.tab();
-    await expect(salto).toHaveFocus();
     await expect(salto.scrollWidth).toBeLessThanOrEqual(salto.clientWidth);
   },
 });
