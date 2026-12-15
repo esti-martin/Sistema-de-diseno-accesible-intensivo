@@ -24,6 +24,7 @@ Los IDs se leyeron el 13-12-2026 y la plantilla se creó el 14-12-2026. Si uno n
 | `> Badge` (la prueba de la skill) | `54:1553` |
 | `> Input` | `54:2535`: láminas `1 Uso` `54:2536`, `2 Especificaciones` `54:2608`, `3 Accesibilidad` `54:2816` |
 | `> Skip to content` (título visible "Enlace de salto", 15-12-2026) | `64:2114`: láminas `1 Uso` `64:2115`, `2 Especificaciones` `64:2187`, `3 Accesibilidad` `64:2395` |
+| `> Logo` | `64:2511`: láminas `1 Uso` `64:2512`, `2 Especificaciones` `64:2584`, `3 Accesibilidad` `64:2792` |
 | `_Plantilla ficha` (justo después del separador) | `54:176`: láminas `1 Uso` `54:177`, `2 Especificaciones` `54:265`, `3 Accesibilidad` `54:589` |
 
 ## 05 Componentes

@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import { Logo } from '../Logo';
 import { SkipToContent } from '../SkipToContent';
 import './Nav.css';
 
@@ -12,8 +13,8 @@ export type NavProps = Omit<ComponentPropsWithoutRef<'header'>, 'children'> & {
   skipToContentHref?: string;
   /** Texto del enlace de salto (componente `SkipToContent`), en el idioma de la página. */
   skipToContentText?: string;
-  /** La imagen del logo (componente `Logo` de Figma). Es decorativa: el nombre lo da `logoLabel`. */
-  logo: ReactNode;
+  /** La imagen del logo, que se pinta con la componente `Logo`. Es decorativa: el nombre lo da `logoLabel`. Si no se pasa, la de Autiblog. */
+  logo?: ReactNode;
   /** Destino del logo: la portada. */
   logoHref?: string;
   /** Nombre accesible del enlace del logo. Empieza por la marca que se ve: «Autiblog - Ir a la página de inicio». */
@@ -57,11 +58,9 @@ export function Nav({
         <SkipToContent href={skipToContentHref}>{skipToContentText}</SkipToContent>
       )}
       <div className="ab-nav__bar">
-        <a className="ab-nav__logo" href={logoHref} aria-label={logoLabel}>
-          <span className="ab-nav__logo-image" aria-hidden="true">
-            {logo}
-          </span>
-        </a>
+        <Logo href={logoHref} aria-label={logoLabel}>
+          {logo}
+        </Logo>
         <nav className="ab-nav__navigation" aria-label={label}>
           <ul className="ab-nav__list" data-part="principal">
             {principal}
