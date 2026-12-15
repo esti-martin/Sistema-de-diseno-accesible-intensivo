@@ -1,20 +1,6 @@
-import type { ComponentPropsWithoutRef, MouseEvent, ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import { SkipToContent } from '../SkipToContent';
 import './Nav.css';
-
-/**
- * Lleva el foco al destino del enlace de salto. El navegador ya lo hace con un `#id`, pero no
- * siempre mueve el foco (depende del navegador y de si el destino es enfocable) y un router de
- * una aplicación puede interceptar el `#`. Así el foco llega siempre al contenido.
- */
-function saltar(event: MouseEvent<HTMLAnchorElement>) {
-  const id = decodeURIComponent(event.currentTarget.hash.slice(1));
-  const destino = id ? document.getElementById(id) : null;
-  if (!destino) return;
-  event.preventDefault();
-  if (!destino.hasAttribute('tabindex')) destino.setAttribute('tabindex', '-1');
-  destino.focus();
-  destino.scrollIntoView();
-}
 
 export type NavProps = Omit<ComponentPropsWithoutRef<'header'>, 'children'> & {
   /**
@@ -24,7 +10,7 @@ export type NavProps = Omit<ComponentPropsWithoutRef<'header'>, 'children'> & {
   showSkipToContent?: boolean;
   /** Destino del enlace de salto: `#` y el `id` del `<main>`. Al activarlo, el foco pasa al `<main>`. */
   skipToContentHref?: string;
-  /** Texto del enlace de salto (componente `Skip to content` de Figma), en el idioma de la página. */
+  /** Texto del enlace de salto (componente `SkipToContent`), en el idioma de la página. */
   skipToContentText?: string;
   /** La imagen del logo (componente `Logo` de Figma). Es decorativa: el nombre lo da `logoLabel`. */
   logo: ReactNode;
@@ -68,9 +54,7 @@ export function Nav({
   return (
     <header {...rest} className={['ab-nav', className].filter(Boolean).join(' ')}>
       {showSkipToContent && (
-        <a className="ab-nav__skip" href={skipToContentHref} onClick={saltar}>
-          <span className="ab-nav__skip-text button">{skipToContentText}</span>
-        </a>
+        <SkipToContent href={skipToContentHref}>{skipToContentText}</SkipToContent>
       )}
       <div className="ab-nav__bar">
         <a className="ab-nav__logo" href={logoHref} aria-label={logoLabel}>

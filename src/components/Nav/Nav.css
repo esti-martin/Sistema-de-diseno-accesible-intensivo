@@ -1,11 +1,12 @@
-/* Nav. Tokens leídos de las variables enlazadas en `Nav` (5:1221), `Logo` (24:9135)
-   y `Skip to content` (24:8698) de Figma. */
+/* Nav. Tokens leídos de las variables enlazadas en `Nav` (5:1221) y `Logo` (24:9135) de Figma.
+   El enlace de salto es el componente SkipToContent, con sus propios estilos. */
 
 .ab-nav {
+  /* Referencia del enlace de salto (SkipToContent), que aparece encima, arriba a la izquierda. */
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--sizes-spacing-24);
   inline-size: 100%;
   max-inline-size: var(--sizes-layout-max-width);
   margin-inline: auto;
@@ -19,35 +20,6 @@
   justify-content: space-between;
   gap: var(--sizes-spacing-24);
   inline-size: 100%;
-}
-
-/* ── Enlace de salto (componente `Skip to content`) ──
-   Fuera de la vista hasta que recibe el foco; sin display: none, para que se pueda enfocar. */
-
-.ab-nav__skip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sizes-spacing-8);
-  min-block-size: var(--sizes-target-min);
-  min-inline-size: var(--sizes-target-min);
-  padding-block: var(--sizes-spacing-16);
-  padding-inline: var(--sizes-spacing-24);
-  border-radius: var(--sizes-radius-8);
-  background: var(--color-surface-button-on-button-active);
-  color: var(--color-text-button-on-button-default-light);
-  text-decoration: none;
-}
-
-.ab-nav__skip:not(:focus) {
-  position: absolute;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.ab-nav__skip-text {
-  margin: 0;
-  overflow-wrap: anywhere;
 }
 
 /* ── Logo (componente `Logo`) ── */
@@ -68,10 +40,9 @@
   inline-size: auto;
 }
 
-/* ── Foco del logo y del salto: anillo de sizes/borders/2, separado sizes/spacing/2, radio sizes/radius/8 ── */
+/* ── Foco del logo: anillo de sizes/borders/2, separado sizes/spacing/2, radio sizes/radius/8 ── */
 
-.ab-nav__logo:focus-visible,
-.ab-nav__skip:focus-visible {
+.ab-nav__logo:focus-visible {
   outline: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
   outline-offset: var(--sizes-spacing-2);
 }
@@ -108,12 +79,7 @@
 /* ── Colores forzados (alto contraste de Windows) ── */
 
 @media (forced-colors: active) {
-  .ab-nav__skip {
-    border: var(--sizes-borders-1) solid LinkText;
-  }
-
-  .ab-nav__logo:focus-visible,
-  .ab-nav__skip:focus-visible {
+  .ab-nav__logo:focus-visible {
     outline-color: Highlight;
   }
 }

@@ -1,0 +1,218 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import {
+  ApgLink,
+  AriaTable,
+  ContrastTable,
+  DoDont,
+  KeyboardTable,
+  Note,
+  TokenTable,
+  WcagTable,
+  WhenToUse,
+} from '../../docs/blocks';
+import * as SkipToContentStories from './SkipToContent.stories';
+
+<Meta of={SkipToContentStories} />
+
+# Enlace de salto
+
+El componente «Skip to content» permite a las personas usuarias de teclado y de lectores de pantalla saltarse la cabecera y el menú de navegación y llegar directamente al contenido principal de la página. Es el primer elemento que recibe el foco: está oculto hasta que se pulsa <kbd>Tab</kbd> y entonces aparece arriba a la izquierda, por encima de todo, sin mover el resto de la página.
+
+<a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=24-8698">Ver en Figma</a> · <a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=64-2114">Ficha</a> · <ApgLink reason="Es un enlace nativo <a href> a un ancla de la misma página (WCAG 2.4.1)." />
+
+Como solo se ve con el foco, el ejemplo llega a él con el teclado:
+
+<Canvas of={SkipToContentStories.Focus} />
+
+```tsx
+import { SkipToContent } from '../components/SkipToContent';
+
+<body>
+  <SkipToContent />
+  <header>…</header>
+  <main id="contenido-principal">…</main>
+</body>
+```
+
+## Cuándo usarlo
+
+<WhenToUse
+  yes={[
+    'En todas las páginas que tengan cabecera o navegación antes del contenido principal.',
+    'Como primer elemento enfocable del <body>, antes del logo y del menú.',
+    'Cuando la navegación tiene muchos enlaces que habría que recorrer con Tab en cada página.',
+  ]}
+  no={[
+    'Para navegar entre secciones de la página: usa un índice con Link.',
+    'Como botón para ejecutar acciones: usa Button.',
+    'Visible todo el tiempo como un elemento más del diseño: solo aparece al recibir el foco.',
+    'En páginas sin bloques repetidos antes del contenido.',
+  ]}
+/>
+
+<Note>
+  Es un enlace a un ancla de la misma página, no un botón ni un elemento del menú. A diferencia de `Link`, solo
+  se ve mientras tiene el foco, por eso en Figma se dibuja directamente con su anillo. El `Nav` ya lo incluye con
+  `showSkipToContent`: úsalo suelto solo si la página no lleva `Nav`.
+</Note>
+
+## Do and don't
+
+<DoDont
+  dos={[
+    'Apuntar al id del <main>; el componente le pone tabindex="-1" al saltar para que el foco llegue de verdad.',
+    'Colocarlo el primero en el orden del DOM, para que sea lo primero que encuentra Tab.',
+    'Dejar que aparezca al recibir el foco, por encima del resto, con su anillo de foco.',
+    'Usar un texto explícito que diga a dónde lleva: «Saltar a contenido principal».',
+    'Mantener el mismo texto y la misma posición en todas las páginas.',
+  ]}
+  donts={[
+    'Ocultarlo con display: none ni visibility: hidden: así nunca recibe el foco.',
+    'Dejarlo oculto también con el foco (por ejemplo, fuera de la pantalla todo el tiempo).',
+    'Usar un <button> ni JavaScript propio para el salto: un ancla nativa basta.',
+    'Apuntar a un destino que no exista o que no esté justo antes del contenido.',
+    'Usar textos vagos como «Saltar» o «Ir».',
+  ]}
+/>
+
+## Anatomía
+
+1. **Texto:** la etiqueta que dice a dónde lleva el salto («Saltar a contenido principal»). Estilo `Button`. Es el nombre accesible.
+2. **Contenedor:** la parte pulsable del enlace, con fondo oscuro y área mínima de 44 × 44.
+3. **Anillo de foco:** borde `sizes/borders/2` separado `sizes/spacing/2` del contenedor. Siempre visible, porque el componente solo aparece con el foco.
+
+## Propiedades
+
+<ArgTypes of={SkipToContentStories} />
+
+`id`, `className`, `onClick` y el resto de atributos del `<a>` también se aceptan y llegan tal cual al DOM. Si un `onClick` propio llama a `preventDefault()`, el componente no mueve el foco.
+
+## Estados
+
+En Figma es un componente suelto, sin `Status`: se dibuja directamente en su estado de foco.
+
+| Estado | Cuándo | Cómo se ve | Tokens |
+| --- | --- | --- | --- |
+| Oculto | Sin foco | Recortado con `clip-path`: no se ve ni ocupa sitio, pero sigue en el orden de tabulación | — |
+| Focus | Foco con teclado | Aparece arriba a la izquierda, por encima de todo, con el anillo de foco | `Color/borders/button/on-button-focus` |
+| Hover | Puntero encima mientras tiene el foco | Igual que Focus: con ratón no se ve | — |
+
+<Canvas of={SkipToContentStories.Default} />
+
+## Tokens
+
+<TokenTable
+  part="Anillo de foco"
+  rows={[
+    { property: 'Color', token: 'Color/borders/button/on-button-focus' },
+    { property: 'Grosor', token: 'sizes/borders/2' },
+    { property: 'Separación', token: 'sizes/spacing/2' },
+    { property: 'Radio', token: 'sizes/radius/8' },
+  ]}
+/>
+
+<TokenTable
+  part="Contenedor"
+  rows={[
+    { property: 'Fondo', token: 'Color/surface/button/on-button-active' },
+    { property: 'Padding horizontal', token: 'sizes/spacing/24' },
+    { property: 'Padding vertical', token: 'sizes/spacing/16' },
+    { property: 'Separación', token: 'sizes/spacing/8' },
+    { property: 'Radio', token: 'sizes/radius/8' },
+    { property: 'Alto y ancho mínimos', token: 'sizes/target/min' },
+  ]}
+/>
+
+<TokenTable
+  part="Texto"
+  rows={[
+    { property: 'Color', token: 'Color/text/button/on-button-default-light' },
+    { property: 'Estilo de texto', token: 'Button' },
+  ]}
+/>
+
+## Accesibilidad
+
+<ApgLink reason="Es un enlace nativo <a href> a un ancla de la misma página (WCAG 2.4.1)." />
+
+### Teclado
+
+<KeyboardTable
+  rows={[
+    { keys: ['Tab'], action: 'Desde la carga de la página, el primer Tab lleva el foco al enlace, que aparece. Un segundo Tab lo oculta y pasa al primer elemento de la cabecera.' },
+    { keys: ['Shift + Tab'], action: 'Desde el primer elemento de la cabecera, devuelve el foco al enlace, que vuelve a verse.' },
+    { keys: ['Enter'], action: 'Lleva el foco al <main> (con tabindex="-1" si no lo tenía) y desplaza la página hasta él. El siguiente Tab sigue desde el contenido.' },
+  ]}
+/>
+
+<Note>
+  No tiene estado deshabilitado. Al ser un enlace, <kbd>Espacio</kbd> no lo activa: desplaza la página.
+</Note>
+
+### Roles, estados y propiedades
+
+<AriaTable
+  rows={[
+    { attribute: 'rol link', element: '<a href>', value: 'Nativo', note: 'Sin aria-*: el texto visible es el nombre.' },
+    { attribute: 'tabindex', element: '<main> de destino', value: '-1', note: 'Lo pone el componente al saltar, si el destino no lo tiene.' },
+  ]}
+/>
+
+### Foco
+
+- Es el primer elemento con foco de la página: va el primero en el DOM.
+- El anillo es `:focus-visible` de `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2`. Nunca se quita: es la única forma en la que se ve el componente.
+- Aparece separado del borde lo justo para que el anillo no se corte, y por encima del resto, así que nada lo tapa (WCAG 2.4.11).
+- Al activarlo, el foco pasa al `<main>`, aunque un router intercepte el `#`.
+
+### Nombre accesible y lectores de pantalla
+
+- El nombre es el texto visible: «Saltar a contenido principal». Solo hay uno por página; si hubiera más saltos, cada texto nombraría su destino.
+- NVDA anuncia «Enlace, Saltar a contenido principal»; VoiceOver y TalkBack, «Saltar a contenido principal, enlace». Al activarlo se anuncia el inicio del contenido principal.
+
+### Contraste
+
+<ContrastTable
+  rows={[
+    { label: 'Texto sobre el fondo', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button-active', min: 4.5 },
+    { label: 'Anillo de foco sobre la página (neutral)', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Anillo de foco sobre primary light', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/primary light', min: 3 },
+    { label: 'Anillo de foco sobre secondary light', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/secondary light', min: 3 },
+    { label: 'Anillo de foco sobre primary dark', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/primary dark', min: 3 },
+    { label: 'Anillo de foco sobre secondary dark', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/secondary dark', min: 3 },
+  ]}
+/>
+
+<Note>
+  Sobre los fondos oscuros (`primary dark` y `secondary dark`) el anillo no llega a 3:1: el enlace no debe aparecer
+  sobre esos fondos. El estado no depende solo del color: el componente entero aparece o desaparece.
+</Note>
+
+### Área táctil
+
+El contenedor mide al menos `sizes/target/min` (44 × 44) de alto y de ancho, por encima del mínimo de 24 × 24 del criterio 2.5.8.
+
+### Criterios WCAG 2.2
+
+<WcagTable
+  rows={[
+    { id: '2.4.1', name: 'Evitar bloques', slug: 'bypass-blocks', how: 'Enlace al <main>, primero en el orden del DOM.', check: 'auto' },
+    { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Tab lo muestra y Enter salta al contenido.', check: 'auto' },
+    { id: '2.4.3', name: 'Orden del foco', slug: 'focus-order', how: 'Tras el salto, el foco sigue desde el <main>.', check: 'auto' },
+    { id: '2.4.7', name: 'Foco visible', slug: 'focus-visible', how: 'Anillo :focus-visible con tokens.', check: 'auto' },
+    { id: '2.4.11', name: 'Foco no tapado', slug: 'focus-not-obscured-minimum', how: 'Aparece por encima de todo, dentro de la vista.', check: 'manual' },
+    { id: '2.5.8', name: 'Tamaño del objetivo', slug: 'target-size-minimum', how: 'Mínimo sizes/target/min.', check: 'auto' },
+    { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 4,5:1 o más sobre su fondo.', check: 'auto' },
+    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Anillo a 3:1 o más sobre los fondos claros.', check: 'manual' },
+    { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea; nada se corta.', check: 'auto' },
+    { id: '2.5.3', name: 'Etiqueta en el nombre', slug: 'label-in-name', how: 'El nombre es el propio texto visible.', check: 'manual' },
+  ]}
+/>
+
+### Comprobaciones manuales
+
+- [ ] NVDA + Firefox: el primer Tab anuncia «Enlace, Saltar a contenido principal» y Enter lleva al contenido.
+- [ ] VoiceOver + Safari (con «Resaltar cada elemento» activado en Safari): el enlace aparece y Enter mueve el cursor de VoiceOver al contenido.
+- [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y el enlace no tapa nada con foco.
+- [ ] Espaciado de texto (WCAG 1.4.12): nada se corta.
+- [ ] Colores forzados (alto contraste de Windows): el enlace lleva borde y el anillo usa `Highlight`.

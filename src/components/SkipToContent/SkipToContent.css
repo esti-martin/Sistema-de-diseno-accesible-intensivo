@@ -1,0 +1,52 @@
+/* Skip to content. Tokens leídos de las variables enlazadas en `Skip to content` (24:8698) de Figma. */
+
+/* Fuera del flujo siempre: al aparecer se pone encima, arriba a la izquierda, sin mover nada.
+   Se separa del borde lo justo para que el anillo de foco no quede cortado. */
+.ab-skip-to-content {
+  position: absolute;
+  inset-block-start: calc(var(--sizes-borders-2) + var(--sizes-spacing-2));
+  inset-inline-start: calc(var(--sizes-borders-2) + var(--sizes-spacing-2));
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sizes-spacing-8);
+  /* Área táctil (WCAG 2.5.8): sizes/target/min en la parte pulsable. */
+  min-block-size: var(--sizes-target-min);
+  min-inline-size: var(--sizes-target-min);
+  padding-block: var(--sizes-spacing-16);
+  padding-inline: var(--sizes-spacing-24);
+  border-radius: var(--sizes-radius-8);
+  background: var(--color-surface-button-on-button-active);
+  color: var(--color-text-button-on-button-default-light);
+  text-decoration: none;
+}
+
+/* Oculto hasta recibir el foco. Sin display: none ni visibility: hidden, para que se pueda enfocar. */
+.ab-skip-to-content:not(:focus) {
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* El texto salta de línea; nunca se trunca. */
+.ab-skip-to-content__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Foco: anillo de sizes/borders/2, separado sizes/spacing/2, como en Figma. Nunca se quita. */
+.ab-skip-to-content:focus-visible {
+  outline: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
+  outline-offset: var(--sizes-spacing-2);
+}
+
+/* Colores forzados (alto contraste de Windows): el fondo desaparece, así que lleva borde. */
+@media (forced-colors: active) {
+  .ab-skip-to-content {
+    border: var(--sizes-borders-1) solid LinkText;
+  }
+
+  .ab-skip-to-content:focus-visible {
+    outline-color: Highlight;
+  }
+}

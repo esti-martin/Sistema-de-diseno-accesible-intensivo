@@ -73,7 +73,7 @@ import { NavItem } from '../components/NavItem';
 
 ## Propiedad Show Skip to content
 
-`showSkipToContent` añade el enlace «Saltar a contenido principal» como primer elemento con foco. Está recortado fuera de la vista y aparece al llegar con <kbd>Tab</kbd>. Al activarlo, el foco pasa al `<main>`.
+`showSkipToContent` añade el enlace «Saltar a contenido principal» (componente [`SkipToContent`](?path=/docs/componentes-skiptocontent--docs)) como primer elemento con foco. Está recortado fuera de la vista y, al llegar con <kbd>Tab</kbd>, aparece encima de la cabecera, arriba a la izquierda, sin mover nada. Al activarlo, el foco pasa al `<main>`.
 
 <Canvas of={NavStories.ShowSkipToContent} />
 
@@ -102,7 +102,7 @@ import { NavItem } from '../components/NavItem';
 
 ## Anatomía
 
-1. **Enlace de salto** (opcional, `showSkipToContent`): componente `Skip to content` de Figma. Un `<a href="#contenido-principal">`.
+1. **Enlace de salto** (opcional, `showSkipToContent`): el componente [`SkipToContent`](?path=/docs/componentes-skiptocontent--docs). Un `<a href="#contenido-principal">`.
 2. **Logo:** componente `Logo`. Un enlace a la portada; la imagen es decorativa y el nombre lo da `logoLabel`.
 3. **Navegación:** el `<nav aria-label="Principal">`, con tres grupos separados por `sizes/spacing/24`:
    1. **Navegación principal** (`principal`): `NavItem` de tipo Text. Inicio, Tienda, Dudas.
@@ -124,7 +124,7 @@ El Nav no tiene estados propios: cada elemento usa los de su componente (`NavIte
 | Elemento | Estado | Cómo se ve |
 | --- | --- | --- |
 | Enlace de salto | Sin foco | Recortado: no se ve ni ocupa sitio |
-| Enlace de salto | Focus | Aparece encima de la barra, con fondo oscuro y anillo de foco |
+| Enlace de salto | Focus | Aparece encima de la cabecera, arriba a la izquierda, con fondo oscuro y anillo de foco |
 | Logo | Focus | Anillo de foco alrededor del logo |
 | Página actual | `current` en su NavItem | Color y barra inferior (ver NavItem) |
 
@@ -138,7 +138,6 @@ El Nav no tiene estados propios: cada elemento usa los de su componente (`NavIte
   part="Nav"
   rows={[
     { property: 'Ancho máximo', token: 'sizes/layout/max-width' },
-    { property: 'Separación entre el salto y la barra', token: 'sizes/spacing/24' },
   ]}
 />
 
@@ -160,21 +159,10 @@ El Nav no tiene estados propios: cada elemento usa los de su componente (`NavIte
   ]}
 />
 
-<TokenTable
-  part="Enlace de salto"
-  rows={[
-    { property: 'Fondo', token: 'Color/surface/button/on-button-active' },
-    { property: 'Texto', token: 'Color/text/button/on-button-default-light' },
-    { property: 'Estilo de texto', token: 'Button' },
-    { property: 'Padding vertical', token: 'sizes/spacing/16' },
-    { property: 'Padding horizontal', token: 'sizes/spacing/24' },
-    { property: 'Radio', token: 'sizes/radius/8' },
-    { property: 'Alto y ancho mínimos', token: 'sizes/target/min' },
-  ]}
-/>
+Los tokens del enlace de salto están en la página de [SkipToContent](?path=/docs/componentes-skiptocontent--docs).
 
 <TokenTable
-  part="Anillo de foco (logo y salto)"
+  part="Anillo de foco del logo"
   rows={[
     { property: 'Color', token: 'Color/borders/button/on-button-focus' },
     { property: 'Grosor', token: 'sizes/borders/2' },
@@ -221,7 +209,7 @@ El Nav es un landmark `banner` (`<header>`) con un landmark `navigation` (`<nav>
 ### Foco
 
 - El anillo es el del sistema: `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2`, con radio `sizes/radius/8`. Lo llevan el logo y el enlace de salto; los NavItem y el Button traen el suyo.
-- El enlace de salto es el primer elemento con foco. Al activarlo, el foco pasa al `<main>` (el Nav le añade `tabindex="-1"` si no lo tiene) y la página se desplaza hasta él.
+- El enlace de salto es el primer elemento con foco. Al activarlo, el foco pasa al `<main>` (`SkipToContent` le añade `tabindex="-1"` si no lo tiene) y la página se desplaza hasta él.
 - El orden del foco es el del DOM: sin `tabindex` positivo ni reordenación con CSS.
 
 ### Nombre accesible y lectores de pantalla
