@@ -1,0 +1,53 @@
+/* PricingCardsGroup. Solo tokens: los del componente PricingCardsGroup (64:803) en Figma. */
+
+.ab-pricing-cards-group {
+  display: flex;
+  flex-wrap: wrap;
+  /* Separación Auto de Figma: las tarjetas se reparten todo el ancho del contenedor. */
+  justify-content: space-between;
+  /* Todas las tarjetas de una fila se estiran a la altura de la fila (ver «Alturas» más abajo). */
+  align-items: stretch;
+  /* Separación mínima entre tarjetas de una fila: si el hueco Auto bajara de 12, la última pasa a la fila
+     siguiente. Así, en 1080 caben 4 (4 × 260 + 3 × 12 = 1076). Entre filas, 24. */
+  column-gap: var(--sizes-spacing-12);
+  row-gap: var(--sizes-spacing-24);
+  inline-size: 100%;
+}
+
+/*
+ * Ancho de cada tarjeta, sin media queries (así responde igual al zoom que a una pantalla estrecha):
+ * - si caben dos por fila (contenedor ≥ 2 × sizes/card/min + sizes/spacing/12), el cálculo da un número negativo,
+ *   max() se queda con sizes/card/min y la tarjeta mide 260;
+ * - si no caben, el cálculo da un número enorme y min() se queda con el 100 %: la tarjeta ocupa toda la fila.
+ * 999 solo amplifica la diferencia para que el cambio sea un salto; no es una medida.
+ */
+.ab-pricing-cards-group > .ab-pricing-cards {
+  flex: none;
+  inline-size: min(
+    100%,
+    max(
+      var(--sizes-card-min),
+      calc((var(--sizes-card-min) * 2 + var(--sizes-spacing-12) - 100%) * 999)
+    )
+  );
+}
+
+/*
+ * Alturas, igual que el marco «Tarjeta» de Figma: con dos o más tarjetas por fila, las Default llevan
+ * sizes/spacing/12 de margen arriba y abajo y la Popular no. Como todas se estiran a la altura de la fila,
+ * las Default quedan iguales entre sí (la más alta manda) y la Popular mide 24 más, centrada.
+ * Con una sola tarjeta por fila no hay nada que igualar: el margen pasa a cero.
+ * Los porcentajes de margin se miden contra el ancho del grupo, así que el cálculo es el mismo que el del ancho.
+ */
+.ab-pricing-cards-group > .ab-pricing-cards {
+  margin-block: clamp(
+    /* Cero como longitud: sizes/spacing/none vale «0» sin unidad e invalidaría el clamp() junto a longitudes. */
+    calc(var(--sizes-spacing-12) * 0),
+    calc((100% - var(--sizes-card-min) * 2 - var(--sizes-spacing-12)) * 999),
+    var(--sizes-spacing-12)
+  );
+}
+
+.ab-pricing-cards-group > .ab-pricing-cards[data-type='Popular'] {
+  margin-block: var(--sizes-spacing-none);
+}

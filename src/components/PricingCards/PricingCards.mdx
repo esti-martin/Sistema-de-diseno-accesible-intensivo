@@ -1,0 +1,273 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import {
+  ApgLink,
+  AriaTable,
+  ContrastTable,
+  DoDont,
+  KeyboardTable,
+  Note,
+  TokenTable,
+  WcagTable,
+  WhenToUse,
+} from '../../docs/blocks';
+import * as PricingCardsStories from './PricingCards.stories';
+
+<Meta of={PricingCardsStories} />
+
+# PricingCards
+
+El componente PricingCards es un contenedor estructurado para presentar un plan de suscripción, un nivel de servicio o un paquete de precios. Permite a la persona usuaria comparar características y decidir qué contrata.
+
+<a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=5-1508">Ver el set PricingCards en Figma</a> · <ApgLink reason="Es un contenedor informativo: un <article> con encabezado. Su único elemento interactivo es un Link, que sigue el patrón Link." />
+
+<Canvas of={PricingCardsStories.Rejilla} />
+
+```tsx
+import { PricingCards } from '../components/PricingCards';
+
+<PricingCards
+  type="Popular"
+  heading="Club Autiblog"
+  price="4€"
+  period="mensual"
+  description="Contenido semanal sobre autismo, ciencia y neurodiversidad."
+  href="/club"
+  action="Unirme al club"
+  features={['Contenido semanal', 'Autismo y neurodiversidad']}
+/>
+```
+
+## Cuándo usarlo
+
+<WhenToUse
+  yes={[
+    'En páginas de tarifas y precios, para comparar opciones de suscripción o licencias.',
+    'En flujos de alta o de cambio de plan, donde la persona usuaria elige un nivel de servicio.',
+  ]}
+  no={[
+    'Para productos físicos o artículos de una tienda: usa una ProductCard.',
+    'Para elegir entre opciones dentro de un formulario: usa tarjetas de selección (radio).',
+    'Para enumerar ventajas sin intención de contratar: usa una tarjeta informativa.',
+  ]}
+/>
+
+<Note>
+  La tarjeta solo informa. Toda la interacción (clic, pulsación o foco) recae en el enlace con aspecto de botón que
+  lleva dentro, y su comportamiento y sus estados son los del componente `Link`.
+</Note>
+
+## Variantes
+
+Se eligen con la prop `type`, que es la propiedad `Type` de Figma.
+
+### Default
+
+La tarjeta de un plan sin destacar.
+
+<Canvas of={PricingCardsStories.Default} />
+
+### Popular
+
+El plan recomendado. Lleva una etiqueta de texto («El más popular») y un borde más grueso de otro color: el plan destacado no depende solo del color.
+
+<Canvas of={PricingCardsStories.Popular} />
+
+## Varias tarjetas
+
+Cuando hay más de una tarjeta, se ponen dentro de un [`PricingCardsGroup`](?path=/docs/componentes-pricingcardsgroup--docs):
+
+- cada tarjeta mide `sizes/card/min` (260) y la separación es automática, para que el conjunto ocupe todo el ancho;
+- la separación entre tarjetas nunca baja de `sizes/spacing/12`; si no cabe, la tarjeta pasa a la fila siguiente (en una pantalla de 1080 caben 4);
+- en cada fila, las Default se igualan a la más alta y la Popular es 24 más alta (`sizes/spacing/12` por arriba y por abajo);
+- al estrechar la pantalla o hacer zoom, las tarjetas mantienen su ancho hasta que solo cabe una por fila, y entonces ocupa todo el ancho;
+- el grupo no tiene márgenes propios: respeta los de la página.
+
+<Canvas of={PricingCardsStories.Rejilla} />
+
+## Do and don't
+
+<DoDont
+  dos={[
+    'Envolver el conjunto de tarjetas en una <section> con un título general (<h2>).',
+    'Dar a cada enlace un texto propio que diga qué se contrata: «Unirme al club», «Convertirme en Autilover».',
+    'Mantener la jerarquía de encabezados: <h3> para el título de cada tarjeta dentro de la sección (prop headingLevel).',
+    'Escribir el precio con su moneda y su periodicidad, en el formato del idioma de la página.',
+  ]}
+  donts={[
+    'Hacer clicable toda la tarjeta: la acción es solo el enlace.',
+    'Repetir el mismo texto de enlace en todas las tarjetas («Suscríbete», «Elegir»).',
+    'Indicar el plan recomendado solo con el color o el borde.',
+    'Saltarse niveles de encabezado o usar <div> o <span> para el título del plan.',
+  ]}
+/>
+
+## Anatomía
+
+1. **Etiqueta** (solo en Popular): una o dos palabras, como «El más popular». Prop `label`.
+2. **Título:** nombre del plan. Es un encabezado (`<h3>` por defecto) y da nombre a la tarjeta. Prop `heading`.
+3. **Precio:** importe con su moneda (`price`) y periodicidad del cobro (`period`). La barra «/» es decorativa y no se lee.
+4. **Descripción:** resumen breve del propósito del plan. Prop `description`.
+5. **Enlace:** un `Link` Primary que ocupa todo el ancho. Props `href` y `action`.
+6. **Puntos clave:** lista de características, cada una con un icono decorativo. Prop `features`.
+
+## Propiedades
+
+<ArgTypes of={PricingCardsStories} />
+
+`id`, `className`, `aria-*` y el resto de atributos del `<article>` también se aceptan y llegan tal cual al DOM.
+
+## Estados
+
+| Estado | Cuándo | Cómo se ve |
+| --- | --- | --- |
+| Default | Siempre | La tarjeta es estática: no cambia al pasar el puntero ni recibe el foco |
+| Hover y Focus del enlace | El puntero está sobre el enlace o le llega el foco de teclado | Los de `Link` Primary: fondo más oscuro y sombra en Hover, anillo de foco con el teclado |
+
+<Canvas of={PricingCardsStories.Focus} />
+
+## Tokens
+
+<TokenTable
+  part="Contenedor"
+  rows={[
+    { property: 'Ancho dentro de un PricingCardsGroup (dos o más por fila)', token: 'sizes/card/min' },
+    { property: 'Fondo', token: 'Color/surface/background/neutral' },
+    { property: 'Borde (Default)', token: 'Color/borders/default/primary' },
+    { property: 'Grosor del borde (Default)', token: 'sizes/borders/2' },
+    { property: 'Borde (Popular)', token: 'Color/borders/default/secondary' },
+    { property: 'Grosor del borde (Popular)', token: 'sizes/borders/4' },
+    { property: 'Radio', token: 'sizes/radius/24' },
+    { property: 'Padding horizontal', token: 'sizes/spacing/16' },
+    { property: 'Padding superior (Default)', token: 'sizes/spacing/64' },
+    { property: 'Padding superior (Popular)', token: 'sizes/spacing/16' },
+    { property: 'Padding inferior', token: 'sizes/spacing/24' },
+    { property: 'Separación etiqueta-contenido', token: 'sizes/spacing/16' },
+    { property: 'Separación entre bloques', token: 'sizes/spacing/24' },
+    { property: 'Sombra', token: 'Shadow L' },
+  ]}
+/>
+
+<TokenTable
+  part="Etiqueta"
+  rows={[
+    { property: 'Fondo', token: 'Color/surface/background/secondary dark' },
+    { property: 'Texto', token: 'Color/text/body/white' },
+    { property: 'Estilo de texto', token: 'Outstanding XS' },
+    { property: 'Padding vertical', token: 'sizes/spacing/4' },
+    { property: 'Padding horizontal', token: 'sizes/spacing/8' },
+    { property: 'Radio', token: 'sizes/radius/24' },
+  ]}
+/>
+
+<TokenTable
+  part="Título, precio y descripción"
+  rows={[
+    { property: 'Título', token: 'Color/text/title/black' },
+    { property: 'Estilo del título', token: 'Title S' },
+    { property: 'Precio y periodicidad', token: 'Color/text/body/outstanding' },
+    { property: 'Estilo del importe', token: 'Title XL' },
+    { property: 'Estilo de la periodicidad', token: 'Body XS' },
+    { property: 'Separación importe-periodicidad', token: 'sizes/spacing/8' },
+    { property: 'Descripción', token: 'Color/text/body/light black' },
+    { property: 'Estilo de la descripción', token: 'Body XS' },
+    { property: 'Separación entre título, precio y descripción', token: 'sizes/spacing/8' },
+  ]}
+/>
+
+<TokenTable
+  part="Enlace y puntos clave"
+  rows={[
+    { property: 'Espacio alrededor del enlace', token: 'sizes/spacing/4' },
+    { property: 'Texto de los puntos', token: 'Color/text/body/light black' },
+    { property: 'Estilo de los puntos', token: 'Body XS' },
+    { property: 'Separación entre puntos', token: 'sizes/spacing/4' },
+    { property: 'Separación icono-texto', token: 'sizes/spacing/8' },
+    { property: 'Icono', token: 'Color/icons/default/primary' },
+    { property: 'Tamaño del icono', token: 'sizes/icon/s' },
+  ]}
+/>
+
+## Accesibilidad
+
+<ApgLink reason="Es un <article> con encabezado; el enlace sigue el patrón Link (https://www.w3.org/WAI/ARIA/apg/patterns/link/)." />
+
+### Teclado
+
+<KeyboardTable
+  rows={[
+    { keys: ['Tab'], action: 'Lleva el foco al enlace de la tarjeta y, después, al de la tarjeta siguiente. La tarjeta no recibe el foco.' },
+    { keys: ['Shift + Tab'], action: 'Lleva el foco al enlace de la tarjeta anterior.' },
+    { keys: ['Enter'], action: 'Sigue el enlace hacia el alta o la contratación de ese plan.' },
+  ]}
+/>
+
+### Roles, estados y propiedades
+
+<AriaTable
+  rows={[
+    { attribute: 'role="article"', element: '<article>', value: 'Nativo', note: 'Los lectores de pantalla anuncian la entrada a un bloque independiente.' },
+    { attribute: 'aria-labelledby', element: '<article>', value: 'id del título', note: 'El nombre de la tarjeta es el título del plan.' },
+    { attribute: 'role="heading"', element: '<h3>', value: 'Nativo, nivel con headingLevel', note: 'Por defecto 3, dentro de una sección con <h2>.' },
+    { attribute: 'role="link"', element: '<a href>', value: 'Nativo', note: 'El Link Primary. Su texto (action) es el nombre accesible.' },
+    { attribute: 'aria-label', element: '<ul>', value: '«Características de [título]»', note: 'Da contexto a la lista al llegar a ella desde fuera de la tarjeta.' },
+    { attribute: 'aria-hidden="true"', element: 'iconos y «/»', value: 'Siempre', note: 'Son decorativos: el texto ya lo dice todo.' },
+  ]}
+/>
+
+### Foco
+
+La tarjeta no recibe el foco ni cambia al pasar el puntero, para no dar a entender que toda ella es un botón. El foco va solo al enlace, con el anillo de `Link`: `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2`. El contenedor del enlace deja `sizes/spacing/4` alrededor para que el anillo no toque el borde de la tarjeta.
+
+### Nombre accesible y lectores de pantalla
+
+- **Tarjeta:** «Club Autiblog, artículo».
+- **Enlace:** su texto visible, distinto en cada tarjeta: «Unirme al club, enlace». No hace falta texto oculto, porque el texto ya dice qué se contrata y se entiende también en la lista de enlaces de NVDA o en el rotor de VoiceOver.
+- **Precio:** «4€ mensual»; la barra no se lee.
+- **Puntos clave:** «Características de Club Autiblog, lista, 4 elementos». Todos los puntos son ventajas incluidas; Figma no tiene un estilo para «no incluido».
+
+### Contraste
+
+<ContrastTable
+  rows={[
+    { label: 'Título sobre la tarjeta', fg: 'Color/text/title/black', bg: 'Color/surface/background/neutral', min: 4.5 },
+    { label: 'Precio y periodicidad', fg: 'Color/text/body/outstanding', bg: 'Color/surface/background/neutral', min: 4.5 },
+    { label: 'Descripción y puntos clave', fg: 'Color/text/body/light black', bg: 'Color/surface/background/neutral', min: 4.5 },
+    { label: 'Texto de la etiqueta', fg: 'Color/text/body/white', bg: 'Color/surface/background/secondary dark', min: 4.5 },
+    { label: 'Icono de los puntos', fg: 'Color/icons/default/primary', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Borde de Default', fg: 'Color/borders/default/primary', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Borde de Popular', fg: 'Color/borders/default/secondary', bg: 'Color/surface/background/neutral', min: 3 },
+  ]}
+/>
+
+### Área táctil
+
+El enlace mide al menos `sizes/target/min` de alto y de ancho (lo garantiza `Link`) y ocupa todo el ancho de la tarjeta. Cumple el criterio 2.5.8 (24×24) y la recomendación de 44×44.
+
+### Criterios WCAG 2.2
+
+<WcagTable
+  rows={[
+    { id: '1.3.1', name: 'Información y relaciones', slug: 'info-and-relationships', how: '<article>, encabezado y lista <ul> nativos.', check: 'auto' },
+    { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'Popular lleva una etiqueta de texto, además del borde.', check: 'auto' },
+    { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Todos los textos a 4,5:1 o más.', check: 'auto' },
+    { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'La tarjeta ocupa el ancho de su hueco y crece en altura; nada se trunca.', check: 'manual' },
+    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Iconos y bordes a 3:1 o más.', check: 'auto' },
+    { id: '1.4.12', name: 'Espaciado del texto', slug: 'text-spacing', how: 'Sin alturas fijas en el texto.', check: 'manual' },
+    { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Tab llega a cada enlace y Enter lo sigue.', check: 'auto' },
+    { id: '2.4.3', name: 'Orden del foco', slug: 'focus-order', how: 'Orden del DOM, de una tarjeta a la siguiente.', check: 'auto' },
+    { id: '2.4.4', name: 'Propósito de los enlaces', slug: 'link-purpose-in-context', how: 'Cada enlace tiene un texto propio.', check: 'auto' },
+    { id: '2.4.6', name: 'Encabezados y etiquetas', slug: 'headings-and-labels', how: 'Cada tarjeta tiene un encabezado con el nombre del plan.', check: 'manual' },
+    { id: '2.4.7', name: 'Foco visible', slug: 'focus-visible', how: 'Anillo :focus-visible de Link.', check: 'auto' },
+    { id: '2.5.8', name: 'Tamaño del objetivo', slug: 'target-size-minimum', how: 'El enlace mide al menos sizes/target/min.', check: 'auto' },
+    { id: '4.1.2', name: 'Nombre, función y valor', slug: 'name-role-value', how: 'Roles y nombres nativos.', check: 'auto' },
+  ]}
+/>
+
+### Comprobaciones manuales
+
+- [ ] NVDA + Firefox: al entrar, «Club Autiblog, artículo»; el enlace, «Unirme al club, enlace»; la lista, «Características de Club Autiblog».
+- [ ] VoiceOver + Safari: lo mismo, y que el precio se lee «4€ mensual», sin «barra».
+- [ ] Lista de enlaces de NVDA o rotor de VoiceOver: los enlaces de las tarjetas se distinguen sin contexto.
+- [ ] Zoom al 200 % y 320 px de ancho: las tarjetas crecen en altura y nada se corta.
+- [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
+- [ ] Colores forzados (alto contraste de Windows): se ven el borde de la tarjeta, la etiqueta y el foco.

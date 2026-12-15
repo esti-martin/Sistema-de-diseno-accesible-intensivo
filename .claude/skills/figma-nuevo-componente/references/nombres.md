@@ -41,10 +41,11 @@ Las rutas de Figma pasan a variable CSS cambiando `/` y espacios por `-`, en min
 
 Se corrige primero en Figma, y solo si la persona lo pide:
 
-- `PricingCards`, `Logo` e `Icons` usan `Property 1=…` en vez de `Type`/`Status`. (`Input` se pasó a `Status` el 14-12-2026.)
+- `Logo` e `Icons` usan `Property 1=…` en vez de `Type`/`Status`. (`Input` se pasó a `Status` el 14-12-2026 y `PricingCards` a `Type` el 15-12-2026.)
 - `Icons` tiene una variante `Property 1=Buscar,icon=external-link`.
 - La página del Botón se llama `>  Botón`, con dos espacios.
-- En la tabla Properties de algunas fichas aparece `Property 1` o `Property 2` (NavItem, PricingCards), porque reflejan esos nombres por defecto.
+- En la tabla Properties de algunas fichas aparece `Property 1` o `Property 2` (NavItem), porque reflejan esos nombres por defecto.
+- Ya corregido (15-12-2026, paso a código de `PricingCards`): `Property 1` → `Type`; la acción es una instancia de `Link` Primary (antes `Button`); el borde está enlazado a `sizes/borders/2` (Default) y `sizes/borders/4` (Popular); el icono circle-check usa la variable nueva `sizes/icon/s` (= `Size/16`). Pendiente: la tabla Tokens de la ficha aún dice «BOTÓN padding/gap».
 - En `Badge`, los bordes de `Success` (2,59:1) y `Warning` (2,48:1) no llegan a 3:1 frente al blanco. El texto sí cumple en todas las variantes.
 - Ya corregido (14-12-2026): erratas de variables (`secondary light`, `success`, `Color/text/title/brown`); estilos `Link` y `Link button` (antes `link` y `link/button`) con variables propias; `Body XXS` en Lato con `sizes/type/line-height/body/xxs` y `paragraph-space/body/xxs`; `PricingCards` sin estilos ni variables externas (etiqueta con `sizes/radius/24`, precio en `Title XL`, padding-top de Default con el nuevo `sizes/spacing/64`); Fundamentos sin variables ni estilos de otra librería y sin el marco "Color" antiguo.
 - Ya corregido (14-12-2026): la tarjeta "Espacio y forma" de Fundamentos usa los nombres reales (`sizes/spacing`, `sizes/radius`, `sizes/target/min`); Button, Link, NavItem, Input y Skip to content tienen `minHeight`/`minWidth` = `sizes/target/min`, y Button/Link Primary y Secondary pasaron de 40–42 a 44 px.
