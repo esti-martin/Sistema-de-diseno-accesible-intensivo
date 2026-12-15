@@ -88,6 +88,11 @@ export const Disabled = meta.story({
 /** ¿Se pinta el anillo de foco? */
 const tieneAnillo = (campo: HTMLElement) => getComputedStyle(campo).outlineStyle !== 'none';
 
+/** ¿El anillo está separado sizes/spacing/2 del borde del campo, como en Figma? */
+const separacionDeFigma = (campo: HTMLElement) =>
+  parseFloat(getComputedStyle(campo).outlineOffset) ===
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sizes-spacing-2'));
+
 /** ¿Tiene el borde de 2 de Active / Error? Se compara con el token, no con una cifra. */
 const bordeDeDos = (campo: HTMLElement) =>
   parseFloat(getComputedStyle(campo).borderTopWidth) ===
@@ -99,6 +104,7 @@ export const Focus = meta.story({
     const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
     await expect(campo).toHaveFocus();
     await expect(tieneAnillo(campo)).toBe(true);
+    await expect(separacionDeFigma(campo)).toBe(true);
   },
 });
 
@@ -109,6 +115,7 @@ export const ActiveFocus = meta.story({
     const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
     await expect(campo).toHaveFocus();
     await expect(tieneAnillo(campo)).toBe(true);
+    await expect(separacionDeFigma(campo)).toBe(true);
     await expect(bordeDeDos(campo)).toBe(true);
   },
 });
@@ -121,6 +128,7 @@ export const ErrorFocus = meta.story({
     await expect(campo).toHaveFocus();
     await expect(campo).toBeInvalid();
     await expect(tieneAnillo(campo)).toBe(true);
+    await expect(separacionDeFigma(campo)).toBe(true);
   },
 });
 

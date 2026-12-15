@@ -144,7 +144,7 @@ En código, Active no es una prop ni `:active`: la componente lo calcula desde e
 <TokenTable
   part="Anillo de foco (marco Foco)"
   rows={[
-    { property: 'Espacio reservado', token: 'sizes/spacing/2' },
+    { property: 'Separación entre el campo y el anillo', token: 'sizes/spacing/2' },
     { property: 'Grosor', token: 'sizes/borders/2' },
     { property: 'Color', token: 'Color/borders/button/on-button-focus' },
   ]}
@@ -198,7 +198,7 @@ Las etiquetas y el error usan el estilo de texto `Outstanding XS`; la ayuda y el
 
 ### Foco
 
-Con teclado, el foco siempre se ve: un anillo de `sizes/borders/2` con `Color/borders/button/on-button-focus` alrededor del campo, pegado a él, más el borde oscuro de Focus (o el borde de Active o de Error si tiene valor o error).
+Con teclado, el foco siempre se ve: un anillo de `sizes/borders/2` con `Color/borders/button/on-button-focus` alrededor del campo, separado `sizes/spacing/2` de su borde, más el borde oscuro de Focus (o el borde de Active o de Error si tiene valor o error).
 
 Al pulsar el campo o su etiqueta con el puntero no hay anillo: el campo pasa a Active (borde de 2 y sombra), así que el cambio también se ve. Los navegadores activan `:focus-visible` en los campos de texto también con el clic, por eso la componente decide el anillo ella misma (`data-foco="teclado"` o `"puntero"`). La componente mira la última interacción con la página: si el formulario lleva el foco al primer error después de usar el teclado, se ve con anillo (ErrorFocus); si fue después de un clic en «Enviar», se ve como Error, que también se distingue por su borde rojo de 2.
 

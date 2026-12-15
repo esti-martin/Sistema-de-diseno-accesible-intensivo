@@ -29,7 +29,8 @@
   color: var(--color-text-body-light-black);
 }
 
-/* Marco `Foco` de Figma: reserva sizes/spacing/2 alrededor del campo, donde se pinta el anillo. */
+/* Marco `Foco` de Figma sin foco: sizes/spacing/2 alrededor del campo. El anillo (outline) no ocupa
+   sitio, así que al enfocar el campo no se mueve nada. */
 .ab-input__foco {
   padding: var(--sizes-spacing-2);
 }
@@ -67,11 +68,12 @@
   outline: none; /* sustituido por el anillo de [data-foco='teclado'] y el borde de Active */
 }
 
-/* Focus (teclado): anillo de sizes/borders/2 pegado al campo (en Figma ocupa el padding del
-   marco `Foco`). Con valor (ActiveFocus) o error (ErrorFocus) se suma a su borde. */
+/* Focus (teclado): anillo de sizes/borders/2 separado sizes/spacing/2 del borde del campo,
+   como el marco `Foco` de Figma (trazo interior de 2 y padding de 2). Con valor (ActiveFocus)
+   o error (ErrorFocus) se suma a su borde. */
 .ab-input[data-foco='teclado'] .ab-input__campo {
   outline: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
-  outline-offset: 0;
+  outline-offset: var(--sizes-spacing-2);
 }
 
 .ab-input[data-foco='teclado']:not([data-con-valor]) .ab-input__campo:not([aria-invalid='true']) {
