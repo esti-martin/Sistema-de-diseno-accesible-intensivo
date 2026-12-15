@@ -61,16 +61,27 @@
   border-color: var(--color-borders-input-hover);
 }
 
-/* Focus: anillo de sizes/borders/2 pegado al campo (en Figma ocupa el padding del marco `Foco`). */
-.ab-input__campo:focus-visible {
+/* El navegador pinta :focus-visible también al pulsar un campo de texto. Aquí el foco lo
+   decide la componente (data-foco): con teclado, el anillo de abajo; con puntero, Active. */
+.ab-input__campo:focus {
+  outline: none; /* sustituido por el anillo de [data-foco='teclado'] y el borde de Active */
+}
+
+/* Focus (teclado): anillo de sizes/borders/2 pegado al campo (en Figma ocupa el padding del
+   marco `Foco`). Con valor (ActiveFocus) o error (ErrorFocus) se suma a su borde. */
+.ab-input[data-foco='teclado'] .ab-input__campo {
   outline: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
   outline-offset: 0;
+}
+
+.ab-input[data-foco='teclado']:not([data-con-valor]) .ab-input__campo:not([aria-invalid='true']) {
   border-color: var(--color-borders-button-on-button-primary-dark);
 }
 
-/* Active (con valor) y Error: borde de 2 y Shadow S. El padding descuenta el borde
-   para que el campo no cambie de tamaño. */
+/* Active (pulsado con el puntero o con valor) y Error: borde de 2 y Shadow S, sin anillo.
+   El padding descuenta el borde para que el campo no cambie de tamaño. */
 .ab-input[data-con-valor] .ab-input__campo,
+.ab-input[data-foco='puntero'] .ab-input__campo,
 .ab-input__campo[aria-invalid='true'] {
   padding: calc(var(--sizes-spacing-16) - var(--sizes-borders-2));
   border-width: var(--sizes-borders-2);
@@ -122,7 +133,7 @@
     border-color: CanvasText;
   }
 
-  .ab-input__campo:focus-visible {
+  .ab-input[data-foco='teclado'] .ab-input__campo {
     outline-color: Highlight;
   }
 

@@ -82,18 +82,19 @@ Los booleanos `Show Texto de ayuda`, `Show Value` y `Show Mensaje error` de Figm
 | --- | --- | --- | --- |
 | Default | Vacío, sin interacción | Borde de 1 | `Color/borders/default/light black` |
 | Hover | Puntero encima del campo vacío | El borde se oscurece | `Color/borders/input/hover` |
-| Focus | El campo tiene el foco | Anillo exterior de 2 y borde oscuro | `Color/borders/button/on-button-focus`, `Color/borders/button/on-button-primary-dark` |
-| Active | El campo tiene un valor | Borde de 2 y sombra | `Color/borders/input/active`, `Shadow S` |
-| ActiveFocus | Con valor y con el foco | Borde de 2, sombra y anillo | `Color/borders/input/active`, `Color/borders/button/on-button-focus` |
+| Focus | El campo vacío tiene el foco del teclado | Anillo exterior de 2 y borde oscuro | `Color/borders/button/on-button-focus`, `Color/borders/button/on-button-primary-dark` |
+| Active | Se ha pulsado con el puntero, o tiene un valor | Borde de 2 y sombra, sin anillo | `Color/borders/input/active`, `Shadow S` |
+| ActiveFocus | Con valor y con el foco del teclado | Borde de 2, sombra y anillo | `Color/borders/input/active`, `Color/borders/button/on-button-focus` |
 | Error | Se pasa `textoDeError` | Borde rojo de 2, sombra y mensaje con icono | `Color/borders/states/error/default`, `Color/text/states/error/default` |
-| ErrorFocus | Error y con el foco | Borde rojo de 2 y anillo | `Color/borders/states/error/default`, `Color/borders/button/on-button-focus` |
+| ErrorFocus | Error y con el foco del teclado (con el puntero se queda en Error) | Borde rojo de 2 y anillo | `Color/borders/states/error/default`, `Color/borders/button/on-button-focus` |
 | Disabled | `disabled` | Fondo gris, borde claro y texto atenuado; no recibe el foco | `Color/surface/input/disabled`, `Color/borders/input/disabled`, `Color/text/input/disabled` |
 
-En código, Active no es una prop ni `:active`: la componente lo calcula desde el valor (`data-con-valor`). Hover no tiene historia porque Storybook no puede forzar `:hover`.
+En código, Active no es una prop ni `:active`: la componente lo calcula desde el valor (`data-con-valor`) y desde de dónde viene el foco (`data-foco="puntero"`). Hover no tiene historia porque Storybook no puede forzar `:hover`.
 
 <Canvas of={InputStories.Default} />
 <Canvas of={InputStories.Focus} />
 <Canvas of={InputStories.Active} />
+<Canvas of={InputStories.ActivePulsado} />
 <Canvas of={InputStories.ActiveFocus} />
 <Canvas of={InputStories.ErrorState} />
 <Canvas of={InputStories.ErrorFocus} />
@@ -197,7 +198,9 @@ Las etiquetas y el error usan el estilo de texto `Outstanding XS`; la ayuda y el
 
 ### Foco
 
-El foco siempre se ve: un anillo de `sizes/borders/2` con `Color/borders/button/on-button-focus` alrededor del campo, pegado a él, más el borde oscuro de Focus. Aparece también al pulsar el campo, porque en los campos de texto `:focus-visible` se activa con el puntero.
+Con teclado, el foco siempre se ve: un anillo de `sizes/borders/2` con `Color/borders/button/on-button-focus` alrededor del campo, pegado a él, más el borde oscuro de Focus (o el borde de Active o de Error si tiene valor o error).
+
+Al pulsar el campo o su etiqueta con el puntero no hay anillo: el campo pasa a Active (borde de 2 y sombra), así que el cambio también se ve. Los navegadores activan `:focus-visible` en los campos de texto también con el clic, por eso la componente decide el anillo ella misma (`data-foco="teclado"` o `"puntero"`). La componente mira la última interacción con la página: si el formulario lleva el foco al primer error después de usar el teclado, se ve con anillo (ErrorFocus); si fue después de un clic en «Enviar», se ve como Error, que también se distingue por su borde rojo de 2.
 
 ### Nombre accesible y lectores de pantalla
 
@@ -244,7 +247,7 @@ El área de pulsación es todo el campo, con alto y ancho mínimos de `sizes/tar
     { id: '1.4.12', slug: 'text-spacing', name: 'Espaciado de texto', how: 'Sin alturas fijas ni truncado.', check: 'manual' },
     { id: '2.1.1', slug: 'keyboard', name: 'Teclado', how: 'Tab, texto, Inicio, Fin y Enter: historias de teclado.', check: 'auto' },
     { id: '2.4.3', slug: 'focus-order', name: 'Orden del foco', how: 'Orden del DOM, sin tabindex.', check: 'auto' },
-    { id: '2.4.7', slug: 'focus-visible', name: 'Foco visible', how: 'Anillo :focus-visible con tokens.', check: 'auto' },
+    { id: '2.4.7', slug: 'focus-visible', name: 'Foco visible', how: 'Con teclado, anillo con tokens; con puntero, borde de Active.', check: 'auto' },
     { id: '2.5.3', slug: 'label-in-name', name: 'Etiqueta en el nombre', how: 'El nombre accesible es la etiqueta visible.', check: 'auto' },
     { id: '2.5.8', slug: 'target-size-minimum', name: 'Tamaño del objetivo', how: 'Mínimo sizes/target/min.', check: 'auto' },
     { id: '3.2.2', slug: 'on-input', name: 'Al introducir datos', how: 'Escribir no envía ni navega.', check: 'auto' },

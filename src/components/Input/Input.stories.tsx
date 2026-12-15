@@ -83,12 +83,22 @@ export const Disabled = meta.story({
   },
 });
 
-// ── Foco: se llega con el teclado, así el anillo :focus-visible se ve en el lienzo ──
+// ── Foco: el anillo solo aparece con el teclado; con el puntero el campo pasa a Active ──
+
+/** ¿Se pinta el anillo de foco? */
+const tieneAnillo = (campo: HTMLElement) => getComputedStyle(campo).outlineStyle !== 'none';
+
+/** ¿Tiene el borde de 2 de Active / Error? Se compara con el token, no con una cifra. */
+const bordeDeDos = (campo: HTMLElement) =>
+  parseFloat(getComputedStyle(campo).borderTopWidth) ===
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sizes-borders-2'));
 
 export const Focus = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
-    await expect(canvas.getByRole('textbox', { name: 'Correo electrónico' })).toHaveFocus();
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toHaveFocus();
+    await expect(tieneAnillo(campo)).toBe(true);
   },
 });
 
@@ -96,7 +106,10 @@ export const ActiveFocus = meta.story({
   args: { defaultValue: 'ana@correo.es' },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
-    await expect(canvas.getByRole('textbox', { name: 'Correo electrónico' })).toHaveFocus();
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toHaveFocus();
+    await expect(tieneAnillo(campo)).toBe(true);
+    await expect(bordeDeDos(campo)).toBe(true);
   },
 });
 
@@ -106,6 +119,43 @@ export const ErrorFocus = meta.story({
     await userEvent.tab();
     const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
     await expect(campo).toHaveFocus();
+    await expect(campo).toBeInvalid();
+    await expect(tieneAnillo(campo)).toBe(true);
+  },
+});
+
+// ── Puntero: al pulsar, Active (borde de 2 y sombra) sin anillo ──
+
+export const ActivePulsado = meta.story({
+  name: 'Active (pulsado)',
+  play: async ({ canvas, userEvent }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await userEvent.click(campo);
+    await expect(campo).toHaveFocus();
+    await expect(tieneAnillo(campo)).toBe(false);
+    await expect(bordeDeDos(campo)).toBe(true);
+  },
+});
+
+export const ActivePulsandoEtiqueta = meta.story({
+  name: 'Active (pulsando la etiqueta)',
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByText('Correo electrónico'));
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toHaveFocus();
+    await expect(tieneAnillo(campo)).toBe(false);
+    await expect(bordeDeDos(campo)).toBe(true);
+  },
+});
+
+export const ErrorPulsado = meta.story({
+  name: 'Error (pulsado)',
+  args: { defaultValue: 'ana@correo', textoDeError: 'Falta la @ en el correo' },
+  play: async ({ canvas, userEvent }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await userEvent.click(campo);
+    await expect(campo).toHaveFocus();
+    await expect(tieneAnillo(campo)).toBe(false);
     await expect(campo).toBeInvalid();
   },
 });

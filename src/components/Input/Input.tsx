@@ -1,4 +1,12 @@
-import { useId, useState, type ChangeEvent, type ComponentPropsWithoutRef } from 'react';
+import {
+  useId,
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type ComponentPropsWithoutRef,
+  type FocusEvent,
+  type PointerEvent,
+} from 'react';
 import './Input.css';
 
 // `autoComplete` se redeclara como `string`: la unión de React 19 con todos los tokens de
@@ -29,6 +37,21 @@ export type InputProps = Omit<ComponentPropsWithoutRef<'input'>, 'children' | 'a
   className?: string;
 };
 
+/**
+ * Última forma de interactuar con la página: la comparten todos los Input. Empieza en
+ * teclado, así un foco que no viene de un clic (Tab, o un script) siempre lleva anillo.
+ */
+let ultimaInteraccion: 'teclado' | 'puntero' = 'teclado';
+let escuchando = false;
+
+function escucharInteraccion() {
+  if (escuchando) return;
+  escuchando = true;
+  // En fase de captura: llega antes del foco que provoca el propio clic o la tecla.
+  document.addEventListener('pointerdown', () => (ultimaInteraccion = 'puntero'), true);
+  document.addEventListener('keydown', () => (ultimaInteraccion = 'teclado'), true);
+}
+
 /** Icono `lucide/triangle-exclamation-point` de Figma. Decorativo: el mensaje ya lo dice en texto. */
 const IconoError = () => (
   <svg className="ab-input__icono" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
@@ -58,6 +81,9 @@ export function Input({
   value,
   defaultValue,
   onChange,
+  onFocus,
+  onBlur,
+  onPointerDown,
   disabled,
   'aria-describedby': describedBy,
   ...rest
@@ -67,7 +93,7 @@ export function Input({
   const ayudaId = `${campoId}-ayuda`;
   const errorId = `${campoId}-error`;
 
-  // `Status=Active` de Figma es "tiene un valor", no "se está pulsando".
+  // `Status=Active` de Figma: el campo se ha pulsado con el puntero o tiene un valor.
   const controlado = value !== undefined;
   const [valorPropio, setValorPropio] = useState(() => String(defaultValue ?? ''));
   const conValor = String(controlado ? (value ?? '') : valorPropio).length > 0;
@@ -82,10 +108,33 @@ export function Input({
     onChange?.(event);
   };
 
+  // De dónde viene el foco. Los navegadores activan :focus-visible en los campos de texto
+  // también con el clic, pero en Figma el anillo solo aparece con el teclado: con el puntero
+  // (en el campo o en su etiqueta) el campo pasa a Active, o se queda en Error.
+  const [foco, setFoco] = useState<'teclado' | 'puntero' | null>(null);
+  useEffect(escucharInteraccion, []);
+
+  const alPulsar = (event: PointerEvent<HTMLInputElement>) => {
+    // Si ya tenía el foco del teclado y se pulsa, pasa a Active.
+    if (document.activeElement === event.currentTarget) setFoco('puntero');
+    onPointerDown?.(event);
+  };
+
+  const alEnfocar = (event: FocusEvent<HTMLInputElement>) => {
+    setFoco(ultimaInteraccion);
+    onFocus?.(event);
+  };
+
+  const alSalir = (event: FocusEvent<HTMLInputElement>) => {
+    setFoco(null);
+    onBlur?.(event);
+  };
+
   return (
     <div
       className={['ab-input', className].filter(Boolean).join(' ')}
       data-con-valor={conValor || undefined}
+      data-foco={foco ?? undefined}
       data-disabled={disabled || undefined}
     >
       <div className="ab-input__etiquetas">
@@ -105,6 +154,9 @@ export function Input({
           value={value}
           defaultValue={defaultValue}
           onChange={alCambiar}
+          onPointerDown={alPulsar}
+          onFocus={alEnfocar}
+          onBlur={alSalir}
           disabled={disabled}
           aria-invalid={conError || undefined}
           aria-describedby={descripcion}
