@@ -2,6 +2,8 @@
 // Se ejecuta con `npm run lint:css` y, a través de scripts/check-tokens.mjs, en los hooks de
 // Claude Code, el pre-commit, la GitHub Action y el build de Vercel.
 
+import { fileURLToPath } from 'node:url';
+
 /** Unidades de medida: ninguna se escribe a mano, todas salen de los tokens `sizes/…`. */
 const LENGTH_UNITS = [
   'px', 'rem', 'em', 'ex', 'ch', 'ic', 'cap', 'lh', 'rlh',
@@ -59,6 +61,11 @@ export default {
     ],
 
     // ── Tokens que existen ── (impide inventarse var(--sizes-spacing-13))
-    'csstools/value-no-unknown-custom-properties': [true, { importFrom: ['src/tokens/tokens.css'] }],
+    // Ruta absoluta desde este archivo: el plugin la resuelve contra la carpeta del proceso, que en los
+    // hooks de Claude Code es la del repo principal y no la del worktree (allí faltarían los tokens nuevos).
+    'csstools/value-no-unknown-custom-properties': [
+      true,
+      { importFrom: [fileURLToPath(new URL('./src/tokens/tokens.css', import.meta.url))] },
+    ],
   },
 };

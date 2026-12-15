@@ -1,0 +1,30 @@
+/* PricingCardsGroup. Solo tokens: los del componente PricingCardsGroup (64:803) en Figma. */
+
+.ab-pricing-cards-group {
+  display: flex;
+  flex-wrap: wrap;
+  /* Separación Auto de Figma: las tarjetas se reparten todo el ancho del contenedor. */
+  justify-content: space-between;
+  align-items: flex-start;
+  /* Separación mínima entre tarjetas y entre filas. */
+  gap: var(--sizes-spacing-24);
+  inline-size: 100%;
+}
+
+/*
+ * Ancho de cada tarjeta, sin media queries (así responde igual al zoom que a una pantalla estrecha):
+ * - si caben dos por fila (contenedor ≥ 2 × sizes/card/min + sizes/spacing/24), el cálculo da un número negativo,
+ *   max() se queda con sizes/card/min y la tarjeta mide 260;
+ * - si no caben, el cálculo da un número enorme y min() se queda con el 100 %: la tarjeta ocupa toda la fila.
+ * 999 solo amplifica la diferencia para que el cambio sea un salto; no es una medida.
+ */
+.ab-pricing-cards-group > .ab-pricing-cards {
+  flex: none;
+  inline-size: min(
+    100%,
+    max(
+      var(--sizes-card-min),
+      calc((var(--sizes-card-min) * 2 + var(--sizes-spacing-24) - 100%) * 999)
+    )
+  );
+}

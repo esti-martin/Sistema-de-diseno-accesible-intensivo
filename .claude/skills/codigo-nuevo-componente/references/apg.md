@@ -36,7 +36,8 @@ Si dudas entre dos patrones, pregunta a la persona y explícale la diferencia de
 | `Skip to content` | Sin patrón APG | `<a href="#main">` | WCAG 2.4.1. Visible al recibir el foco y primero en el orden de tabulación. El destino necesita `tabindex="-1"` si no es enfocable. |
 | `Input` | Sin patrón APG | `<input>` + `<label>` | `aria-describedby` para la ayuda y el error, `aria-invalid` en error, `required` nativo. WCAG 1.3.1, 3.3.1, 3.3.2, 4.1.2, 1.3.5 (`autocomplete`). |
 | `Badge` | Sin patrón APG | `<span>` con texto | No es interactivo. Si su valor cambia en vivo, `role="status"`. El estado no puede depender solo del color. |
-| `PricingCards` | Sin patrón APG | `<article>` con encabezado | El botón o enlace de la tarjeta tiene un nombre que la distingue de las demás ("Suscríbete: Plan anual"). |
+| `PricingCards` | Sin patrón APG (el enlace, [Link](https://www.w3.org/WAI/ARIA/apg/patterns/link/)) | `<article aria-labelledby>` con encabezado | `Type`: `Popular`, `Default`. La acción es un `Link` Primary con un texto propio en cada tarjeta ("Unirme al club"), sin texto oculto. Puntos clave en `<ul aria-label>`. En código: `src/components/PricingCards` (15-12-2026). |
+| `PricingCardsGroup` | Sin patrón APG | `<div>` (dentro de una `<section>` con `<h2>`) | Maquetación: tarjetas de `sizes/card/min` con separación Auto (mínimo `sizes/spacing/24`); con una por fila, a todo el ancho. Sin media queries: `min()`/`max()` sobre tokens, para que el zoom funcione igual. El orden visual es el del DOM. En código: `src/components/PricingCardsGroup` (15-12-2026). |
 | `Icons` | Sin patrón APG | `<svg>` | Decorativo: `aria-hidden="true" focusable="false"`. Con significado propio: `role="img"` y `aria-label`. |
 | `Logo` | Sin patrón APG | `<img alt>` o `<svg role="img">` | Si enlaza a la portada, el nombre del enlace es el de la marca. |
 

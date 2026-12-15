@@ -1,0 +1,122 @@
+/* PricingCards. Solo tokens: los de las variables enlazadas al set PricingCards (5:1508) en Figma. */
+
+/* ── Contenedor (Type=Default) ── */
+
+.ab-pricing-cards {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sizes-spacing-16);
+  /* Ocupa el hueco que le dé la rejilla y crece en altura con el texto (reflujo, WCAG 1.4.10). */
+  inline-size: 100%;
+  padding-block: var(--sizes-spacing-64) var(--sizes-spacing-24);
+  padding-inline: var(--sizes-spacing-16);
+  border: var(--sizes-borders-2) solid var(--color-borders-default-primary);
+  border-radius: var(--sizes-radius-24);
+  background: var(--color-surface-background-neutral);
+  box-shadow: var(--shadow-l);
+}
+
+/* ── Type=Popular: la etiqueta ocupa el hueco del padding superior y el borde es más grueso ── */
+
+.ab-pricing-cards[data-type='Popular'] {
+  padding-block-start: var(--sizes-spacing-16);
+  border-width: var(--sizes-borders-4);
+  border-color: var(--color-borders-default-secondary);
+}
+
+.ab-pricing-cards__etiqueta {
+  align-self: flex-end;
+  margin: 0;
+  padding-block: var(--sizes-spacing-4);
+  padding-inline: var(--sizes-spacing-8);
+  /* Transparente: solo se ve en colores forzados, donde el fondo desaparece. */
+  border: var(--sizes-borders-1) solid transparent;
+  border-radius: var(--sizes-radius-24);
+  background: var(--color-surface-background-secondary-dark);
+  color: var(--color-text-body-white);
+}
+
+/* ── Contenido ── */
+
+.ab-pricing-cards__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sizes-spacing-24);
+}
+
+.ab-pricing-cards__cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sizes-spacing-8);
+}
+
+.ab-pricing-cards__titulo {
+  margin: 0;
+  color: var(--color-text-title-black);
+}
+
+.ab-pricing-cards__precio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sizes-spacing-8);
+  margin: 0;
+  color: var(--color-text-body-outstanding);
+}
+
+.ab-pricing-cards__importe,
+.ab-pricing-cards__periodo,
+.ab-pricing-cards__descripcion {
+  margin: 0;
+}
+
+.ab-pricing-cards__descripcion {
+  color: var(--color-text-body-light-black);
+}
+
+/* El enlace ocupa todo el ancho, como la instancia Link (FILL) de Figma, con sitio para su anillo de foco. */
+.ab-pricing-cards__accion {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sizes-spacing-4);
+  /* Si el texto del enlace salta de línea, sigue centrado como en Figma. */
+  text-align: center;
+}
+
+/* ── Puntos clave ── */
+
+.ab-pricing-cards__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sizes-spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ab-pricing-cards__punto {
+  display: flex;
+  align-items: center;
+  gap: var(--sizes-spacing-8);
+  margin: 0;
+  color: var(--color-text-body-light-black);
+}
+
+.ab-pricing-cards__icono {
+  flex-shrink: 0;
+  inline-size: var(--sizes-icon-s);
+  block-size: var(--sizes-icon-s);
+  color: var(--color-icons-default-primary);
+}
+
+/* Colores forzados (alto contraste de Windows): el borde de la etiqueta se ve y el icono toma el color del texto. */
+@media (forced-colors: active) {
+  .ab-pricing-cards__etiqueta {
+    border-color: CanvasText;
+  }
+
+  .ab-pricing-cards__icono {
+    color: CanvasText;
+  }
+}
