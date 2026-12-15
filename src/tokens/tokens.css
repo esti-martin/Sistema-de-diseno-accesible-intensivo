@@ -106,6 +106,7 @@
   --size-140: 140px;
   --size-200: 200px;
   --size-260: 260px;
+  --size-1080: 1080px;
   --type-font-family-titles: 'Literata', serif;
   --type-font-family-body: 'Lato', sans-serif;
   --type-font-weight-regular: 400;
@@ -253,6 +254,7 @@
   --sizes-icon-s: var(--size-16);
   --sizes-target-min-aa: var(--size-24);
   --sizes-target-min: var(--size-44);
+  --sizes-layout-max-width: var(--size-1080);
   --sizes-type-font-size-body-xxs: var(--size-14);
   --sizes-type-font-size-body-xs: var(--size-16);
   --sizes-type-font-size-body-s: var(--size-20);

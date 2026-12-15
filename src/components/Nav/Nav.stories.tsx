@@ -1,0 +1,258 @@
+import { useState } from 'react';
+import { expect } from 'storybook/test';
+import preview from '../../../.storybook/preview';
+import logoAutiblog from '../../assets/logo-autiblog.png';
+import { Button } from '../Button';
+import { NavItem } from '../NavItem';
+import { Nav } from './Nav';
+
+/** Icono "Carrito" exportado de la componente `Icons` de Figma. Hereda el color del enlace. */
+const Carrito = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" focusable="false">
+    <path
+      d="M2.05 2.05L3.149 2.022C3.386 2.016 3.618 2.095 3.803 2.244C3.988 2.393 4.113 2.604 4.157 2.837L6.847 17.184C6.89 17.413 7.012 17.62 7.191 17.769C7.371 17.918 7.597 18 7.83 18H18M18 18C16.895 18 16 18.895 16 20C16 21.105 16.895 22 18 22C19.105 22 20 21.105 20 20C20 18.895 19.105 18 18 18ZM4.563 5H20.998C21.147 5 21.294 5.033 21.428 5.096C21.563 5.16 21.681 5.253 21.775 5.368C21.869 5.484 21.936 5.619 21.972 5.763C22.007 5.908 22.009 6.058 21.979 6.204L20.953 12.43C20.854 12.882 20.601 13.285 20.238 13.571C19.875 13.857 19.424 14.009 18.962 14H6.25M10 20C10 21.105 9.105 22 8 22C6.895 22 6 21.105 6 20C6 18.895 6.895 18 8 18C9.105 18 10 18.895 10 20Z"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+/** Icono "Buscar" exportado de la componente `Icons` de Figma. */
+const Buscar = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" focusable="false">
+    <path
+      d="M21 21L16.66 16.66M19 11C19 15.418 15.418 19 11 19C6.582 19 3 15.418 3 11C3 6.582 6.582 3 11 3C15.418 3 19 6.582 19 11Z"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+/**
+ * Buscar no cambia de URL: abre un panel en la misma página, así que es un `Button` y no un enlace.
+ * `aria-expanded` dice si el panel está abierto y `aria-controls` lo señala.
+ */
+function BotonBuscar() {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <li>
+      <Button
+        type="Icon"
+        icon={<Buscar />}
+        aria-label="Abrir buscador"
+        aria-expanded={abierto}
+        aria-controls="panel-buscador"
+        onClick={() => setAbierto((valor) => !valor)}
+      />
+      <div id="panel-buscador" hidden={!abierto} className="body-xs">
+        Panel de búsqueda
+      </div>
+    </li>
+  );
+}
+
+const principal = (
+  <>
+    <NavItem href="#inicio">Inicio</NavItem>
+    <NavItem href="#tienda">Tienda</NavItem>
+    <NavItem href="#dudas">Dudas</NavItem>
+  </>
+);
+
+const secundaria = (
+  <>
+    <NavItem type="Icon" href="#carrito" icon={<Carrito />} aria-label="Carrito de compras (0 productos)" />
+    <BotonBuscar />
+  </>
+);
+
+const cta = (
+  <NavItem type="CTA" href="#suscripcion">
+    Suscríbete
+  </NavItem>
+);
+
+const meta = preview.meta({
+  component: Nav,
+  args: {
+    logo: <img src={logoAutiblog} alt="" />,
+    logoHref: '#inicio',
+    logoLabel: 'Autiblog - Ir a la página de inicio',
+    principal,
+    secundaria,
+    cta,
+  },
+  argTypes: {
+    logo: { control: false },
+    principal: { control: false },
+    secundaria: { control: false },
+    cta: { control: false },
+  },
+  // La página de debajo: el destino del enlace de salto.
+  render: (args) => (
+    <>
+      <Nav {...args} />
+      <main id="contenido-principal" tabIndex={-1} className="body-s">
+        Contenido principal de la página.
+      </main>
+    </>
+  ),
+});
+
+// ── Por defecto (Figma: `Show Skip to content` desactivado) ──
+
+export const Default = meta.story({
+  play: async ({ canvas }) => {
+    // Un banner con un logo enlazado y un landmark de navegación con nombre.
+    await expect(canvas.getByRole('banner')).toBeVisible();
+    await expect(canvas.getByRole('navigation', { name: 'Principal' })).toBeVisible();
+    await expect(canvas.getByRole('link', { name: 'Autiblog - Ir a la página de inicio' })).toBeVisible();
+    // Navegación principal y secundaria: dos listas.
+    await expect(canvas.getAllByRole('list')).toHaveLength(2);
+    await expect(canvas.queryByRole('link', { name: 'Saltar a contenido principal' })).toBeNull();
+  },
+});
+
+// ── Propiedad `Show Skip to content` de Figma ──
+
+export const ShowSkipToContent = meta.story({
+  name: 'Show Skip to content',
+  args: { showSkipToContent: true },
+  play: async ({ canvas, userEvent }) => {
+    const salto = canvas.getByRole('link', { name: 'Saltar a contenido principal' });
+    // Recortado (clip-path) hasta recibir el foco, pero en el DOM y primero en el orden.
+    await expect(getComputedStyle(salto).clipPath).not.toBe('none');
+    await userEvent.tab();
+    await expect(salto).toHaveFocus();
+    await expect(getComputedStyle(salto).clipPath).toBe('none');
+    await expect(salto).toBeVisible();
+  },
+});
+
+/** La página actual del menú: `aria-current="page"`, que pone la prop `current` de NavItem. */
+export const PaginaActual = meta.story({
+  name: 'Página actual',
+  args: {
+    principal: (
+      <>
+        <NavItem href="#inicio">Inicio</NavItem>
+        <NavItem href="#tienda" current>
+          Tienda
+        </NavItem>
+        <NavItem href="#dudas">Dudas</NavItem>
+      </>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { current: 'page' })).toHaveAccessibleName('Tienda');
+  },
+});
+
+// ── Foco: se llega con el teclado, así se ve el anillo :focus-visible ──
+
+export const Focus = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole('link', { name: 'Autiblog - Ir a la página de inicio' })).toHaveFocus();
+  },
+});
+
+// ── Teclado: una historia por fila de la tabla del contrato ──
+
+const ORDEN = [
+  ['link', 'Saltar a contenido principal'],
+  ['link', 'Autiblog - Ir a la página de inicio'],
+  ['link', 'Inicio'],
+  ['link', 'Tienda'],
+  ['link', 'Dudas'],
+  ['link', 'Carrito de compras (0 productos)'],
+  ['button', 'Abrir buscador'],
+  ['link', 'Suscríbete'],
+] as const;
+
+/** Tab recorre la cabecera en el orden del DOM, que es el visual. */
+export const TecladoTab = meta.story({
+  name: 'Teclado: Tab',
+  args: { showSkipToContent: true },
+  play: async ({ canvas, userEvent }) => {
+    for (const [role, name] of ORDEN) {
+      await userEvent.tab();
+      await expect(canvas.getByRole(role, { name })).toHaveFocus();
+    }
+  },
+});
+
+export const TecladoShiftTab = meta.story({
+  name: 'Teclado: Shift+Tab',
+  args: { showSkipToContent: true },
+  play: async ({ canvas, userEvent }) => {
+    // Hasta el final de la cabecera y vuelta atrás, elemento a elemento, hasta el salto.
+    for (let i = 0; i < ORDEN.length; i++) await userEvent.tab();
+    for (const [role, name] of [...ORDEN].reverse().slice(1)) {
+      await userEvent.tab({ shift: true });
+      await expect(canvas.getByRole(role, { name })).toHaveFocus();
+    }
+  },
+});
+
+/** Enter en el enlace de salto lleva el foco al `<main>`, sin pasar por la cabecera. */
+export const TecladoSalto = meta.story({
+  name: 'Teclado: Enter en el salto',
+  args: { showSkipToContent: true },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole('link', { name: 'Saltar a contenido principal' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.getByRole('main')).toHaveFocus();
+  },
+});
+
+/** Buscar es un botón: Enter y Espacio abren y cierran el panel, y aria-expanded lo dice. */
+export const TecladoBuscar = meta.story({
+  name: 'Teclado: Enter y Espacio en Buscar',
+  play: async ({ canvas, userEvent }) => {
+    const buscar = canvas.getByRole('button', { name: 'Abrir buscador' });
+    await expect(buscar).toHaveAttribute('aria-expanded', 'false');
+    // Logo, Inicio, Tienda, Dudas, Carrito y Buscar.
+    for (let i = 0; i < 6; i++) await userEvent.tab();
+    await expect(buscar).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(buscar).toHaveAttribute('aria-expanded', 'true');
+    await expect(canvas.getByText('Panel de búsqueda')).toBeVisible();
+    await userEvent.keyboard('{ }');
+    await expect(buscar).toHaveAttribute('aria-expanded', 'false');
+    await expect(buscar).toHaveFocus();
+  },
+});
+
+// ── Área táctil (WCAG 2.5.8): cada elemento pulsable mide al menos sizes/target/min ──
+
+export const AreaTactil = meta.story({
+  name: 'Area tactil',
+  args: { showSkipToContent: true },
+  play: async ({ canvas, userEvent }) => {
+    const minimo = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sizes-target-min'));
+    // El salto solo tiene tamaño cuando está visible.
+    await userEvent.tab();
+    const pulsables = [...canvas.getAllByRole('link'), ...canvas.getAllByRole('button')];
+    for (const elemento of pulsables) {
+      const caja = elemento.getBoundingClientRect();
+      await expect(caja.height).toBeGreaterThanOrEqual(minimo);
+      await expect(caja.width).toBeGreaterThanOrEqual(minimo);
+    }
+  },
+});
+
+// ── Reflujo: en un ancho estrecho los grupos saltan de línea y nada se corta ──
+
+export const Reflujo = meta.story({
+  args: { style: { inlineSize: 'var(--size-200)' } },
+  play: async ({ canvas }) => {
+    const cabecera = canvas.getByRole('banner');
+    await expect(cabecera.scrollWidth).toBeLessThanOrEqual(cabecera.clientWidth);
+  },
+});

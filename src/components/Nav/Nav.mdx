@@ -1,0 +1,273 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import {
+  ApgLink,
+  AriaTable,
+  ContrastTable,
+  DoDont,
+  KeyboardTable,
+  Note,
+  TokenTable,
+  WcagTable,
+  WhenToUse,
+} from '../../docs/blocks';
+import * as NavStories from './Nav.stories';
+
+<Meta of={NavStories} />
+
+# Nav
+
+El componente «Nav» es la barra de navegación superior del sitio. Reúne la identidad de marca, la navegación general, los accesos a utilidades globales (carrito y buscador) y la llamada a la acción principal. Para quien navega con teclado, ofrece un enlace para saltar al contenido principal.
+
+<a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=5-1221">Ver Nav en Figma</a> · <ApgLink pattern="Landmarks" slug="landmarks" />
+
+<Canvas of={NavStories.Default} />
+
+```tsx
+import { Button } from '../components/Button';
+import { Nav } from '../components/Nav';
+import { NavItem } from '../components/NavItem';
+
+<Nav
+  showSkipToContent
+  logo={<img src={logo} alt="" />}
+  logoLabel="Autiblog - Ir a la página de inicio"
+  principal={
+    <>
+      <NavItem href="/" current>Inicio</NavItem>
+      <NavItem href="/tienda">Tienda</NavItem>
+      <NavItem href="/dudas">Dudas</NavItem>
+    </>
+  }
+  secundaria={
+    <>
+      <NavItem type="Icon" href="/carrito" icon={<Carrito />} aria-label="Carrito de compras (0 productos)" />
+      <li>
+        <Button type="Icon" icon={<Buscar />} aria-label="Abrir buscador" aria-expanded={abierto} aria-controls="panel-buscador" onClick={alternar} />
+      </li>
+    </>
+  }
+  cta={<NavItem type="CTA" href="/suscripcion">Suscríbete</NavItem>}
+/>
+<main id="contenido-principal">…</main>
+```
+
+## Cuándo usarlo
+
+<WhenToUse
+  yes={[
+    'Como la cabecera superior persistente (<header>) en todas las páginas principales del sitio web.',
+    'Para estructurar la jerarquía de navegación primaria y dar acceso rápido al buscador y al carrito.',
+  ]}
+  no={[
+    'Dentro del contenido de una página para filtrar tablas o alternar pestañas: usa Tabs o una subnavegación.',
+    'En el pie de la web: usa una navegación de pie propia.',
+    'En pantallas de pago o embudos cerrados: usa una cabecera simplificada, solo con el logo, para evitar fugas.',
+  ]}
+/>
+
+<Note>
+  El logo, Inicio, Tienda, Dudas, el Carrito y Suscríbete llevan a otra URL, así que son enlaces (`NavItem`).
+  Buscar no cambia de URL, sino que abre un panel en la misma página, así que es un `Button`. Por ahora la
+  cabecera es solo de escritorio: la versión móvil todavía no está diseñada.
+</Note>
+
+## Propiedad Show Skip to content
+
+`showSkipToContent` añade el enlace «Saltar a contenido principal» como primer elemento con foco. Está recortado fuera de la vista y aparece al llegar con <kbd>Tab</kbd>. Al activarlo, el foco pasa al `<main>`.
+
+<Canvas of={NavStories.ShowSkipToContent} />
+
+## Do and don't
+
+<DoDont
+  dos={[
+    'Situar el enlace de salto como el primer elemento con foco, dentro del <header>.',
+    'Que el enlace de salto se vea con claridad cuando recibe el foco.',
+    'Envolver la navegación en un <nav aria-label="Principal"> con listas <ul> / <li>.',
+    'Usar un <button> nativo para Buscar y un enlace <a> para el Carrito.',
+    'Dar un nombre accesible al logo: «Autiblog - Ir a la página de inicio».',
+    'Marcar la página activa con aria-current="page" (prop current de NavItem).',
+    'Mantener el orden visual igual que el orden del DOM.',
+  ]}
+  donts={[
+    'Ocultar el enlace de salto con display: none o visibility: hidden: así no recibe el foco.',
+    'Usar un <button> para el salto: es un enlace al id del contenido.',
+    'Poner enlaces sueltos en un <div> sin región de navegación.',
+    'Usar un <a> sin href o con href="#" para abrir el buscador.',
+    'Dejar el logo como una imagen suelta, sin nombre o sin indicar que es un enlace.',
+    'Marcar la sección actual solo con el color.',
+    'Desordenar los elementos con flex-direction: reverse u order.',
+  ]}
+/>
+
+## Anatomía
+
+1. **Enlace de salto** (opcional, `showSkipToContent`): componente `Skip to content` de Figma. Un `<a href="#contenido-principal">`.
+2. **Logo:** componente `Logo`. Un enlace a la portada; la imagen es decorativa y el nombre lo da `logoLabel`.
+3. **Navegación:** el `<nav aria-label="Principal">`, con tres grupos separados por `sizes/spacing/24`:
+   1. **Navegación principal** (`principal`): `NavItem` de tipo Text. Inicio, Tienda, Dudas.
+   2. **Navegación secundaria** (`secundaria`): Carrito (`NavItem` de tipo Icon) y Buscar (`Button` de tipo Icon dentro de un `<li>`).
+   3. **CTA** (`cta`): `NavItem` de tipo CTA. Suscríbete.
+
+Los grupos 2 y 3 comparten lista; el CTA se separa con un margen de `sizes/spacing/24`.
+
+## Propiedades
+
+<ArgTypes of={NavStories} />
+
+`id`, `className` y el resto de atributos del `<header>` también se aceptan y llegan tal cual al DOM.
+
+## Estados
+
+El Nav no tiene estados propios: cada elemento usa los de su componente (`NavItem`, `Button`, `Logo`).
+
+| Elemento | Estado | Cómo se ve |
+| --- | --- | --- |
+| Enlace de salto | Sin foco | Recortado: no se ve ni ocupa sitio |
+| Enlace de salto | Focus | Aparece encima de la barra, con fondo oscuro y anillo de foco |
+| Logo | Focus | Anillo de foco alrededor del logo |
+| Página actual | `current` en su NavItem | Color y barra inferior (ver NavItem) |
+
+<Canvas of={NavStories.Focus} />
+
+<Canvas of={NavStories.PaginaActual} />
+
+## Tokens
+
+<TokenTable
+  part="Nav"
+  rows={[
+    { property: 'Ancho máximo', token: 'sizes/layout/max-width' },
+    { property: 'Separación entre el salto y la barra', token: 'sizes/spacing/24' },
+  ]}
+/>
+
+<TokenTable
+  part="Navegación"
+  rows={[
+    { property: 'Separación entre grupos', token: 'sizes/spacing/24' },
+    { property: 'Separación en la navegación principal', token: 'sizes/spacing/none' },
+    { property: 'Separación en la navegación secundaria', token: 'sizes/spacing/none' },
+  ]}
+/>
+
+<TokenTable
+  part="Logo"
+  rows={[
+    { property: 'Alto de la imagen', token: 'sizes/target/min' },
+    { property: 'Padding', token: 'sizes/spacing/2' },
+    { property: 'Radio', token: 'sizes/radius/8' },
+  ]}
+/>
+
+<TokenTable
+  part="Enlace de salto"
+  rows={[
+    { property: 'Fondo', token: 'Color/surface/button/on-button-active' },
+    { property: 'Texto', token: 'Color/text/button/on-button-default-light' },
+    { property: 'Estilo de texto', token: 'Button' },
+    { property: 'Padding vertical', token: 'sizes/spacing/16' },
+    { property: 'Padding horizontal', token: 'sizes/spacing/24' },
+    { property: 'Radio', token: 'sizes/radius/8' },
+    { property: 'Alto y ancho mínimos', token: 'sizes/target/min' },
+  ]}
+/>
+
+<TokenTable
+  part="Anillo de foco (logo y salto)"
+  rows={[
+    { property: 'Color', token: 'Color/borders/button/on-button-focus' },
+    { property: 'Grosor', token: 'sizes/borders/2' },
+    { property: 'Separación', token: 'sizes/spacing/2' },
+    { property: 'Radio', token: 'sizes/radius/8' },
+  ]}
+/>
+
+## Accesibilidad
+
+<ApgLink pattern="Landmarks" slug="landmarks" />
+
+El Nav es un landmark `banner` (`<header>`) con un landmark `navigation` (`<nav>`) dentro. Los landmarks no tienen teclado propio: cada elemento usa el de su patrón, [Link](https://www.w3.org/WAI/ARIA/apg/patterns/link/) para los enlaces y [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) para Buscar. No es un `role="menu"`.
+
+### Teclado
+
+<KeyboardTable
+  rows={[
+    { keys: ['Tab'], action: 'Recorre la cabecera en el orden del DOM: Saltar a contenido principal → Logo → Inicio → Tienda → Dudas → Carrito → Buscar → Suscríbete.' },
+    { keys: ['Shift + Tab'], action: 'El mismo recorrido en sentido inverso, hasta el enlace de salto.' },
+    { keys: ['Enter'], action: 'En el enlace de salto, lleva el foco al <main>. En los enlaces, navega. En Buscar, abre o cierra el panel.' },
+    { keys: ['Espacio'], action: 'En Buscar, abre o cierra el panel. En los enlaces no hace nada: desplaza la página.' },
+  ]}
+/>
+
+<Note>
+  El recorrido es lineal, sin flechas: en una navegación de sitio la APG no las pide.
+</Note>
+
+### Roles, estados y propiedades
+
+<AriaTable
+  rows={[
+    { attribute: 'role="banner"', element: '<header>', value: 'Nativo', note: 'Solo uno por página, fuera de <main>, <article>…' },
+    { attribute: 'role="navigation"', element: '<nav>', value: 'Nativo', note: '' },
+    { attribute: 'aria-label', element: '<nav>', value: 'Principal', note: 'Prop label. Sin la palabra «navegación».' },
+    { attribute: 'aria-label', element: 'logo <a>', value: 'Autiblog - Ir a la página de inicio', note: 'Prop logoLabel. La imagen va con aria-hidden.' },
+    { attribute: 'aria-current', element: 'NavItem <a>', value: 'page', note: 'Prop current de NavItem.' },
+    { attribute: 'aria-label', element: 'Carrito y Buscar', value: 'Texto descriptivo', note: 'Con el número de productos si cambia: «Carrito de compras (3 productos)».' },
+    { attribute: 'aria-expanded / aria-controls', element: 'Buscar <button>', value: 'true / false · id del panel', note: 'Los pone quien usa el Nav, según el panel.' },
+  ]}
+/>
+
+### Foco
+
+- El anillo es el del sistema: `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2`, con radio `sizes/radius/8`. Lo llevan el logo y el enlace de salto; los NavItem y el Button traen el suyo.
+- El enlace de salto es el primer elemento con foco. Al activarlo, el foco pasa al `<main>` (el Nav le añade `tabindex="-1"` si no lo tiene) y la página se desplaza hasta él.
+- El orden del foco es el del DOM: sin `tabindex` positivo ni reordenación con CSS.
+
+### Nombre accesible y lectores de pantalla
+
+- **Logo, Carrito y Buscar:** no tienen texto visible; el nombre es su `aria-label`, en el idioma de la página. El del logo empieza por la marca que se ve (WCAG 2.5.3).
+- **NavItem Text y CTA:** el nombre es el texto visible.
+- Al entrar en la navegación, NVDA y VoiceOver anuncian «Principal, navegación» y, en cada enlace, su posición: «Tienda, enlace, página actual, 2 de 3».
+
+### Contraste
+
+<ContrastTable
+  rows={[
+    { label: 'Texto del enlace de salto', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button-active', min: 4.5 },
+    { label: 'Anillo de foco sobre la página', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/neutral', min: 3 },
+  ]}
+/>
+
+El contraste de los NavItem y del Button está en sus páginas.
+
+### Área táctil
+
+Todos los elementos pulsables miden al menos `sizes/target/min` (44 × 44): los NavItem y el Button por sí mismos, el logo por el alto de su imagen y el enlace de salto con su mínimo. Cumple el criterio 2.5.8.
+
+### Criterios WCAG 2.2
+
+<WcagTable
+  rows={[
+    { id: '1.3.1', name: 'Información y relaciones', slug: 'info-and-relationships', how: '<header>, <nav> con nombre, <ul> y <li> nativos.', check: 'auto' },
+    { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'La página actual lleva barra además del color (NavItem).', check: 'manual' },
+    { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'Los grupos saltan de línea; nada se recorta.', check: 'auto' },
+    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Anillo de foco a 3:1 o más.', check: 'auto' },
+    { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Tab llega a todo; Enter y Espacio en Buscar.', check: 'auto' },
+    { id: '2.4.1', name: 'Evitar bloques', slug: 'bypass-blocks', how: 'Enlace de salto al <main> y landmarks.', check: 'auto' },
+    { id: '2.4.3', name: 'Orden del foco', slug: 'focus-order', how: 'Orden del DOM igual que el visual.', check: 'auto' },
+    { id: '2.4.7', name: 'Foco visible', slug: 'focus-visible', how: 'Anillo :focus-visible con tokens en todos los elementos.', check: 'auto' },
+    { id: '2.4.11', name: 'Foco no tapado', slug: 'focus-not-obscured-minimum', how: 'Si la cabecera se fija arriba, el foco del contenido no debe quedar debajo.', check: 'manual' },
+    { id: '2.5.3', name: 'Etiqueta en el nombre', slug: 'label-in-name', how: 'El nombre del logo empieza por «Autiblog».', check: 'manual' },
+    { id: '2.5.8', name: 'Tamaño del objetivo', slug: 'target-size-minimum', how: 'Mínimo sizes/target/min.', check: 'auto' },
+    { id: '4.1.2', name: 'Nombre, función y valor', slug: 'name-role-value', how: 'Roles nativos, aria-current y aria-expanded.', check: 'auto' },
+  ]}
+/>
+
+### Comprobaciones manuales
+
+- [ ] NVDA + Firefox: primer Tab, «Saltar a contenido principal, enlace»; Enter lleva al contenido. «Principal, navegación»; «Tienda, enlace, página actual».
+- [ ] VoiceOver + Safari: el rotor lista los landmarks «banner» y «Principal», y Buscar se anuncia «Abrir buscador, botón, contraído».
+- [ ] Zoom al 200 %: la cabecera salta de línea y nada se corta.
+- [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
+- [ ] Colores forzados (alto contraste de Windows): se ven el enlace de salto, el foco del logo y la página actual.
