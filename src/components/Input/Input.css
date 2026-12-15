@@ -1,0 +1,138 @@
+/* Input. Tokens leídos de las variables enlazadas en el set `Input` de Figma (5:1565). */
+
+.ab-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sizes-spacing-8);
+  inline-size: 100%;
+}
+
+.ab-input__etiquetas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sizes-spacing-none);
+}
+
+/* Los textos saltan de línea; nunca se truncan. */
+.ab-input__nombre,
+.ab-input__ayuda,
+.ab-input__error {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ab-input__nombre {
+  color: var(--color-text-title-black);
+}
+
+.ab-input__ayuda {
+  color: var(--color-text-body-light-black);
+}
+
+/* Marco `Foco` de Figma: reserva sizes/spacing/2 alrededor del campo, donde se pinta el anillo. */
+.ab-input__foco {
+  padding: var(--sizes-spacing-2);
+}
+
+/* ── Campo (capa `Input` de Figma) ── */
+
+.ab-input__campo {
+  box-sizing: border-box;
+  inline-size: 100%;
+  /* Área táctil (WCAG 2.5.8). */
+  min-block-size: var(--sizes-target-min);
+  min-inline-size: var(--sizes-target-min);
+  margin: 0;
+  /* En Figma el borde es interior (16 + 24 + 16 = 56): el padding descuenta el borde. */
+  padding: calc(var(--sizes-spacing-16) - var(--sizes-borders-1));
+  border: var(--sizes-borders-1) solid var(--color-borders-default-light-black);
+  border-radius: var(--sizes-radius-4);
+  background: var(--color-surface-background-primary-light);
+  color: var(--color-text-body-black);
+}
+
+.ab-input__campo::placeholder {
+  color: var(--color-text-body-light-black);
+  opacity: 1;
+}
+
+/* Hover: solo en el campo vacío y sin error, como en Figma. */
+.ab-input:not([data-con-valor]) .ab-input__campo:hover:not(:disabled, :focus, [aria-invalid='true']) {
+  border-color: var(--color-borders-input-hover);
+}
+
+/* Focus: anillo de sizes/borders/2 pegado al campo (en Figma ocupa el padding del marco `Foco`). */
+.ab-input__campo:focus-visible {
+  outline: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
+  outline-offset: 0;
+  border-color: var(--color-borders-button-on-button-primary-dark);
+}
+
+/* Active (con valor) y Error: borde de 2 y Shadow S. El padding descuenta el borde
+   para que el campo no cambie de tamaño. */
+.ab-input[data-con-valor] .ab-input__campo,
+.ab-input__campo[aria-invalid='true'] {
+  padding: calc(var(--sizes-spacing-16) - var(--sizes-borders-2));
+  border-width: var(--sizes-borders-2);
+  border-color: var(--color-borders-input-active);
+  box-shadow: var(--shadow-s);
+}
+
+/* Misma especificidad que la regla de arriba y después: con valor y error, gana el error. */
+.ab-input .ab-input__campo[aria-invalid='true'] {
+  border-color: var(--color-borders-states-error-default);
+}
+
+/* ── Mensaje de error ── */
+
+.ab-input__error {
+  display: flex;
+  align-items: center;
+  gap: var(--sizes-spacing-8);
+  color: var(--color-text-states-error-default);
+}
+
+.ab-input__icono {
+  flex-shrink: 0;
+  inline-size: var(--sizes-spacing-16);
+  block-size: var(--sizes-spacing-16);
+  color: var(--color-icons-states-error-default);
+}
+
+/* ── Disabled ── */
+
+.ab-input[data-disabled] .ab-input__nombre {
+  color: var(--color-text-input-disabled);
+}
+
+.ab-input .ab-input__campo:disabled {
+  padding: calc(var(--sizes-spacing-16) - var(--sizes-borders-1));
+  border-width: var(--sizes-borders-1);
+  border-color: var(--color-borders-input-disabled);
+  background: var(--color-surface-input-disabled);
+  color: var(--color-text-input-disabled);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ── Colores forzados (alto contraste de Windows) ── */
+
+@media (forced-colors: active) {
+  .ab-input__campo {
+    border-color: CanvasText;
+  }
+
+  .ab-input__campo:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .ab-input .ab-input__campo:disabled,
+  .ab-input[data-disabled] .ab-input__nombre {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .ab-input__icono {
+    color: CanvasText;
+  }
+}
