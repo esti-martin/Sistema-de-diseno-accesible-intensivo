@@ -1,0 +1,55 @@
+/* Skip to content. Tokens leídos de las variables enlazadas en `Skip to content` (24:8698) de Figma. */
+
+/* En su sitio, como en Figma: al recibir el foco ocupa su propio espacio encima de la cabecera
+   y la desplaza hacia abajo (en Nav, separado sizes/spacing/24 de la barra). */
+.ab-skip-to-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sizes-spacing-8);
+  /* Área táctil (WCAG 2.5.8): sizes/target/min en la parte pulsable. */
+  min-block-size: var(--sizes-target-min);
+  min-inline-size: var(--sizes-target-min);
+  padding-block: var(--sizes-spacing-16);
+  padding-inline: var(--sizes-spacing-24);
+  border-radius: var(--sizes-radius-8);
+  background: var(--color-surface-button-on-button-active);
+  color: var(--color-text-button-on-button-default-light);
+  text-decoration: none;
+  /* Sitio para el anillo de foco: así la caja mide como el componente de Figma (anillo incluido)
+     y el anillo no se corta contra el borde de la página. */
+  margin: calc(var(--sizes-borders-2) + var(--sizes-spacing-2));
+}
+
+/* Oculto hasta recibir el foco: fuera del flujo y recortado, para que no ocupe sitio.
+   Sin display: none ni visibility: hidden, para que se pueda enfocar.
+   [data-visible] (prop `visible`) lo enseña como en Figma, para la documentación. */
+.ab-skip-to-content:not(:focus, [data-visible]) {
+  position: absolute;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* El texto salta de línea; nunca se trunca. */
+.ab-skip-to-content__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Foco: anillo de sizes/borders/2, separado sizes/spacing/2, como en Figma. Nunca se quita.
+   Con `visible` se dibuja siempre, igual que el componente de Figma. */
+.ab-skip-to-content:is(:focus-visible, [data-visible]) {
+  outline: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
+  outline-offset: var(--sizes-spacing-2);
+}
+
+/* Colores forzados (alto contraste de Windows): el fondo desaparece, así que lleva borde. */
+@media (forced-colors: active) {
+  .ab-skip-to-content {
+    border: var(--sizes-borders-1) solid LinkText;
+  }
+
+  .ab-skip-to-content:is(:focus-visible, [data-visible]) {
+    outline-color: Highlight;
+  }
+}
