@@ -1,0 +1,36 @@
+/* Logo. Tokens leídos de las variables enlazadas en `Logo` (24:9135) de Figma.
+   Como en Figma, el anillo de foco está dentro del componente: borde de sizes/borders/2,
+   separado de la imagen sizes/spacing/2. Así la caja mide lo mismo con foco y sin él. */
+
+.ab-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--sizes-target-min);
+  min-inline-size: var(--sizes-target-min);
+  padding: calc(var(--sizes-spacing-2) + var(--sizes-borders-2));
+  border-radius: var(--sizes-radius-8);
+}
+
+.ab-logo__image {
+  display: inline-flex;
+}
+
+/* La imagen mide sizes/target/min de alto, que es también el área pulsable mínima. */
+.ab-logo__image > :is(img, svg) {
+  display: block;
+  block-size: var(--sizes-target-min);
+  inline-size: auto;
+}
+
+/* Status=Focus: el anillo se pinta dentro del padding, como el borde interior de Figma. */
+.ab-logo:focus-visible {
+  outline: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
+  outline-offset: calc(var(--sizes-borders-2) * -1);
+}
+
+@media (forced-colors: active) {
+  .ab-logo:focus-visible {
+    outline-color: Highlight;
+  }
+}
