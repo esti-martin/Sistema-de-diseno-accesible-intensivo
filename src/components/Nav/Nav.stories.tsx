@@ -119,11 +119,20 @@ export const Default = meta.story({
 
 // ── Propiedad `Show Skip to content` de Figma ──
 
+/**
+ * El enlace de salto es el componente `SkipToContent`: está oculto y aparece al pulsar Tab.
+ * Haz clic en el lienzo y pulsa Tab para verlo.
+ */
 export const ShowSkipToContent = meta.story({
   name: 'Show Skip to content',
   args: { showSkipToContent: true },
   play: async ({ canvas, userEvent }) => {
     const salto = canvas.getByRole('link', { name: 'Saltar a contenido principal' });
+    // Es el componente SkipToContent, no un enlace escrito a mano: lleva su clase y su destino.
+    await expect(salto).toHaveClass('ab-skip-to-content');
+    await expect(salto).toHaveAttribute('href', '#contenido-principal');
+    // Primero en el orden del DOM del <header>.
+    await expect(canvas.getByRole('banner').querySelector('a')).toBe(salto);
     // Recortado (clip-path) hasta recibir el foco, pero en el DOM y primero en el orden.
     await expect(getComputedStyle(salto).clipPath).not.toBe('none');
     await userEvent.tab();

@@ -5,13 +5,14 @@ import './Nav.css';
 
 export type NavProps = Omit<ComponentPropsWithoutRef<'header'>, 'children'> & {
   /**
-   * Muestra el enlace «Saltar al contenido principal» (propiedad `Show Skip to content` de Figma).
-   * Es el primer elemento con foco de la página: está oculto y aparece al llegar con <kbd>Tab</kbd>.
+   * Añade el enlace «Saltar a contenido principal» (propiedad `Show Skip to content` de Figma), que es el
+   * componente `SkipToContent`. Es el primer elemento con foco de la página: está oculto y aparece al
+   * pulsar <kbd>Tab</kbd>.
    */
   showSkipToContent?: boolean;
-  /** Destino del enlace de salto: `#` y el `id` del `<main>`. Al activarlo, el foco pasa al `<main>`. */
+  /** Destino del enlace de salto: `#` y el `id` del `<main>`. Por defecto, el de `SkipToContent`: `#contenido-principal`. */
   skipToContentHref?: string;
-  /** Texto del enlace de salto (componente `SkipToContent`), en el idioma de la página. */
+  /** Texto del enlace de salto, en el idioma de la página. Por defecto, el de `SkipToContent`: «Saltar a contenido principal». */
   skipToContentText?: string;
   /** La imagen del logo, que se pinta con la componente `Logo`. Es decorativa: el nombre lo da `logoLabel`. Si no se pasa, la de Autiblog. */
   logo?: ReactNode;
@@ -40,8 +41,8 @@ export type NavProps = Omit<ComponentPropsWithoutRef<'header'>, 'children'> & {
  */
 export function Nav({
   showSkipToContent = false,
-  skipToContentHref = '#contenido-principal',
-  skipToContentText = 'Saltar a contenido principal',
+  skipToContentHref,
+  skipToContentText,
   logo,
   logoHref = '/',
   logoLabel,
@@ -55,6 +56,7 @@ export function Nav({
   return (
     <header {...rest} className={['ab-nav', className].filter(Boolean).join(' ')}>
       {showSkipToContent && (
+        // El enlace de salto es el componente SkipToContent: sin href ni texto, usa los suyos por defecto.
         <SkipToContent href={skipToContentHref}>{skipToContentText}</SkipToContent>
       )}
       <div className="ab-nav__bar">

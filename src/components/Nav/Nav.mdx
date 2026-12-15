@@ -16,7 +16,7 @@ import * as NavStories from './Nav.stories';
 
 # Nav
 
-El componente «Nav» es la barra de navegación superior del sitio. Reúne la identidad de marca, la navegación general, los accesos a utilidades globales (carrito y buscador) y la llamada a la acción principal. Para quien navega con teclado, ofrece un enlace para saltar al contenido principal.
+El componente «Nav» es la barra de navegación superior del sitio. Reúne la identidad de marca, la navegación general, los accesos a utilidades globales (carrito y buscador) y la llamada a la acción principal. Para quien navega con teclado, ofrece un enlace para saltar al contenido principal: el componente [`SkipToContent`](?path=/docs/componentes-skiptocontent--docs), que está oculto y **aparece al pulsar <kbd>Tab</kbd>**.
 
 <a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=5-1221">Ver Nav en Figma</a> · <ApgLink pattern="Landmarks" slug="landmarks" />
 
@@ -73,9 +73,28 @@ import { NavItem } from '../components/NavItem';
 
 ## Propiedad Show Skip to content
 
-`showSkipToContent` añade el enlace «Saltar a contenido principal» (componente [`SkipToContent`](?path=/docs/componentes-skiptocontent--docs)) como primer elemento con foco. Está recortado fuera de la vista y aparece al llegar con <kbd>Tab</kbd>, encima de la barra, que baja `sizes/spacing/24`. Al activarlo, el foco pasa al `<main>`.
+`showSkipToContent` añade el enlace «Saltar a contenido principal» como primer elemento con foco. No es un enlace propio del Nav: el Nav carga el componente [`SkipToContent`](?path=/docs/componentes-skiptocontent--docs), el mismo que tiene su página, con su aspecto, sus tokens y su comportamiento.
+
+<Note>
+  **El enlace de salto está oculto y aparece al pulsar <kbd>Tab</kbd>.** Por eso en el ejemplo de abajo no se ve: haz
+  clic en el ejemplo y pulsa <kbd>Tab</kbd>. Aparecerá encima de la barra, que baja `sizes/spacing/24`; con otro
+  <kbd>Tab</kbd> se vuelve a ocultar y el foco pasa al logo. Con <kbd>Enter</kbd>, el foco salta al `<main>`.
+</Note>
 
 <Canvas of={NavStories.ShowSkipToContent} />
+
+Esto es lo que pinta el Nav por dentro cuando `showSkipToContent` está activo. `skipToContentHref` y `skipToContentText` llegan a `href` y al texto de `SkipToContent`:
+
+```tsx
+import { SkipToContent } from '../SkipToContent';
+
+<header className="ab-nav">
+  {showSkipToContent && <SkipToContent href={skipToContentHref}>{skipToContentText}</SkipToContent>}
+  <div className="ab-nav__bar">…</div>
+</header>
+```
+
+Para ver cómo es cuando aparece, consulta la página de [SkipToContent](?path=/docs/componentes-skiptocontent--docs).
 
 ## Do and don't
 
@@ -123,8 +142,8 @@ El Nav no tiene estados propios: cada elemento usa los de su componente (`NavIte
 
 | Elemento | Estado | Cómo se ve |
 | --- | --- | --- |
-| Enlace de salto | Sin foco | Recortado: no se ve ni ocupa sitio |
-| Enlace de salto | Focus | Aparece encima de la barra, que baja; fondo oscuro y anillo de foco |
+| Enlace de salto (`SkipToContent`) | Sin foco | Oculto: no se ve ni ocupa sitio, pero recibe el foco |
+| Enlace de salto (`SkipToContent`) | Focus, al pulsar <kbd>Tab</kbd> | Aparece encima de la barra, que baja `sizes/spacing/24`; fondo oscuro y anillo de foco |
 | Logo | Focus | Anillo de foco alrededor del logo |
 | Página actual | `current` en su NavItem | Color y barra inferior (ver NavItem) |
 
@@ -204,16 +223,15 @@ El Nav es un landmark `banner` (`<header>`) con un landmark `navigation` (`<nav>
 
 <ContrastTable
   rows={[
-    { label: 'Texto del enlace de salto', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button-active', min: 4.5 },
     { label: 'Anillo de foco sobre la página', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/neutral', min: 3 },
   ]}
 />
 
-El contraste de los NavItem y del Button está en sus páginas.
+El contraste del enlace de salto (`SkipToContent`), del Logo, de los NavItem y del Button está en sus páginas.
 
 ### Área táctil
 
-Todos los elementos pulsables miden al menos `sizes/target/min` (44 × 44): los NavItem y el Button por sí mismos, el logo por el alto de su imagen y el enlace de salto con su mínimo. Cumple el criterio 2.5.8.
+Todos los elementos pulsables miden al menos `sizes/target/min` (44 × 44): los NavItem y el Button por sí mismos, el logo por el alto de su imagen y el enlace de salto (`SkipToContent`) con su mínimo. Cumple el criterio 2.5.8.
 
 ### Criterios WCAG 2.2
 
