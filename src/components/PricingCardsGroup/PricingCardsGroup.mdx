@@ -30,8 +30,9 @@ import { PricingCardsGroup } from '../components/PricingCardsGroup';
 1. **Cada tarjeta mide `sizes/card/min` (260)** mientras quepan al menos dos por fila.
 2. **La separación es automática** (`space-between`, «Auto» en Figma): la primera tarjeta toca el borde izquierdo, la última el derecho y el espacio sobrante se reparte entre ellas.
 3. **La separación nunca baja de `sizes/spacing/24`.** Si no cabe, la última tarjeta pasa a la fila siguiente. Entre filas también hay `sizes/spacing/24`.
-4. **Cuando solo cabe una tarjeta por fila**, la tarjeta ocupa todo el ancho del contenedor.
-5. **El grupo no tiene márgenes propios**: ocupa el ancho de su contenedor, así que respeta los márgenes de la página.
+4. **Alturas:** en cada fila, las tarjetas Default se igualan a la más alta y la Popular sobresale `sizes/spacing/12` por arriba y otro tanto por abajo: es 24 más alta que las demás.
+5. **Cuando solo cabe una tarjeta por fila**, la tarjeta ocupa todo el ancho del contenedor y cada una tiene su propia altura: la Popular ya no sobresale.
+6. **El grupo no tiene márgenes propios**: ocupa el ancho de su contenedor, así que respeta los márgenes de la página.
 
 <Note>
   El cambio no depende del ancho de la pantalla, sino del espacio del contenedor. Por eso funciona igual al hacer zoom
@@ -43,9 +44,15 @@ import { PricingCardsGroup } from '../components/PricingCardsGroup';
 
 <Canvas of={PricingCardsGroupStories.Default} />
 
+### Alturas distintas
+
+Las Default se estiran hasta la más alta, aunque tengan menos texto; la Popular sigue siendo 24 más alta.
+
+<Canvas of={PricingCardsGroupStories.AlturasDistintas} />
+
 ### Dos por fila
 
-Pantalla mediana o zoom: caben dos tarjetas por fila; siguen midiendo `sizes/card/min` y la separación se reparte.
+Pantalla mediana o zoom: caben dos tarjetas por fila; siguen midiendo `sizes/card/min`, la separación se reparte y la Popular sigue siendo 24 más alta.
 
 <Canvas of={PricingCardsGroupStories.DosPorFila} />
 
@@ -69,6 +76,7 @@ Móvil o zoom alto: solo cabe una tarjeta, que ocupa todo el ancho.
     { property: 'Ancho de cada tarjeta (dos o más por fila)', token: 'sizes/card/min' },
     { property: 'Separación mínima entre tarjetas', token: 'sizes/spacing/24' },
     { property: 'Separación entre filas', token: 'sizes/spacing/24' },
+    { property: 'Lo que sobresale la Popular por arriba y por abajo (dos o más por fila)', token: 'sizes/spacing/12' },
   ]}
 />
 

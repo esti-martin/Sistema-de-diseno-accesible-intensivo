@@ -78,6 +78,7 @@ Cuando hay más de una tarjeta, se ponen dentro de un [`PricingCardsGroup`](?pat
 
 - cada tarjeta mide `sizes/card/min` (260) y la separación es automática, para que el conjunto ocupe todo el ancho;
 - la separación nunca baja de `sizes/spacing/24`; si no cabe, la tarjeta pasa a la fila siguiente;
+- en cada fila, las Default se igualan a la más alta y la Popular es 24 más alta (`sizes/spacing/12` por arriba y por abajo);
 - al estrechar la pantalla o hacer zoom, las tarjetas mantienen su ancho hasta que solo cabe una por fila, y entonces ocupa todo el ancho;
 - el grupo no tiene márgenes propios: respeta los de la página.
 

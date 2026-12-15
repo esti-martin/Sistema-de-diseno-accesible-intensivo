@@ -5,7 +5,8 @@
   flex-wrap: wrap;
   /* Separación Auto de Figma: las tarjetas se reparten todo el ancho del contenedor. */
   justify-content: space-between;
-  align-items: flex-start;
+  /* Todas las tarjetas de una fila se estiran a la altura de la fila (ver «Alturas» más abajo). */
+  align-items: stretch;
   /* Separación mínima entre tarjetas y entre filas. */
   gap: var(--sizes-spacing-24);
   inline-size: 100%;
@@ -27,4 +28,24 @@
       calc((var(--sizes-card-min) * 2 + var(--sizes-spacing-24) - 100%) * 999)
     )
   );
+}
+
+/*
+ * Alturas, igual que el marco «Tarjeta» de Figma: con dos o más tarjetas por fila, las Default llevan
+ * sizes/spacing/12 de margen arriba y abajo y la Popular no. Como todas se estiran a la altura de la fila,
+ * las Default quedan iguales entre sí (la más alta manda) y la Popular mide 24 más, centrada.
+ * Con una sola tarjeta por fila no hay nada que igualar: el margen pasa a cero.
+ * Los porcentajes de margin se miden contra el ancho del grupo, así que el cálculo es el mismo que el del ancho.
+ */
+.ab-pricing-cards-group > .ab-pricing-cards {
+  margin-block: clamp(
+    /* Cero como longitud: sizes/spacing/none vale «0» sin unidad e invalidaría el clamp() junto a longitudes. */
+    calc(var(--sizes-spacing-12) * 0),
+    calc((100% - var(--sizes-card-min) * 2 - var(--sizes-spacing-24)) * 999),
+    var(--sizes-spacing-12)
+  );
+}
+
+.ab-pricing-cards-group > .ab-pricing-cards[data-type='Popular'] {
+  margin-block: var(--sizes-spacing-none);
 }

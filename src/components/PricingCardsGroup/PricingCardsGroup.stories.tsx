@@ -55,6 +55,38 @@ export const Default = meta.story({
     await expect(caja(tarjetas[0]).left).toBeCloseTo(caja(grupo).left, 0);
     // La separación nunca baja de sizes/spacing/24.
     await expect(caja(tarjetas[1]).left - caja(tarjetas[0]).right).toBeGreaterThanOrEqual(token('--sizes-spacing-24'));
+    // Alturas: las Default son iguales y la Popular (la segunda) mide 2 × sizes/spacing/12 más, centrada.
+    const [newsletter, club, anual, autilover] = tarjetas.map(caja);
+    await expect(anual.height).toBeCloseTo(newsletter.height, 0);
+    await expect(autilover.height).toBeCloseTo(newsletter.height, 0);
+    await expect(club.height - newsletter.height).toBeCloseTo(token('--sizes-spacing-12') * 2, 0);
+    await expect(newsletter.top - club.top).toBeCloseTo(token('--sizes-spacing-12'), 0);
+  },
+});
+
+// ── Las Default se igualan a la más alta aunque su contenido sea distinto ──
+
+export const AlturasDistintas = meta.story({
+  name: 'Alturas distintas',
+  args: {
+    children: (
+      <>
+        <PricingCards {...PLANES[0]} description={DESCRIPCION} features={PUNTOS.slice(0, 2)} onActionClick={fn(noNavegar)} />
+        <PricingCards {...PLANES[1]} description={DESCRIPCION} features={PUNTOS} onActionClick={fn(noNavegar)} />
+        <PricingCards
+          {...PLANES[2]}
+          description={`${DESCRIPCION} Con resúmenes de artículos científicos y entrevistas a personas investigadoras.`}
+          features={[...PUNTOS, 'Acceso anticipado a los artículos']}
+          onActionClick={fn(noNavegar)}
+        />
+      </>
+    ),
+  },
+  play: async ({ canvas }) => {
+    const [corta, popular, larga] = canvas.getAllByRole('article').map(caja);
+    // La Default corta se estira hasta la más alta; la Popular sigue siendo 24 más alta que ellas.
+    await expect(corta.height).toBeCloseTo(larga.height, 0);
+    await expect(popular.height - larga.height).toBeCloseTo(token('--sizes-spacing-12') * 2, 0);
   },
 });
 
@@ -73,7 +105,8 @@ export const DosPorFila = meta.story({
     const [primera, segunda, tercera] = canvas.getAllByRole('article');
     const grupo = primera.parentElement!;
     await expect(caja(primera).width).toBeCloseTo(token('--sizes-card-min'), 0);
-    await expect(caja(segunda).top).toBeCloseTo(caja(primera).top, 0);
+    // Misma fila: la Popular (segunda) asoma sizes/spacing/12 por encima de la Default.
+    await expect(caja(primera).top - caja(segunda).top).toBeCloseTo(token('--sizes-spacing-12'), 0);
     await expect(caja(segunda).right).toBeCloseTo(caja(grupo).right, 0);
     // La tercera baja a la fila siguiente, separada sizes/spacing/24.
     await expect(caja(tercera).top - caja(primera).bottom).toBeGreaterThanOrEqual(token('--sizes-spacing-24'));
@@ -96,6 +129,9 @@ export const UnaColumna = meta.story({
     const ancho = caja(tarjetas[0].parentElement!).width;
     await expect(ancho).toBeGreaterThan(token('--sizes-card-min'));
     for (const tarjeta of tarjetas) await expect(caja(tarjeta).width).toBeCloseTo(ancho, 0);
+    // Con una por fila no hay nada que igualar: ninguna tarjeta lleva margen y la separación es sizes/spacing/24.
+    await expect(caja(tarjetas[0]).top).toBeCloseTo(caja(tarjetas[0].parentElement!).top, 0);
+    await expect(caja(tarjetas[2]).top - caja(tarjetas[1]).bottom).toBeCloseTo(token('--sizes-spacing-24'), 0);
   },
 });
 
