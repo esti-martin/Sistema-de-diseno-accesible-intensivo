@@ -1,0 +1,270 @@
+import type { ChangeEvent } from 'react';
+import { expect, fn } from 'storybook/test';
+import preview from '../../../.storybook/preview';
+import { v } from '../../tokens/tokens';
+import { Input } from './Input';
+
+/** Espía del envío del formulario de la historia `Teclado: Enter envía`. No recarga la página. */
+const enviar = fn((event: { preventDefault: () => void }) => event.preventDefault());
+
+const columna = { display: 'flex', flexDirection: 'column', gap: v('sizes/spacing/24') } as const;
+
+const meta = preview.meta({
+  component: Input,
+  args: {
+    nombre: 'Correo electrónico',
+    type: 'email',
+    autoComplete: 'email',
+    onChange: fn<(event: ChangeEvent<HTMLInputElement>) => void>(),
+  },
+});
+
+// ── Status=Default: vacío, sin ayuda ──
+
+export const Default = meta.story({
+  play: async ({ canvas }) => {
+    // El nombre accesible sale de la etiqueta visible.
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).not.toHaveAttribute('aria-invalid');
+    await expect(campo).not.toHaveAttribute('aria-describedby');
+  },
+});
+
+// ── Show Texto de ayuda: se anuncia como descripción ──
+
+export const ConAyuda = meta.story({
+  name: 'Con texto de ayuda',
+  args: { textoDeAyuda: 'Ejemplo: nombre@dominio.es' },
+  play: async ({ canvas }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toHaveAccessibleDescription('Ejemplo: nombre@dominio.es');
+  },
+});
+
+// ── Status=Active: el campo tiene un valor ──
+
+export const Active = meta.story({
+  args: { textoDeAyuda: 'Ejemplo: nombre@dominio.es', defaultValue: 'ana@correo.es' },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole('textbox', { name: 'Correo electrónico' })).toHaveValue('ana@correo.es');
+    await expect(canvasElement.querySelector('.ab-input')).toHaveAttribute('data-con-valor');
+  },
+});
+
+// ── Status=Error: aria-invalid y el mensaje como descripción ──
+
+export const ErrorState = meta.story({
+  name: 'Error',
+  args: {
+    textoDeAyuda: 'Ejemplo: nombre@dominio.es',
+    defaultValue: 'ana@correo',
+    textoDeError: 'Falta la @ en el correo',
+  },
+  play: async ({ canvas }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toBeInvalid();
+    await expect(campo).toHaveAccessibleDescription('Ejemplo: nombre@dominio.es Falta la @ en el correo');
+    // El error no borra lo que la persona ha escrito.
+    await expect(campo).toHaveValue('ana@correo');
+    await expect(canvas.getByText('Falta la @ en el correo')).toBeVisible();
+  },
+});
+
+// ── Status=Disabled ──
+
+export const Disabled = meta.story({
+  args: { defaultValue: 'ana@correo.es', disabled: true },
+  play: async ({ canvas, userEvent }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toBeDisabled();
+    // Un campo deshabilitado sale del orden de tabulación.
+    await userEvent.tab();
+    await expect(campo).not.toHaveFocus();
+  },
+});
+
+// ── Foco: el anillo solo aparece con el teclado; con el puntero el campo pasa a Active ──
+
+/** ¿Se pinta el anillo de foco? */
+const tieneAnillo = (campo: HTMLElement) => getComputedStyle(campo).outlineStyle !== 'none';
+
+/** ¿El anillo está separado sizes/spacing/2 del borde del campo, como en Figma? */
+const separacionDeFigma = (campo: HTMLElement) =>
+  parseFloat(getComputedStyle(campo).outlineOffset) ===
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sizes-spacing-2'));
+
+/** ¿Tiene el borde de 2 de Active / Error? Se compara con el token, no con una cifra. */
+const bordeDeDos = (campo: HTMLElement) =>
+  parseFloat(getComputedStyle(campo).borderTopWidth) ===
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sizes-borders-2'));
+
+export const Focus = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toHaveFocus();
+    await expect(tieneAnillo(campo)).toBe(true);
+    await expect(separacionDeFigma(campo)).toBe(true);
+  },
+});
+
+export const ActiveFocus = meta.story({
+  args: { defaultValue: 'ana@correo.es' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toHaveFocus();
+    await expect(tieneAnillo(campo)).toBe(true);
+    await expect(separacionDeFigma(campo)).toBe(true);
+    await expect(bordeDeDos(campo)).toBe(true);
+  },
+});
+
+export const ErrorFocus = meta.story({
+  args: { defaultValue: 'ana@correo', textoDeError: 'Falta la @ en el correo' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toHaveFocus();
+    await expect(campo).toBeInvalid();
+    await expect(tieneAnillo(campo)).toBe(true);
+    await expect(separacionDeFigma(campo)).toBe(true);
+  },
+});
+
+// ── Puntero: al pulsar, Active (borde de 2 y sombra) sin anillo ──
+
+export const ActivePulsado = meta.story({
+  name: 'Active (pulsado)',
+  play: async ({ canvas, userEvent }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await userEvent.click(campo);
+    await expect(campo).toHaveFocus();
+    await expect(tieneAnillo(campo)).toBe(false);
+    await expect(bordeDeDos(campo)).toBe(true);
+  },
+});
+
+export const ActivePulsandoEtiqueta = meta.story({
+  name: 'Active (pulsando la etiqueta)',
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByText('Correo electrónico'));
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toHaveFocus();
+    await expect(tieneAnillo(campo)).toBe(false);
+    await expect(bordeDeDos(campo)).toBe(true);
+  },
+});
+
+export const ErrorPulsado = meta.story({
+  name: 'Error (pulsado)',
+  args: { defaultValue: 'ana@correo', textoDeError: 'Falta la @ en el correo' },
+  play: async ({ canvas, userEvent }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await userEvent.click(campo);
+    await expect(campo).toHaveFocus();
+    await expect(tieneAnillo(campo)).toBe(false);
+    await expect(campo).toBeInvalid();
+  },
+});
+
+// ── Teclado: una historia por fila de la tabla del contrato ──
+
+export const TecladoEscribir = meta.story({
+  name: 'Teclado: escribir',
+  play: async ({ canvas, canvasElement, userEvent, args }) => {
+    await userEvent.tab();
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toHaveFocus();
+    await userEvent.keyboard('ana@correo.es');
+    await expect(campo).toHaveValue('ana@correo.es');
+    await expect(args.onChange).toHaveBeenCalled();
+    // Al tener valor pasa a Active.
+    await expect(canvasElement.querySelector('.ab-input')).toHaveAttribute('data-con-valor');
+  },
+});
+
+export const TecladoShiftTab = meta.story({
+  name: 'Teclado: Shift+Tab',
+  render: (args) => (
+    <div style={columna}>
+      <Input nombre="Nombre" autoComplete="given-name" />
+      <Input {...args} />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const nombre = canvas.getByRole('textbox', { name: 'Nombre' });
+    const correo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await userEvent.tab();
+    await expect(nombre).toHaveFocus();
+    await userEvent.tab();
+    await expect(correo).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(nombre).toHaveFocus();
+  },
+});
+
+export const TecladoInicioFin = meta.story({
+  name: 'Teclado: Inicio y Fin',
+  // type="text": los campos de correo no exponen la posición del cursor.
+  args: { nombre: 'Ciudad', type: 'text', autoComplete: 'address-level2', defaultValue: 'Donostia' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const campo = canvas.getByRole<HTMLInputElement>('textbox', { name: 'Ciudad' });
+    await expect(campo).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    await expect(campo.selectionStart).toBe(0);
+    await userEvent.keyboard('{End}');
+    await expect(campo.selectionStart).toBe(campo.value.length);
+  },
+});
+
+export const TecladoEnter = meta.story({
+  name: 'Teclado: Enter envía',
+  beforeEach: () => {
+    enviar.mockClear();
+  },
+  render: (args) => (
+    <form aria-label="Suscripción" onSubmit={enviar}>
+      <Input {...args} />
+    </form>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole('textbox', { name: 'Correo electrónico' })).toHaveFocus();
+    await userEvent.keyboard('ana@correo.es{Enter}');
+    await expect(enviar).toHaveBeenCalledOnce();
+  },
+});
+
+// ── Área táctil (WCAG 2.5.8): mide contra el token, no contra una cifra escrita a mano ──
+
+export const AreaTactil = meta.story({
+  name: 'Area tactil',
+  play: async ({ canvas }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    const minimo = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue('--sizes-target-min'),
+    );
+    const caja = campo.getBoundingClientRect();
+    await expect(caja.height).toBeGreaterThanOrEqual(minimo);
+    await expect(caja.width).toBeGreaterThanOrEqual(minimo);
+  },
+});
+
+// ── Texto largo: la etiqueta, la ayuda y el error saltan de línea, no se cortan ──
+
+export const TextoLargo = meta.story({
+  name: 'Texto largo',
+  args: {
+    nombre: 'Correo electrónico donde quieres recibir el boletín mensual de Autiblog sobre diseño accesible',
+    textoDeAyuda: 'Usa una dirección que revises a menudo; te enviaremos un correo para confirmar la suscripción',
+    textoDeError: 'Falta la @ en el correo: escríbelo completo, por ejemplo nombre@dominio.es',
+    defaultValue: 'ana@correo',
+  },
+  play: async ({ canvasElement }) => {
+    for (const texto of canvasElement.querySelectorAll('.ab-input__nombre, .ab-input__ayuda, .ab-input__error')) {
+      await expect(texto.scrollWidth).toBeLessThanOrEqual(texto.clientWidth);
+    }
+  },
+});
