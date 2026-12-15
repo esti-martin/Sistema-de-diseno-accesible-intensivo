@@ -53,8 +53,8 @@ export const Default = meta.story({
     for (const tarjeta of tarjetas) await expect(caja(tarjeta).width).toBeCloseTo(token('--sizes-card-min'), 0);
     // Las tarjetas de los extremos tocan los bordes del grupo (space-between).
     await expect(caja(tarjetas[0]).left).toBeCloseTo(caja(grupo).left, 0);
-    // La separación nunca baja de sizes/spacing/24.
-    await expect(caja(tarjetas[1]).left - caja(tarjetas[0]).right).toBeGreaterThanOrEqual(token('--sizes-spacing-24'));
+    // La separación entre tarjetas nunca baja de sizes/spacing/12.
+    await expect(caja(tarjetas[1]).left - caja(tarjetas[0]).right).toBeGreaterThanOrEqual(token('--sizes-spacing-12'));
     // Alturas: las Default son iguales y la Popular (la segunda) mide 2 × sizes/spacing/12 más, centrada.
     const [newsletter, club, anual, autilover] = tarjetas.map(caja);
     await expect(anual.height).toBeCloseTo(newsletter.height, 0);
@@ -87,6 +87,47 @@ export const AlturasDistintas = meta.story({
     // La Default corta se estira hasta la más alta; la Popular sigue siendo 24 más alta que ellas.
     await expect(corta.height).toBeCloseTo(larga.height, 0);
     await expect(popular.height - larga.height).toBeCloseTo(token('--sizes-spacing-12') * 2, 0);
+  },
+});
+
+// ── Pantalla de 1080 (sizes/layout/max-width): caben las 4, con un hueco Auto de 12 o más ──
+
+export const Pantalla1080 = meta.story({
+  name: 'Pantalla de 1080',
+  decorators: [
+    (Story) => (
+      <div style={{ inlineSize: 'var(--sizes-layout-max-width)' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const tarjetas = canvas.getAllByRole('article').map(caja);
+    // Las 4 en la misma fila: la última no está por debajo de la primera Default.
+    await expect(tarjetas[3].top).toBeCloseTo(tarjetas[0].top, 0);
+    for (let i = 1; i < tarjetas.length; i++) {
+      await expect(tarjetas[i].left - tarjetas[i - 1].right).toBeGreaterThanOrEqual(token('--sizes-spacing-12'));
+    }
+  },
+});
+
+// ── Si el hueco Auto bajara de 12, la última tarjeta pasa a la fila siguiente ──
+
+export const GapMenorDe12 = meta.story({
+  name: 'Hueco menor de 12',
+  decorators: [
+    (Story) => (
+      // 4 tarjetas con huecos de 8: no llega al mínimo de 12.
+      <div style={{ inlineSize: 'calc(var(--sizes-card-min) * 4 + var(--sizes-spacing-8) * 3)' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const tarjetas = canvas.getAllByRole('article').map(caja);
+    await expect(tarjetas[2].top).toBeCloseTo(tarjetas[0].top, 0);
+    await expect(tarjetas[3].top).toBeGreaterThan(tarjetas[0].bottom);
+    await expect(tarjetas[1].left - tarjetas[0].right).toBeGreaterThanOrEqual(token('--sizes-spacing-12'));
   },
 });
 

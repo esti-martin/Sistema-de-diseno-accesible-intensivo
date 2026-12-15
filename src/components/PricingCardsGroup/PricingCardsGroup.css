@@ -7,14 +7,16 @@
   justify-content: space-between;
   /* Todas las tarjetas de una fila se estiran a la altura de la fila (ver «Alturas» más abajo). */
   align-items: stretch;
-  /* Separación mínima entre tarjetas y entre filas. */
-  gap: var(--sizes-spacing-24);
+  /* Separación mínima entre tarjetas de una fila: si el hueco Auto bajara de 12, la última pasa a la fila
+     siguiente. Así, en 1080 caben 4 (4 × 260 + 3 × 12 = 1076). Entre filas, 24. */
+  column-gap: var(--sizes-spacing-12);
+  row-gap: var(--sizes-spacing-24);
   inline-size: 100%;
 }
 
 /*
  * Ancho de cada tarjeta, sin media queries (así responde igual al zoom que a una pantalla estrecha):
- * - si caben dos por fila (contenedor ≥ 2 × sizes/card/min + sizes/spacing/24), el cálculo da un número negativo,
+ * - si caben dos por fila (contenedor ≥ 2 × sizes/card/min + sizes/spacing/12), el cálculo da un número negativo,
  *   max() se queda con sizes/card/min y la tarjeta mide 260;
  * - si no caben, el cálculo da un número enorme y min() se queda con el 100 %: la tarjeta ocupa toda la fila.
  * 999 solo amplifica la diferencia para que el cambio sea un salto; no es una medida.
@@ -25,7 +27,7 @@
     100%,
     max(
       var(--sizes-card-min),
-      calc((var(--sizes-card-min) * 2 + var(--sizes-spacing-24) - 100%) * 999)
+      calc((var(--sizes-card-min) * 2 + var(--sizes-spacing-12) - 100%) * 999)
     )
   );
 }
@@ -41,7 +43,7 @@
   margin-block: clamp(
     /* Cero como longitud: sizes/spacing/none vale «0» sin unidad e invalidaría el clamp() junto a longitudes. */
     calc(var(--sizes-spacing-12) * 0),
-    calc((100% - var(--sizes-card-min) * 2 - var(--sizes-spacing-24)) * 999),
+    calc((100% - var(--sizes-card-min) * 2 - var(--sizes-spacing-12)) * 999),
     var(--sizes-spacing-12)
   );
 }

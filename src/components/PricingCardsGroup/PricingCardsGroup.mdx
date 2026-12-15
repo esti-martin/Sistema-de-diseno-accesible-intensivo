@@ -29,7 +29,7 @@ import { PricingCardsGroup } from '../components/PricingCardsGroup';
 
 1. **Cada tarjeta mide `sizes/card/min` (260)** mientras quepan al menos dos por fila.
 2. **La separación es automática** (`space-between`, «Auto» en Figma): la primera tarjeta toca el borde izquierdo, la última el derecho y el espacio sobrante se reparte entre ellas.
-3. **La separación nunca baja de `sizes/spacing/24`.** Si no cabe, la última tarjeta pasa a la fila siguiente. Entre filas también hay `sizes/spacing/24`.
+3. **La separación entre tarjetas nunca baja de `sizes/spacing/12`.** Si el hueco automático fuera menor de 12, la última tarjeta pasa a la fila siguiente; si es de 12 o más, se queda en la misma fila. Así, en una pantalla de 1080 (`sizes/layout/max-width`) caben las 4: 4 × 260 + 3 × 12 = 1076. Entre filas hay `sizes/spacing/24`.
 4. **Alturas:** en cada fila, las tarjetas Default se igualan a la más alta y la Popular sobresale `sizes/spacing/12` por arriba y otro tanto por abajo: es 24 más alta que las demás.
 5. **Cuando solo cabe una tarjeta por fila**, la tarjeta ocupa todo el ancho del contenedor y cada una tiene su propia altura: la Popular ya no sobresale.
 6. **El grupo no tiene márgenes propios**: ocupa el ancho de su contenedor, así que respeta los márgenes de la página.
@@ -43,6 +43,18 @@ import { PricingCardsGroup } from '../components/PricingCardsGroup';
 ### Ancho completo
 
 <Canvas of={PricingCardsGroupStories.Default} />
+
+### Pantalla de 1080
+
+Caben las 4 tarjetas en una fila, con un hueco automático de algo más de 12.
+
+<Canvas of={PricingCardsGroupStories.Pantalla1080} />
+
+### Hueco menor de 12
+
+Con 4 × 260 + 3 × 8 de ancho, el hueco no llegaría a 12: la cuarta tarjeta pasa a la fila siguiente.
+
+<Canvas of={PricingCardsGroupStories.GapMenorDe12} />
 
 ### Alturas distintas
 
@@ -74,7 +86,7 @@ Móvil o zoom alto: solo cabe una tarjeta, que ocupa todo el ancho.
   part="Grupo"
   rows={[
     { property: 'Ancho de cada tarjeta (dos o más por fila)', token: 'sizes/card/min' },
-    { property: 'Separación mínima entre tarjetas', token: 'sizes/spacing/24' },
+    { property: 'Separación mínima entre tarjetas de una fila', token: 'sizes/spacing/12' },
     { property: 'Separación entre filas', token: 'sizes/spacing/24' },
     { property: 'Lo que sobresale la Popular por arriba y por abajo (dos o más por fila)', token: 'sizes/spacing/12' },
   ]}
