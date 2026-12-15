@@ -16,7 +16,7 @@ import * as SkipToContentStories from './SkipToContent.stories';
 
 # Enlace de salto
 
-El componente «Skip to content» permite a las personas usuarias de teclado y de lectores de pantalla saltarse la cabecera y el menú de navegación y llegar directamente al contenido principal de la página. Es el primer elemento que recibe el foco: está oculto hasta que se pulsa <kbd>Tab</kbd> y entonces aparece arriba a la izquierda, por encima de todo, sin mover el resto de la página.
+El componente «Skip to content» permite a las personas usuarias de teclado y de lectores de pantalla saltarse la cabecera y el menú de navegación y llegar directamente al contenido principal de la página. Es el primer elemento que recibe el foco: está oculto hasta que se pulsa <kbd>Tab</kbd> y entonces aparece en su sitio, encima de la cabecera, y la desplaza hacia abajo. En el `Nav` queda separado `sizes/spacing/24` de la barra.
 
 <a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=24-8698">Ver en Figma</a> · <a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=64-2114">Ficha</a> · <ApgLink reason="Es un enlace nativo <a href> a un ancla de la misma página (WCAG 2.4.1)." />
 
@@ -62,7 +62,7 @@ import { SkipToContent } from '../components/SkipToContent';
   dos={[
     'Apuntar al id del <main>; el componente le pone tabindex="-1" al saltar para que el foco llegue de verdad.',
     'Colocarlo el primero en el orden del DOM, para que sea lo primero que encuentra Tab.',
-    'Dejar que aparezca al recibir el foco, por encima del resto, con su anillo de foco.',
+    'Dejar que aparezca al recibir el foco, encima de la cabecera, con su anillo de foco.',
     'Usar un texto explícito que diga a dónde lleva: «Saltar a contenido principal».',
     'Mantener el mismo texto y la misma posición en todas las páginas.',
   ]}
@@ -94,7 +94,7 @@ En Figma es un componente suelto, sin `Status`: se dibuja directamente en su est
 | Estado | Cuándo | Cómo se ve | Tokens |
 | --- | --- | --- | --- |
 | Oculto | Sin foco | Recortado con `clip-path`: no se ve ni ocupa sitio, pero sigue en el orden de tabulación | — |
-| Focus | Foco con teclado | Aparece arriba a la izquierda, por encima de todo, con el anillo de foco | `Color/borders/button/on-button-focus` |
+| Focus | Foco con teclado | Aparece en su sitio, encima de la cabecera, que baja; con el anillo de foco | `Color/borders/button/on-button-focus` |
 | Hover | Puntero encima mientras tiene el foco | Igual que Focus: con ratón no se ve | — |
 
 <Canvas of={SkipToContentStories.Default} />
@@ -162,7 +162,7 @@ En Figma es un componente suelto, sin `Status`: se dibuja directamente en su est
 
 - Es el primer elemento con foco de la página: va el primero en el DOM.
 - El anillo es `:focus-visible` de `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2`. Nunca se quita: es la única forma en la que se ve el componente.
-- Aparece separado del borde lo justo para que el anillo no se corte, y por encima del resto, así que nada lo tapa (WCAG 2.4.11).
+- Al aparecer ocupa su propio sitio (con margen para el anillo), así que no tapa nada ni queda tapado (WCAG 2.4.11).
 - Al activarlo, el foco pasa al `<main>`, aunque un router intercepte el `#`.
 
 ### Nombre accesible y lectores de pantalla
@@ -200,7 +200,7 @@ El contenedor mide al menos `sizes/target/min` (44 × 44) de alto y de ancho, po
     { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Tab lo muestra y Enter salta al contenido.', check: 'auto' },
     { id: '2.4.3', name: 'Orden del foco', slug: 'focus-order', how: 'Tras el salto, el foco sigue desde el <main>.', check: 'auto' },
     { id: '2.4.7', name: 'Foco visible', slug: 'focus-visible', how: 'Anillo :focus-visible con tokens.', check: 'auto' },
-    { id: '2.4.11', name: 'Foco no tapado', slug: 'focus-not-obscured-minimum', how: 'Aparece por encima de todo, dentro de la vista.', check: 'manual' },
+    { id: '2.4.11', name: 'Foco no tapado', slug: 'focus-not-obscured-minimum', how: 'Ocupa su propio sitio encima de la cabecera; nada lo tapa.', check: 'manual' },
     { id: '2.5.8', name: 'Tamaño del objetivo', slug: 'target-size-minimum', how: 'Mínimo sizes/target/min.', check: 'auto' },
     { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 4,5:1 o más sobre su fondo.', check: 'auto' },
     { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Anillo a 3:1 o más sobre los fondos claros.', check: 'manual' },
@@ -213,6 +213,6 @@ El contenedor mide al menos `sizes/target/min` (44 × 44) de alto y de ancho, po
 
 - [ ] NVDA + Firefox: el primer Tab anuncia «Enlace, Saltar a contenido principal» y Enter lleva al contenido.
 - [ ] VoiceOver + Safari (con «Resaltar cada elemento» activado en Safari): el enlace aparece y Enter mueve el cursor de VoiceOver al contenido.
-- [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y el enlace no tapa nada con foco.
+- [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y la cabecera baja sin solaparse.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se corta.
 - [ ] Colores forzados (alto contraste de Windows): el enlace lleva borde y el anillo usa `Highlight`.

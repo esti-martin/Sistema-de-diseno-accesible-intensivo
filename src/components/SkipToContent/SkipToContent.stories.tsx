@@ -7,7 +7,7 @@ const meta = preview.meta({
   // Una página mínima: el enlace de salto primero, una cabecera con un enlace y el contenido principal.
   // El <main> no lleva tabindex: SkipToContent se lo pone al saltar.
   render: (args) => (
-    <div style={{ position: 'relative' }}>
+    <>
       <SkipToContent {...args} />
       <header className="body-s">
         <a href="#inicio">Inicio</a>
@@ -15,7 +15,7 @@ const meta = preview.meta({
       <main id="contenido-principal" className="body-s">
         Contenido principal de la página.
       </main>
-    </div>
+    </>
   ),
 });
 
@@ -40,6 +40,9 @@ export const Focus = meta.story({
     await expect(salto).toHaveFocus();
     await expect(getComputedStyle(salto).clipPath).toBe('none');
     await expect(salto).toBeVisible();
+    // En el flujo, como en Figma: empuja la cabecera hacia abajo.
+    const cabecera = canvas.getByRole('banner');
+    await expect(cabecera.getBoundingClientRect().top).toBeGreaterThanOrEqual(salto.getBoundingClientRect().bottom);
   },
 });
 

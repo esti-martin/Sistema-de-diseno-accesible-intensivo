@@ -2,11 +2,11 @@
    El enlace de salto es el componente SkipToContent, con sus propios estilos. */
 
 .ab-nav {
-  /* Referencia del enlace de salto (SkipToContent), que aparece encima, arriba a la izquierda. */
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  /* Separación entre el enlace de salto (cuando se ve) y la barra, como en Figma. */
+  gap: var(--sizes-spacing-24);
   inline-size: 100%;
   max-inline-size: var(--sizes-layout-max-width);
   margin-inline: auto;

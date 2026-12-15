@@ -73,7 +73,7 @@ import { NavItem } from '../components/NavItem';
 
 ## Propiedad Show Skip to content
 
-`showSkipToContent` añade el enlace «Saltar a contenido principal» (componente [`SkipToContent`](?path=/docs/componentes-skiptocontent--docs)) como primer elemento con foco. Está recortado fuera de la vista y, al llegar con <kbd>Tab</kbd>, aparece encima de la cabecera, arriba a la izquierda, sin mover nada. Al activarlo, el foco pasa al `<main>`.
+`showSkipToContent` añade el enlace «Saltar a contenido principal» (componente [`SkipToContent`](?path=/docs/componentes-skiptocontent--docs)) como primer elemento con foco. Está recortado fuera de la vista y aparece al llegar con <kbd>Tab</kbd>, encima de la barra, que baja `sizes/spacing/24`. Al activarlo, el foco pasa al `<main>`.
 
 <Canvas of={NavStories.ShowSkipToContent} />
 
@@ -124,7 +124,7 @@ El Nav no tiene estados propios: cada elemento usa los de su componente (`NavIte
 | Elemento | Estado | Cómo se ve |
 | --- | --- | --- |
 | Enlace de salto | Sin foco | Recortado: no se ve ni ocupa sitio |
-| Enlace de salto | Focus | Aparece encima de la cabecera, arriba a la izquierda, con fondo oscuro y anillo de foco |
+| Enlace de salto | Focus | Aparece encima de la barra, que baja; fondo oscuro y anillo de foco |
 | Logo | Focus | Anillo de foco alrededor del logo |
 | Página actual | `current` en su NavItem | Color y barra inferior (ver NavItem) |
 
@@ -138,6 +138,7 @@ El Nav no tiene estados propios: cada elemento usa los de su componente (`NavIte
   part="Nav"
   rows={[
     { property: 'Ancho máximo', token: 'sizes/layout/max-width' },
+    { property: 'Separación entre el salto y la barra', token: 'sizes/spacing/24' },
   ]}
 />
 

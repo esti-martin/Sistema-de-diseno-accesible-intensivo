@@ -1,12 +1,8 @@
 /* Skip to content. Tokens leídos de las variables enlazadas en `Skip to content` (24:8698) de Figma. */
 
-/* Fuera del flujo siempre: al aparecer se pone encima, arriba a la izquierda, sin mover nada.
-   Se separa del borde lo justo para que el anillo de foco no quede cortado. */
+/* En su sitio, como en Figma: al recibir el foco ocupa su propio espacio encima de la cabecera
+   y la desplaza hacia abajo (en Nav, separado sizes/spacing/24 de la barra). */
 .ab-skip-to-content {
-  position: absolute;
-  inset-block-start: calc(var(--sizes-borders-2) + var(--sizes-spacing-2));
-  inset-inline-start: calc(var(--sizes-borders-2) + var(--sizes-spacing-2));
-  z-index: 1000;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -20,10 +16,15 @@
   background: var(--color-surface-button-on-button-active);
   color: var(--color-text-button-on-button-default-light);
   text-decoration: none;
+  /* Sitio para el anillo de foco: así la caja mide como el componente de Figma (anillo incluido)
+     y el anillo no se corta contra el borde de la página. */
+  margin: calc(var(--sizes-borders-2) + var(--sizes-spacing-2));
 }
 
-/* Oculto hasta recibir el foco. Sin display: none ni visibility: hidden, para que se pueda enfocar. */
+/* Oculto hasta recibir el foco: fuera del flujo y recortado, para que no ocupe sitio.
+   Sin display: none ni visibility: hidden, para que se pueda enfocar. */
 .ab-skip-to-content:not(:focus) {
+  position: absolute;
   clip-path: inset(50%);
   white-space: nowrap;
 }

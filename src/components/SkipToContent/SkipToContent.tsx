@@ -25,8 +25,8 @@ export type SkipToContentProps = Omit<ComponentPropsWithoutRef<'a'>, 'children'>
 
 /**
  * Enlace para saltar la cabecera y la navegación y llegar al contenido principal (WCAG 2.4.1).
- * Está oculto hasta que recibe el foco: entonces aparece arriba a la izquierda, por encima de
- * todo, sin mover el resto de la página. Va el primero en el orden del DOM.
+ * Está oculto hasta que recibe el foco: entonces aparece en su sitio, encima de la cabecera, y la
+ * desplaza hacia abajo. Va el primero en el orden del DOM.
  *
  * Sin patrón APG: es un enlace nativo `<a href>` a un ancla de la misma página.
  */
