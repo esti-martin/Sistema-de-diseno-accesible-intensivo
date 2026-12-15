@@ -1,0 +1,53 @@
+/* Badge. Tokens leídos de las variables enlazadas en el set `Badge` de Figma (54:1552). */
+
+.ab-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sizes-spacing-4);
+  padding-block: var(--sizes-spacing-4);
+  padding-inline: var(--sizes-spacing-8);
+  /* Todas las variantes llevan borde, para que midan lo mismo (en Default, del color del fondo).
+     Con colores forzados el navegador lo pinta y la píldora conserva su forma. */
+  border: var(--sizes-borders-1) solid var(--color-surface-background-secondary-dark);
+  border-radius: var(--sizes-radius-24);
+  /* El estilo de texto `Outstanding XS` trae margen de párrafo: aquí no hace falta. */
+  margin: 0;
+  background: var(--color-surface-background-secondary-dark);
+  color: var(--color-text-body-white);
+  /* El texto salta de línea y la píldora crece con él; nunca se trunca. */
+  overflow-wrap: anywhere;
+}
+
+/* ── Estados ── */
+
+.ab-badge[data-type='Success'] {
+  background: var(--color-surface-states-success-light);
+  border-color: var(--color-borders-states-success-default);
+  color: var(--color-text-states-success-dark);
+}
+
+.ab-badge[data-type='Warning'] {
+  background: var(--color-surface-states-warning-light);
+  border-color: var(--color-borders-states-warning-default);
+  color: var(--color-text-states-warning-dark);
+}
+
+.ab-badge[data-type='Error'] {
+  background: var(--color-surface-states-error-light);
+  border-color: var(--color-borders-states-error-default);
+  color: var(--color-text-states-error-dark);
+}
+
+.ab-badge[data-type='Information'] {
+  background: var(--color-surface-states-information-light);
+  border-color: var(--color-borders-states-information-default);
+  color: var(--color-text-states-information-dark);
+}
+
+/* ── Colores forzados (alto contraste de Windows) ── */
+
+@media (forced-colors: active) {
+  .ab-badge {
+    border-color: CanvasText;
+  }
+}

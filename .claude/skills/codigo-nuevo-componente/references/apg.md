@@ -35,7 +35,7 @@ Si dudas entre dos patrones, pregunta a la persona y explícale la diferencia de
 | `Nav` | [Landmarks](https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/) | `<nav aria-label="…"><ul>` | Si tiene submenús desplegables, [Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) (ejemplo "Disclosure Navigation Menu"). |
 | `Skip to content` | Sin patrón APG | `<a href="#main">` | WCAG 2.4.1. Visible al recibir el foco y primero en el orden de tabulación. El destino necesita `tabindex="-1"` si no es enfocable. |
 | `Input` | Sin patrón APG | `<input>` + `<label>` | `aria-describedby` para la ayuda y el error, `aria-invalid` en error, `required` nativo. WCAG 1.3.1, 3.3.1, 3.3.2, 4.1.2, 1.3.5 (`autocomplete`). |
-| `Badge` | Sin patrón APG | `<span>` con texto | No es interactivo. Si su valor cambia en vivo, `role="status"`. El estado no puede depender solo del color. |
+| `Badge` | Sin patrón APG | `<span>` con texto | No es interactivo: sin rol, sin `tabindex`. Si su valor cambia en vivo, `aria-live="polite"` en el **contenedor** que ya está en la página, no en el Badge (ficha de Figma, 15-12-2026). El estado no puede depender solo del color. Todas las variantes llevan borde para medir lo mismo. En código: `src/components/Badge` (15-12-2026). |
 | `PricingCards` | Sin patrón APG | `<article>` con encabezado | El botón o enlace de la tarjeta tiene un nombre que la distingue de las demás ("Suscríbete: Plan anual"). |
 | `Icons` | Sin patrón APG | `<svg>` | Decorativo: `aria-hidden="true" focusable="false"`. Con significado propio: `role="img"` y `aria-label`. |
 | `Logo` | Sin patrón APG | `<img alt>` o `<svg role="img">` | Si enlaza a la portada, el nombre del enlace es el de la marca. |
