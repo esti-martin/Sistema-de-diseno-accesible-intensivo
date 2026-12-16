@@ -5,6 +5,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # La lanza release.yml en el PR "Version packages" (los PR abiertos por una Action no la lanzan solos).
+  workflow_dispatch:
 
 jobs:
   check-tokens:

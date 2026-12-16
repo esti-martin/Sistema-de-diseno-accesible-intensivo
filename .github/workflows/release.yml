@@ -1,6 +1,8 @@
 # Publica @esti-martin/autiblog-ds en GitHub Packages con Changesets (ver README, "Publicar una versión").
-# 1. Si en main hay changesets pendientes, abre o actualiza el PR "Version packages".
-# 2. Al fusionar ese PR (ya no quedan changesets), publica la nueva versión.
+# 1. Si en main hay changesets pendientes, abre o actualiza el PR "Version packages"
+#    y lanza en él las comprobaciones obligatorias.
+# 2. Al fusionar ese PR (ya no quedan changesets), publica la nueva versión
+#    y crea su etiqueta (vX.Y.Z) y su Release con las notas del CHANGELOG.
 name: Publicar librería
 
 on:
@@ -13,6 +15,8 @@ permissions:
   contents: write
   pull-requests: write
   packages: write
+  # Para lanzar "Solo tokens" en el PR "Version packages" (ver el último paso).
+  actions: write
 
 jobs:
   release:
@@ -29,7 +33,8 @@ jobs:
       # Nunca se publica sin cumplir la regla de "solo tokens" (AGENTS.md).
       - run: node scripts/check-tokens.mjs
       - run: npm run build:lib
-      - uses: changesets/action@v1
+      - id: changesets
+        uses: changesets/action@v1
         with:
           version: npm run version-packages
           publish: npm run release
@@ -38,3 +43,33 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Etiqueta y Release de la versión publicada. No depende de lo que detecte changesets/action:
+      # si la versión de package.json ya está en GitHub Packages y aún no tiene Release, la crea.
+      - name: Etiqueta y Release de la versión publicada
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          if ! npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "$NAME@$VERSION no está publicado: no se crea Release."
+            exit 0
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "La Release $TAG ya existe."
+            exit 0
+          fi
+          # Notas: la sección de esta versión en CHANGELOG.md.
+          awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notas.md
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$NAME $VERSION" --notes-file notas.md
+
+      # Los PR que abre una Action con GITHUB_TOKEN no lanzan workflows, y main exige "check-tokens".
+      # workflow_dispatch sí se puede lanzar con GITHUB_TOKEN: sus resultados cuentan en el PR.
+      - name: Comprobaciones del PR "Version packages"
+        if: steps.changesets.outputs.pullRequestNumber != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run tokens.yml --ref changeset-release/main
