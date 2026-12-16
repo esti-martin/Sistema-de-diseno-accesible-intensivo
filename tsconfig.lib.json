@@ -1,0 +1,14 @@
+{
+  // Solo genera los tipos (.d.ts) de la librería publicada (npm run build:lib).
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.lib.tsbuildinfo",
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "./src",
+    "outDir": "./dist/types"
+  },
+  "include": ["src/index.ts"],
+  "exclude": ["**/*.stories.tsx", "**/*.test.tsx"]
+}

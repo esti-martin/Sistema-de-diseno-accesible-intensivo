@@ -1,0 +1,40 @@
+# Publica @esti-martin/autiblog-ds en GitHub Packages con Changesets (ver README, "Publicar una versión").
+# 1. Si en main hay changesets pendientes, abre o actualiza el PR "Version packages".
+# 2. Al fusionar ese PR (ya no quedan changesets), publica la nueva versión.
+name: Publicar librería
+
+on:
+  push:
+    branches: [main]
+
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: write
+  pull-requests: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@esti-martin'
+      - run: npm ci
+      # Nunca se publica sin cumplir la regla de "solo tokens" (AGENTS.md).
+      - run: node scripts/check-tokens.mjs
+      - run: npm run build:lib
+      - uses: changesets/action@v1
+        with:
+          version: npm run version-packages
+          publish: npm run release
+          title: 'Version packages'
+          commit: 'Version packages'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -19,3 +19,16 @@ jobs:
       - run: npm ci
       # Revisa todo el repo; en los .css pasa también Stylelint (stylelint.config.mjs).
       - run: node scripts/check-tokens.mjs
+
+  # El paquete que se publica en GitHub Packages se construye y empaqueta sin errores.
+  build-lib:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:lib
+      - run: npm pack --dry-run

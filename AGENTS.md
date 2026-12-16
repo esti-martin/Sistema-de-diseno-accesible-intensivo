@@ -23,6 +23,12 @@
 - Para pasar una componente de Figma a código y a Storybook usa la skill `/codigo-nuevo-componente`. Antes de escribir código busca su patrón en la [APG](https://www.w3.org/WAI/ARIA/apg/patterns/) y cierra un contrato de accesibilidad (teclado, roles, estados, foco y WCAG 2.2 AA) que tiene que aprobar una persona.
 - **Ninguna componente se da por terminada si no es accesible**: cada tecla del contrato tiene su test, axe se ejecuta en modo `error` en todas las historias (`.storybook/preview.tsx`) y oxlint revisa `jsx-a11y`.
 
+## Librería publicada
+
+- La librería se publica en GitHub Packages como `@esti-martin/autiblog-ds` (ver README, "Publicar una versión"). Su entrada es `src/index.ts`: **toda componente nueva se exporta ahí**.
+- **Todo PR que cambie `src/components` o `src/tokens` lleva un changeset** (`npx changeset`): **patch** = arreglo visual o de accesibilidad sin cambiar props; **minor** = componente, prop o variante nueva; **major** = renombrar o eliminar componentes, props o valores.
+- El build de la librería está en `vite.lib.config.ts` y `tsconfig.lib.json` (`npm run build:lib`); el de Storybook sigue en `vite.config.ts`.
+
 ## Storybook
 
 For every change to how the UI looks (you create, change, or delete a component, story, style, theme, or design token), follow these steps in order. First invoke the Storybook skills of steps 1 and 2, before you edit any file. Then follow each skill at its step.
