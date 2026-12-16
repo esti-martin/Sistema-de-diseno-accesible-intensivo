@@ -1,5 +1,14 @@
 # Sistema de diseño Autiblog
 
+## Cómo trabajamos juntos
+
+Este sistema de diseño lo gobiernan diseñadoras y diseñadores, no personas de desarrollo.
+
+- **Las decisiones muy técnicas las tomas tú** (cómo organizar el código, qué herramienta o librería usar, cómo configurar tests, builds, linters o despliegues…). No preguntes por ellas: elige la opción más sencilla y estándar y cuenta en una frase qué has hecho y por qué.
+- **Lo que sí se pregunta siempre es lo de diseño**: cómo se ve, cómo se comporta, cómo se llama algo, accesibilidad, o cuando el código y Figma no coinciden.
+- **Habla en lenguaje de diseño, no de código.** Explica qué cambia para quien usa la componente o la web, no cómo está programado. Evita la jerga (props, hooks, render, build, merge, lint…) o, si hace falta usarla, explícala en pocas palabras. Nada de trozos de código en las explicaciones salvo que te los pidan.
+- Si algo técnico falla, di qué pasa y qué vas a hacer para arreglarlo, sin detalles de errores ni mensajes de consola.
+
 ## Reglas del sistema de diseño
 
 - **El diseño es la fuente de verdad y está en Figma**: [Autiblog – Curso Diseño Accesible](https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/Autiblog---Curso-Dise%C3%B1o-Accesible--Esti-?node-id=10-1169). Los tokens salen de sus variables (colecciones `Primitive` y `Alias`) y de sus estilos de texto.
