@@ -31,3 +31,58 @@ Storybook se publica en Vercel: https://sistema-de-diseno-accesible-intensi-two.
 - Cada cambio que entra en `main` se publica automáticamente.
 - Cada pull request recibe su propia vista previa en Vercel.
 - La configuración del despliegue está en `vercel.json`.
+
+## Instalar la librería en otro proyecto
+
+La librería se publica en GitHub Packages como **`@esti-martin/autiblog-ds`**. GitHub Packages pide un token para instalar paquetes, aunque el repositorio sea público.
+
+1. Crea un token *classic* en GitHub (Settings → Developer settings → Personal access tokens) con el permiso `read:packages`, y guárdalo en la variable de entorno `NODE_AUTH_TOKEN` (no lo escribas en el repo).
+2. En la raíz del proyecto que va a usar la librería, crea un `.npmrc`:
+
+   ```ini
+   @esti-martin:registry=https://npm.pkg.github.com
+   //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+   ```
+
+3. Instala el paquete (necesita React 19):
+
+   ```bash
+   npm install @esti-martin/autiblog-ds
+   ```
+
+4. Importa los estilos una vez (en el punto de entrada de la app) y usa las componentes:
+
+   ```tsx
+   import '@esti-martin/autiblog-ds/tokens.css'; // fuentes, variables CSS y estilos de texto
+   import '@esti-martin/autiblog-ds/styles.css'; // estilos de las componentes
+   import { Button, Nav } from '@esti-martin/autiblog-ds';
+   ```
+
+También se publica `@esti-martin/autiblog-ds/tokens.json` con los tokens en crudo.
+
+## Publicar una versión
+
+Las versiones se gestionan con [Changesets](https://github.com/changesets/changesets) y se publican solas desde GitHub Actions (`.github/workflows/release.yml`).
+
+1. En el PR que cambia la librería (`src/components` o `src/tokens`), ejecuta:
+
+   ```bash
+   npx changeset
+   ```
+
+   Elige el tipo de cambio y escribe una frase que lo explique. Se crea un archivo en `.changeset/` que va en el PR.
+   - **patch**: arreglo visual o de accesibilidad que no cambia las props.
+   - **minor**: componente nueva, prop nueva o variante nueva.
+   - **major**: se renombra o elimina una componente, una prop o un valor (por ejemplo, tras renombrarlo en Figma).
+2. Al fusionar en `main`, la Action abre (o actualiza) el PR **"Version packages"**, que sube la versión en `package.json` y escribe el `CHANGELOG.md`.
+3. Al fusionar "Version packages", la Action construye la librería (`npm run build:lib`) y la publica. Aparece en la pestaña *Packages* del repositorio.
+
+Para probar el paquete en local sin publicarlo:
+
+```bash
+npm run build:lib
+```
+
+```bash
+npm pack
+```
