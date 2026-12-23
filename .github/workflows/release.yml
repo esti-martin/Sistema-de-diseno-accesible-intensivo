@@ -67,7 +67,7 @@ jobs:
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$NAME $VERSION" --notes-file notas.md
 
       # Los PR que abre una Action con GITHUB_TOKEN no lanzan workflows, y main exige "check-tokens".
-      # workflow_dispatch sí se puede lanzar con GITHUB_TOKEN: sus resultados cuentan en el PR.
+      # workflow_dispatch sí se puede lanzar con GITHUB_TOKEN, y tokens.yml anota el resultado en el commit del PR.
       - name: Comprobaciones del PR "Version packages"
         if: steps.changesets.outputs.pullRequestNumber != ''
         env:

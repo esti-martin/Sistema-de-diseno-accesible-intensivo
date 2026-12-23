@@ -34,3 +34,22 @@ jobs:
       - run: npm ci
       - run: npm run build:lib
       - run: npm pack --dry-run
+
+  # Los resultados de workflow_dispatch no cuentan en el PR. Se anotan como estado del commit con el
+  # nombre que exige main ("check-tokens"): en verde solo si han pasado las dos comprobaciones.
+  anotar-resultado:
+    if: always() && github.event_name == 'workflow_dispatch'
+    needs: [check-tokens, build-lib]
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: ${{ needs.check-tokens.result == 'success' && needs.build-lib.result == 'success' && 'success' || 'failure' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state="$STATE" \
+            -f context=check-tokens \
+            -f description="Solo tokens y build de la librería" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
