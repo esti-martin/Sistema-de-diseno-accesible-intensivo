@@ -30,7 +30,7 @@ Los IDs se leyeron el 13-12-2026 y la plantilla se creó el 14-12-2026. Si uno n
 ## 05 Componentes
 
 - Sección `Componentes`: `12:2160`. Todas las componentes maestras viven dentro.
-- `Button` (set): `4:1040`. Sus variantes son la referencia de estructura y de tokens de foco. Status: `Default`, `Hover`, `Focus`, `Active`, `Disabled`. En código: `src/components/Button`.
+- `Button` (set): `4:1040`. Sus variantes son la referencia de estructura y de tokens de foco. Status: `Default`, `Hover`, `Focus`, `Disabled` (sin `Active`, igual que `Link`). En código: `src/components/Button`.
 - Otras: `Link` `8:549`, `NavItem` `5:1389`, `PricingCards` `5:1508`, `PricingCardsGroup` `64:803` (COMPONENT, 15-12-2026; ficha: sección `Layout` «Varias tarjetas» `64:1008` en `2 Especificaciones` de `> PricingCards`), `Input` `5:1565`, `Icons` `5:1250`, `Logo` `24:9135`, `Nav` `5:1221` (COMPONENT suelto), `Skip to content` `24:8698`, `Badge` `54:1552`.
 
 ## Ficha de referencia (Botón)

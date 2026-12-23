@@ -69,11 +69,6 @@
   box-shadow: var(--shadow-s-hover);
 }
 
-.ab-button[data-type='Primary']:active:not(:disabled, [aria-disabled='true']) {
-  background: var(--color-surface-button-on-button-active);
-  box-shadow: none;
-}
-
 /* ── Secondary ── */
 
 .ab-button[data-type='Secondary'] {
@@ -88,13 +83,7 @@
   color: var(--color-text-button-on-button-hover-colored);
 }
 
-.ab-button[data-type='Secondary']:active:not(:disabled, [aria-disabled='true']) {
-  border-width: var(--sizes-borders-2);
-  border-color: var(--color-borders-button-on-button-primary-active);
-  color: var(--color-text-button-on-button-active-colored);
-}
-
-/* ── Ghost e Icon: sin fondo; en Hover y Active, una línea inferior ── */
+/* ── Ghost e Icon: sin fondo; en Hover, una línea inferior ── */
 
 .ab-button[data-type='Ghost'],
 .ab-button[data-type='Icon'] {
@@ -111,29 +100,29 @@
   color: var(--color-text-button-on-button-hover-colored);
 }
 
-.ab-button:is([data-type='Ghost'], [data-type='Icon']):active:not(:disabled, [aria-disabled='true']) {
-  border-block-end: var(--sizes-borders-4) solid var(--color-borders-button-on-button-primary-active);
-  color: var(--color-text-button-on-button-active-colored);
+/* El borde transparente de arriba se descuenta del padding: el alto no cambia al pasar el puntero. */
+.ab-button[data-type='Ghost']:hover:not(:disabled, [aria-disabled='true']) {
+  padding-block-start: calc(var(--sizes-spacing-8) - var(--sizes-borders-1));
 }
 
 .ab-button[data-type='Icon']:hover:not(:disabled, [aria-disabled='true']) .ab-button__icon {
   color: var(--color-icons-button-on-button-secondary-hover);
 }
 
-.ab-button[data-type='Icon']:active:not(:disabled, [aria-disabled='true']) .ab-button__icon {
-  color: var(--color-icons-button-on-button-active);
-}
-
-/* ── Disabled: el mismo aspecto en todas las variantes ── */
+/* ── Disabled: el mismo fondo gris en todas las variantes; solo Secondary lleva borde ── */
 
 .ab-button:disabled,
 .ab-button[aria-disabled='true'] {
   background: var(--color-surface-button-on-button-disabled);
-  border-color: var(--color-borders-button-on-button-disabled);
   border-radius: var(--sizes-radius-40);
   color: var(--color-text-button-on-button-disabled);
   box-shadow: none;
   cursor: not-allowed;
+}
+
+/* :where() no suma especificidad: los colores forzados de abajo siguen mandando. */
+.ab-button[data-type='Secondary']:where(:disabled, [aria-disabled='true']) {
+  border-color: var(--color-borders-button-on-button-disabled);
 }
 
 .ab-button:is(:disabled, [aria-disabled='true']) .ab-button__icon {

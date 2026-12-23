@@ -121,10 +121,9 @@ La propiedad `Show icon` de Figma es la prop `icon`: un icono decorativo delante
 | Default | En reposo | El de cada variante |
 | Hover | El puntero está encima | Primary: fondo más oscuro y sombra `Shadow S hover`. Secondary: borde de 2. Ghost e Icon: línea inferior de 4 |
 | Focus | Foco de teclado | Anillo de 2, separado 2 del botón |
-| Active | Mientras se pulsa (puntero, <kbd>Enter</kbd> o <kbd>Espacio</kbd>) | Color más oscuro (`-active`) y sin sombra |
-| Disabled | La acción no está disponible | Fondo gris en todas las variantes; sale del orden de tabulación |
+| Disabled | La acción no está disponible | Fondo gris en todas las variantes, con borde claro solo en Secondary; sale del orden de tabulación |
 
-Hover y Active no tienen historia, porque Storybook no los puede forzar sin un addon. Pasa el puntero por encima de cualquier ejemplo, o pulsa sobre él, para verlos.
+Hover no tiene historia, porque Storybook no lo puede forzar sin un addon. Pasa el puntero por encima de cualquier ejemplo para verlo. El set de Figma no tiene estado Active, así que el botón no cambia al pulsarlo.
 
 <Canvas of={ButtonStories.Focus} />
 
@@ -154,7 +153,6 @@ Hover y Active no tienen historia, porque Storybook no los puede forzar sin un a
   rows={[
     { property: 'Fondo', token: 'Color/surface/button/on-button' },
     { property: 'Fondo en Hover', token: 'Color/surface/button/on-button-hover' },
-    { property: 'Fondo en Active', token: 'Color/surface/button/on-button-active' },
     { property: 'Texto', token: 'Color/text/button/on-button-default-light' },
     { property: 'Icono', token: 'Color/icons/button/on-button-primary-light' },
     { property: 'Sombra', token: 'Shadow S' },
@@ -168,10 +166,8 @@ Hover y Active no tienen historia, porque Storybook no los puede forzar sin un a
     { property: 'Fondo', token: 'Color/surface/button/on-button-secondary' },
     { property: 'Borde', token: 'Color/borders/button/on-button-secondary-default' },
     { property: 'Borde en Hover (grosor sizes/borders/2)', token: 'Color/borders/button/on-button-secondary-hover' },
-    { property: 'Borde en Active', token: 'Color/borders/button/on-button-primary-active' },
     { property: 'Texto', token: 'Color/text/button/on-button-default-colored' },
     { property: 'Texto en Hover', token: 'Color/text/button/on-button-hover-colored' },
-    { property: 'Texto en Active', token: 'Color/text/button/on-button-active-colored' },
   ]}
 />
 
@@ -182,7 +178,6 @@ Hover y Active no tienen historia, porque Storybook no los puede forzar sin un a
     { property: 'Icono', token: 'Color/icons/button/on-button-secondary-default' },
     { property: 'Línea inferior en Hover', token: 'Color/borders/button/on-button-secondary-hover' },
     { property: 'Grosor de la línea', token: 'sizes/borders/4' },
-    { property: 'Línea inferior en Active', token: 'Color/borders/button/on-button-primary-active' },
   ]}
 />
 
@@ -192,7 +187,7 @@ Hover y Active no tienen historia, porque Storybook no los puede forzar sin un a
     { property: 'Fondo', token: 'Color/surface/button/on-button-disabled' },
     { property: 'Texto', token: 'Color/text/button/on-button-disabled' },
     { property: 'Icono', token: 'Color/icons/button/on-button-disabled' },
-    { property: 'Borde', token: 'Color/borders/button/on-button-disabled' },
+    { property: 'Borde (solo Secondary)', token: 'Color/borders/button/on-button-disabled' },
   ]}
 />
 
@@ -273,7 +268,7 @@ Todas las variantes miden al menos `sizes/target/min` de alto y de ancho, tambi�
 <WcagTable
   rows={[
     { id: '1.3.1', name: 'Información y relaciones', slug: 'info-and-relationships', how: 'Elemento <button> nativo.', check: 'auto' },
-    { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'Hover y Active cambian también el borde o la línea, no solo el color.', check: 'manual' },
+    { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'Hover cambia también la sombra, el borde o la línea, no solo el color.', check: 'manual' },
     { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 4,5:1 o más en todas las variantes.', check: 'auto' },
     { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea y el botón crece; nunca se trunca.', check: 'manual' },
     { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Bordes, iconos y anillo de foco a 3:1 o más.', check: 'auto' },
