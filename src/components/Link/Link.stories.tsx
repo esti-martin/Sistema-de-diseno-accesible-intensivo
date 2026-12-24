@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react';
 import { expect, fn } from 'storybook/test';
 import preview from '../../../.storybook/preview';
+import { comprobarAnillo } from '../../docs/anillo';
 import { AVISO_PESTANA_NUEVA, Link } from './Link';
 
 /** Icono "Carrito" exportado de la componente `Icons` de Figma. Hereda el color del enlace. */
@@ -118,7 +119,9 @@ export const Focus = meta.story({
   args: { children: 'Suscríbete' },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
-    await expect(canvas.getByRole('link', { name: 'Suscríbete' })).toHaveFocus();
+    const enlace = canvas.getByRole('link', { name: 'Suscríbete' });
+    await expect(enlace).toHaveFocus();
+    await comprobarAnillo(enlace, '::after');
   },
 });
 
@@ -128,7 +131,9 @@ export const FocusEnLinea = meta.story({
   decorators: EnLinea.input.decorators,
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
-    await expect(canvas.getByRole('link', { name: 'la guía de diseño accesible' })).toHaveFocus();
+    const enlace = canvas.getByRole('link', { name: 'la guía de diseño accesible' });
+    await expect(enlace).toHaveFocus();
+    await comprobarAnillo(enlace, 'outline');
   },
 });
 

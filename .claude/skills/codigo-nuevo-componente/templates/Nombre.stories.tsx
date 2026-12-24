@@ -3,6 +3,7 @@
 // Ver references/historias.md. Axe se ejecuta en todas (a11y.test: 'error').
 import { expect, fn } from 'storybook/test';
 import preview from '../../../.storybook/preview';
+import { comprobarAnillo } from '../../docs/anillo';
 import { Nombre } from './Nombre';
 
 const meta = preview.meta({
@@ -37,12 +38,15 @@ export const Disabled = meta.story({
   },
 });
 
-// ── Foco: se llega con el teclado, así el anillo :focus-visible se ve en el lienzo ──
+// ── Foco: se llega con el teclado y se comprueba que el anillo se pinta ──
+// 'outline' si el anillo es el contorno del elemento; '::after' si es una capa alrededor.
 
 export const Focus = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
-    await expect(canvas.getByRole('button', { name: 'Suscríbete' })).toHaveFocus();
+    const boton = canvas.getByRole('button', { name: 'Suscríbete' });
+    await expect(boton).toHaveFocus();
+    await comprobarAnillo(boton, 'outline');
   },
 });
 

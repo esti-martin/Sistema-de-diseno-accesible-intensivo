@@ -1,5 +1,6 @@
 import { expect, fn } from 'storybook/test';
 import preview from '../../../.storybook/preview';
+import { comprobarAnillo } from '../../docs/anillo';
 import { Button } from './Button';
 
 /** Icono "Carrito" exportado de la componente `Icons` de Figma. Hereda el color del botón. */
@@ -77,7 +78,9 @@ export const Focus = meta.story({
   args: { children: 'Suscríbete' },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
-    await expect(canvas.getByRole('button', { name: 'Suscríbete' })).toHaveFocus();
+    const boton = canvas.getByRole('button', { name: 'Suscríbete' });
+    await expect(boton).toHaveFocus();
+    await comprobarAnillo(boton, '::after');
   },
 });
 
