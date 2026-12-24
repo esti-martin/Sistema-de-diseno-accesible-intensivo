@@ -2,7 +2,6 @@ import {
   useId,
   useEffect,
   useState,
-  type ChangeEvent,
   type ComponentPropsWithoutRef,
   type FocusEvent,
   type PointerEvent,
@@ -78,9 +77,6 @@ export function Input({
   textoDeError,
   id,
   className,
-  value,
-  defaultValue,
-  onChange,
   onFocus,
   onBlur,
   onPointerDown,
@@ -93,29 +89,20 @@ export function Input({
   const ayudaId = `${campoId}-ayuda`;
   const errorId = `${campoId}-error`;
 
-  // `Status=Active` de Figma: el campo se ha pulsado con el puntero o tiene un valor.
-  const controlado = value !== undefined;
-  const [valorPropio, setValorPropio] = useState(() => String(defaultValue ?? ''));
-  const conValor = String(controlado ? (value ?? '') : valorPropio).length > 0;
-
   const conAyuda = Boolean(textoDeAyuda);
   const conError = Boolean(textoDeError);
   const descripcion =
     [describedBy, conAyuda && ayudaId, conError && errorId].filter(Boolean).join(' ') || undefined;
 
-  const alCambiar = (event: ChangeEvent<HTMLInputElement>) => {
-    if (!controlado) setValorPropio(event.target.value);
-    onChange?.(event);
-  };
-
   // De dónde viene el foco. Los navegadores activan :focus-visible en los campos de texto
   // también con el clic, pero en Figma el anillo solo aparece con el teclado: con el puntero
-  // (en el campo o en su etiqueta) el campo pasa a Active, o se queda en Error.
+  // (en el campo o en su etiqueta) el campo pasa a Active, o a ErrorActive si hay un error. Sin
+  // foco vuelve a Default (o a Error), tenga o no un valor.
   const [foco, setFoco] = useState<'teclado' | 'puntero' | null>(null);
   useEffect(escucharInteraccion, []);
 
   const alPulsar = (event: PointerEvent<HTMLInputElement>) => {
-    // Si ya tenía el foco del teclado y se pulsa, pasa a Active.
+    // Si ya tenía el foco del teclado y se pulsa, pasa a Active o ErrorActive.
     if (document.activeElement === event.currentTarget) setFoco('puntero');
     onPointerDown?.(event);
   };
@@ -133,7 +120,6 @@ export function Input({
   return (
     <div
       className={['ab-input', className].filter(Boolean).join(' ')}
-      data-con-valor={conValor || undefined}
       data-foco={foco ?? undefined}
       data-disabled={disabled || undefined}
     >
@@ -151,9 +137,6 @@ export function Input({
         <input
           {...rest}
           id={campoId}
-          value={value}
-          defaultValue={defaultValue}
-          onChange={alCambiar}
           onPointerDown={alPulsar}
           onFocus={alEnfocar}
           onBlur={alSalir}
