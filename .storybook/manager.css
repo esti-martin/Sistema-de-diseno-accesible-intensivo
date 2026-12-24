@@ -1,0 +1,51 @@
+/* Interfaz de Storybook: lo que el tema (theme.ts) no permite cambiar. Solo tokens. */
+
+:root {
+  accent-color: var(--color-surface-button-on-button);
+}
+
+/* Iconos del menú lateral. El elemento seleccionado conserva su icono claro sobre el fondo marrón. */
+.sidebar-item[aria-selected='false'] svg[type='docs'] {
+  color: var(--color-icons-default-secondary);
+}
+
+.sidebar-item[aria-selected='false'] svg:is([type='component'], [type='group'], [type='story'], [type='test']) {
+  color: var(--color-icons-default-primary);
+}
+
+/* Etiqueta de estado del panel Interactions: el blanco sobre verde de Storybook no llega a 4,5:1. */
+[role='img'][aria-label^='Story status:'] {
+  background: var(--color-surface-states-information-light);
+  color: var(--color-text-states-information-dark);
+}
+
+[role='img'][aria-label='Story status: Pass'] {
+  background: var(--color-surface-states-success-light);
+  color: var(--color-text-states-success-dark);
+}
+
+[role='img'][aria-label='Story status: Runs'] {
+  background: var(--color-surface-states-warning-light);
+  color: var(--color-text-states-warning-dark);
+}
+
+[role='img'][aria-label='Story status: Fail'] {
+  background: var(--color-surface-states-error-light);
+  color: var(--color-text-states-error-dark);
+}
+
+/* Código de cada paso del panel Interactions: Storybook lo colorea en línea con verdes, azules y grises
+   que no llegan a 4,5:1 (de ahí el !important). Va todo en el color del texto. */
+[role='tabpanel'][id$='interactions/panel'] li button[aria-label^='Go to interaction row'] span[style] {
+  color: var(--color-text-body-black) !important;
+}
+
+/* Lo que se esperaba («- Expected») cuando una prueba falla: mismo verde, pero legible. */
+[role='tabpanel'][id$='interactions/panel'] li span[style*='#0A0'] {
+  color: var(--color-text-states-success-dark) !important;
+}
+
+/* El ✓ de cada paso superado: el verde de Storybook no llega a 3:1 sobre blanco. */
+[role='tabpanel'][id$='interactions/panel'] li button[aria-label$='Status: passed.'] svg {
+  color: var(--color-text-states-success-dark);
+}

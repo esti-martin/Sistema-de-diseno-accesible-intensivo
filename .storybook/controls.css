@@ -1,0 +1,15 @@
+/* Interruptor False / True de los controles (panel Controls y tablas de la documentación).
+   La opción elegida va como el Botón primario: así se distingue de la otra con más de 3:1. Solo tokens.
+   En alto contraste (forced-colors) se dejan los colores de sistema que pone Storybook. */
+
+@media (forced-colors: none) {
+  label > input[role='switch'] ~ span {
+    color: var(--color-text-body-light-black);
+  }
+
+  label > input[role='switch']:checked ~ span:last-of-type,
+  label > input[role='switch']:not(:checked) ~ span:first-of-type {
+    background: var(--color-surface-button-on-button);
+    color: var(--color-text-button-on-button-default-light);
+  }
+}

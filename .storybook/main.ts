@@ -11,6 +11,8 @@ export default defineMain({
       files: "**/*.@(mdx|stories.@(js|jsx|mjs|ts|tsx))",
     },
   ],
+  // Icono de la pestaña del navegador: el logo de Autiblog.
+  "staticDirs": ["./static"],
   "addons": [
     "@chromatic-com/storybook",
     "@storybook/addon-vitest",
