@@ -33,3 +33,14 @@
   background: var(--color-surface-states-error-light);
   color: var(--color-text-states-error-dark);
 }
+
+/* Código de cada paso del panel Interactions: Storybook lo colorea en línea con verdes, azules y grises
+   que no llegan a 4,5:1 (de ahí el !important). Va todo en el color del texto. */
+[role='tabpanel'][id$='interactions/panel'] li button[aria-label^='Go to interaction row'] span[style] {
+  color: var(--color-text-body-black) !important;
+}
+
+/* Lo que se esperaba («- Expected») cuando una prueba falla: mismo verde, pero legible. */
+[role='tabpanel'][id$='interactions/panel'] li span[style*='#0A0'] {
+  color: var(--color-text-states-success-dark) !important;
+}
