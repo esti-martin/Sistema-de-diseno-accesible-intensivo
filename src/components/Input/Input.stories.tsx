@@ -41,13 +41,16 @@ export const ConAyuda = meta.story({
   },
 });
 
-// ── Status=Active: el campo tiene un valor ──
+// ── Con valor y sin foco: sigue en Default (borde de 1, sin sombra) ──
 
-export const Active = meta.story({
+export const ConValor = meta.story({
+  name: 'Default (con valor)',
   args: { textoDeAyuda: 'Ejemplo: nombre@dominio.es', defaultValue: 'ana@correo.es' },
-  play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole('textbox', { name: 'Correo electrónico' })).toHaveValue('ana@correo.es');
-    await expect(canvasElement.querySelector('.ab-input')).toHaveAttribute('data-con-valor');
+  play: async ({ canvas }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toHaveValue('ana@correo.es');
+    await expect(bordeDeDos(campo)).toBe(false);
+    await expect(tieneSombra(campo)).toBe(false);
   },
 });
 
@@ -67,6 +70,9 @@ export const ErrorState = meta.story({
     // El error no borra lo que la persona ha escrito.
     await expect(campo).toHaveValue('ana@correo');
     await expect(canvas.getByText('Falta la @ en el correo')).toBeVisible();
+    // Sin foco: borde de 2, sin sombra.
+    await expect(bordeDeDos(campo)).toBe(true);
+    await expect(tieneSombra(campo)).toBe(false);
   },
 });
 
@@ -93,7 +99,10 @@ const separacionDeFigma = (campo: HTMLElement) =>
   parseFloat(getComputedStyle(campo).outlineOffset) ===
   parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sizes-spacing-2'));
 
-/** ¿Tiene el borde de 2 de Active / Error? Se compara con el token, no con una cifra. */
+/** ¿Lleva sombra? Solo con el foco: Focus, Active, ErrorActive y ErrorFocus. */
+const tieneSombra = (campo: HTMLElement) => getComputedStyle(campo).boxShadow !== 'none';
+
+/** ¿Tiene el borde de 2 (todos los estados menos Default y Disabled)? Se compara con el token, no con una cifra. */
 const bordeDeDos = (campo: HTMLElement) =>
   parseFloat(getComputedStyle(campo).borderTopWidth) ===
   parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sizes-borders-2'));
@@ -105,18 +114,8 @@ export const Focus = meta.story({
     await expect(campo).toHaveFocus();
     await expect(tieneAnillo(campo)).toBe(true);
     await expect(separacionDeFigma(campo)).toBe(true);
-  },
-});
-
-export const ActiveFocus = meta.story({
-  args: { defaultValue: 'ana@correo.es' },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.tab();
-    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
-    await expect(campo).toHaveFocus();
-    await expect(tieneAnillo(campo)).toBe(true);
-    await expect(separacionDeFigma(campo)).toBe(true);
     await expect(bordeDeDos(campo)).toBe(true);
+    await expect(tieneSombra(campo)).toBe(true);
   },
 });
 
@@ -129,19 +128,32 @@ export const ErrorFocus = meta.story({
     await expect(campo).toBeInvalid();
     await expect(tieneAnillo(campo)).toBe(true);
     await expect(separacionDeFigma(campo)).toBe(true);
+    await expect(bordeDeDos(campo)).toBe(true);
+    await expect(tieneSombra(campo)).toBe(true);
   },
 });
 
-// ── Puntero: al pulsar, Active (borde de 2 y sombra) sin anillo ──
+// ── Status=Active y ErrorActive: al pulsar con el puntero, borde de 2 y sombra, sin anillo ──
 
-export const ActivePulsado = meta.story({
-  name: 'Active (pulsado)',
+export const Active = meta.story({
   play: async ({ canvas, userEvent }) => {
     const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
     await userEvent.click(campo);
     await expect(campo).toHaveFocus();
     await expect(tieneAnillo(campo)).toBe(false);
     await expect(bordeDeDos(campo)).toBe(true);
+    await expect(tieneSombra(campo)).toBe(true);
+    // Al salir vuelve a Default, aunque tenga un valor.
+    await userEvent.keyboard('ana@correo.es');
+    await userEvent.tab();
+    await expect(campo).not.toHaveFocus();
+    await expect(campo).toHaveValue('ana@correo.es');
+    await expect(bordeDeDos(campo)).toBe(false);
+    await expect(tieneSombra(campo)).toBe(false);
+    // La historia termina en Active.
+    await userEvent.click(campo);
+    await expect(tieneAnillo(campo)).toBe(false);
+    await expect(tieneSombra(campo)).toBe(true);
   },
 });
 
@@ -156,14 +168,15 @@ export const ActivePulsandoEtiqueta = meta.story({
   },
 });
 
-export const ErrorPulsado = meta.story({
-  name: 'Error (pulsado)',
+export const ErrorActive = meta.story({
   args: { defaultValue: 'ana@correo', textoDeError: 'Falta la @ en el correo' },
   play: async ({ canvas, userEvent }) => {
     const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
     await userEvent.click(campo);
     await expect(campo).toHaveFocus();
     await expect(tieneAnillo(campo)).toBe(false);
+    await expect(bordeDeDos(campo)).toBe(true);
+    await expect(tieneSombra(campo)).toBe(true);
     await expect(campo).toBeInvalid();
   },
 });
@@ -172,15 +185,15 @@ export const ErrorPulsado = meta.story({
 
 export const TecladoEscribir = meta.story({
   name: 'Teclado: escribir',
-  play: async ({ canvas, canvasElement, userEvent, args }) => {
+  play: async ({ canvas, userEvent, args }) => {
     await userEvent.tab();
     const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
     await expect(campo).toHaveFocus();
     await userEvent.keyboard('ana@correo.es');
     await expect(campo).toHaveValue('ana@correo.es');
     await expect(args.onChange).toHaveBeenCalled();
-    // Al tener valor pasa a Active.
-    await expect(canvasElement.querySelector('.ab-input')).toHaveAttribute('data-con-valor');
+    // Al escribir se mantiene en Focus, con el anillo.
+    await expect(tieneAnillo(campo)).toBe(true);
   },
 });
 

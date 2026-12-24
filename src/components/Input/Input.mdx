@@ -60,6 +60,7 @@ El componente `Input` permite a las personas usuarias introducir y editar un dat
     'No borres lo que la persona ha escrito al mostrar un error.',
     'No recortes la etiqueta ni el mensaje de error con puntos suspensivos.',
     'No bloquees el pegado de texto ni el autocompletado del navegador.',
+    'No ocultes el marcador de texto: indica dónde se escribe.',
   ]}
 />
 
@@ -68,7 +69,8 @@ El componente `Input` permite a las personas usuarias introducir y editar un dat
 1. **Etiqueta (`nombre`):** nombre visible del campo. Es el `<label for>` y siempre está presente.
 2. **Texto de ayuda (`textoDeAyuda`):** indicaciones de formato o ejemplo. Opcional; se enlaza con `aria-describedby`.
 3. **Campo:** el `<input>` donde se escribe el valor. Cambia de borde según el estado.
-4. **Mensaje de error (`textoDeError`):** icono de alerta y texto que explica cómo corregir el dato. Solo en Error y ErrorFocus.
+4. **Marcador de texto:** barra que parpadea e indica dónde se escribe. Aparece solo cuando el campo tiene el foco (Focus, Active, ErrorActive y ErrorFocus). Es el cursor nativo del navegador; en Figma se dibuja con el símbolo «|».
+5. **Mensaje de error (`textoDeError`):** icono de alerta y texto que explica cómo corregir el dato. Solo en Error, ErrorActive y ErrorFocus.
 
 ## Propiedades
 
@@ -80,23 +82,23 @@ Los booleanos `Show Texto de ayuda`, `Show Value` y `Show Mensaje error` de Figm
 
 | Estado | Cuándo | Cómo se ve | Tokens |
 | --- | --- | --- | --- |
-| Default | Vacío, sin interacción | Borde de 1 | `Color/borders/default/light black` |
-| Hover | Puntero encima del campo vacío | El borde se oscurece | `Color/borders/input/hover` |
-| Focus | El campo vacío tiene el foco del teclado | Anillo exterior de 2 y borde oscuro | `Color/borders/button/on-button-focus`, `Color/borders/button/on-button-primary-dark` |
-| Active | Se ha pulsado con el puntero, o tiene un valor | Borde de 2 y sombra, sin anillo | `Color/borders/input/active`, `Shadow S` |
-| ActiveFocus | Con valor y con el foco del teclado | Borde de 2, sombra y anillo | `Color/borders/input/active`, `Color/borders/button/on-button-focus` |
-| Error | Se pasa `textoDeError` | Borde rojo de 2, sombra y mensaje con icono | `Color/borders/states/error/default`, `Color/text/states/error/default` |
-| ErrorFocus | Error y con el foco del teclado (con el puntero se queda en Error) | Borde rojo de 2 y anillo | `Color/borders/states/error/default`, `Color/borders/button/on-button-focus` |
+| Default | Sin interacción ni foco, vacío o con un valor ya escrito | Borde de 1 | `Color/borders/default/light black` |
+| Hover | Puntero encima | Borde oscuro de 2 | `Color/borders/input/hover` |
+| Focus | Se ha llegado al campo con el teclado | Borde oscuro de 2, sombra, marcador de texto y anillo exterior de 2 | `Color/borders/button/on-button-primary-active`, `Color/borders/button/on-button-focus`, `Shadow S` |
+| Active | Se ha pulsado con el puntero y se puede escribir | Borde oscuro de 2, sombra y marcador de texto, sin anillo | `Color/borders/input/active`, `Shadow S` |
+| Error | Se pasa `textoDeError` y el campo no tiene el foco | Borde rojo de 2 y mensaje con icono, sin sombra | `Color/borders/states/error/default`, `Color/text/states/error/default` |
+| ErrorActive | Error y pulsado con el puntero | Borde rojo de 2, sombra y marcador de texto, sin anillo | `Color/borders/states/error/default`, `Shadow S` |
+| ErrorFocus | Error y con el foco del teclado | Borde rojo de 2, sombra, marcador de texto y anillo | `Color/borders/states/error/default`, `Color/borders/button/on-button-focus`, `Shadow S` |
 | Disabled | `disabled` | Fondo gris, borde claro y texto atenuado; no recibe el foco | `Color/surface/input/disabled`, `Color/borders/input/disabled`, `Color/text/input/disabled` |
 
-En código, Active no es una prop ni `:active`: la componente lo calcula desde el valor (`data-con-valor`) y desde de dónde viene el foco (`data-foco="puntero"`). Hover no tiene historia porque Storybook no puede forzar `:hover`.
+El estado no se elige con una prop: la componente lo calcula según de dónde viene el foco. Al salir del campo vuelve a Default (o a Error), aunque tenga un valor. Hover no tiene historia porque Storybook no puede forzar `:hover`.
 
 <Canvas of={InputStories.Default} />
+<Canvas of={InputStories.ConValor} />
 <Canvas of={InputStories.Focus} />
 <Canvas of={InputStories.Active} />
-<Canvas of={InputStories.ActivePulsado} />
-<Canvas of={InputStories.ActiveFocus} />
 <Canvas of={InputStories.ErrorState} />
+<Canvas of={InputStories.ErrorActive} />
 <Canvas of={InputStories.ErrorFocus} />
 <Canvas of={InputStories.Disabled} />
 
@@ -118,20 +120,27 @@ En código, Active no es una prop ni `:active`: la componente lo calcula desde e
   ]}
 />
 
-<TokenTable part="Texto de ayuda" rows={[{ property: 'Color', token: 'Color/text/body/light black' }]} />
+<TokenTable
+  part="Texto de ayuda"
+  rows={[
+    { property: 'Color', token: 'Color/text/body/light black' },
+    { property: 'Color (Disabled)', token: 'Color/text/input/disabled' },
+  ]}
+/>
 
 <TokenTable
   part="Campo"
   rows={[
     { property: 'Fondo', token: 'Color/surface/background/primary light' },
     { property: 'Color del valor', token: 'Color/text/body/black' },
+    { property: 'Color del marcador de texto', token: 'Color/text/body/black' },
     { property: 'Padding', token: 'sizes/spacing/16' },
     { property: 'Radio', token: 'sizes/radius/4' },
     { property: 'Borde', token: 'sizes/borders/1' },
     { property: 'Color del borde', token: 'Color/borders/default/light black' },
     { property: 'Color del borde (Hover)', token: 'Color/borders/input/hover' },
-    { property: 'Color del borde (Focus)', token: 'Color/borders/button/on-button-primary-dark' },
-    { property: 'Borde (Active, Error)', token: 'sizes/borders/2' },
+    { property: 'Color del borde (Focus)', token: 'Color/borders/button/on-button-primary-active' },
+    { property: 'Borde (todos menos Default y Disabled)', token: 'sizes/borders/2' },
     { property: 'Color del borde (Active)', token: 'Color/borders/input/active' },
     { property: 'Color del borde (Error)', token: 'Color/borders/states/error/default' },
     { property: 'Alto y ancho mínimos', token: 'sizes/target/min' },
@@ -160,7 +169,7 @@ En código, Active no es una prop ni `:active`: la componente lo calcula desde e
   ]}
 />
 
-Las etiquetas y el error usan el estilo de texto `Outstanding XS`; la ayuda y el valor, `Body XS`. Active y Error llevan la sombra `Shadow S`.
+Las etiquetas y el error usan el estilo de texto `Outstanding XS`; la ayuda y el valor, `Body XS`. Focus, Active, ErrorActive y ErrorFocus llevan la sombra `Shadow S`.
 
 ## Accesibilidad
 
@@ -171,8 +180,8 @@ Las etiquetas y el error usan el estilo de texto `Outstanding XS`; la ayuda y el
 <KeyboardTable
   rows={[
     { keys: ['Tab', 'Shift + Tab'], action: 'El foco entra y sale del campo siguiendo el orden de la página. Un campo deshabilitado se salta.' },
-    { keys: ['Teclas de texto'], action: 'Escriben el valor; el campo pasa a Active.' },
-    { keys: ['←', '→', 'Inicio', 'Fin'], action: 'Mueven el cursor dentro del campo (nativo).' },
+    { keys: ['Teclas de texto'], action: 'Escriben el valor donde está el marcador de texto.' },
+    { keys: ['←', '→', 'Inicio', 'Fin'], action: 'Mueven el marcador de texto dentro del campo (nativo).' },
     { keys: ['Enter'], action: 'Envía el formulario (nativo). Nunca se bloquea.' },
   ]}
 />
@@ -198,9 +207,9 @@ Las etiquetas y el error usan el estilo de texto `Outstanding XS`; la ayuda y el
 
 ### Foco
 
-Con teclado, el foco siempre se ve: un anillo de `sizes/borders/2` con `Color/borders/button/on-button-focus` alrededor del campo, separado `sizes/spacing/2` de su borde, más el borde oscuro de Focus (o el borde de Active o de Error si tiene valor o error).
+Con teclado, el foco siempre se ve: un anillo de `sizes/borders/2` con `Color/borders/button/on-button-focus` alrededor del campo, separado `sizes/spacing/2` de su borde, más el borde oscuro de 2 (rojo si hay un error), la sombra y el marcador de texto.
 
-Al pulsar el campo o su etiqueta con el puntero no hay anillo: el campo pasa a Active (borde de 2 y sombra), así que el cambio también se ve. Los navegadores activan `:focus-visible` en los campos de texto también con el clic, por eso la componente decide el anillo ella misma (`data-foco="teclado"` o `"puntero"`). La componente mira la última interacción con la página: si el formulario lleva el foco al primer error después de usar el teclado, se ve con anillo (ErrorFocus); si fue después de un clic en «Enviar», se ve como Error, que también se distingue por su borde rojo de 2.
+Al pulsar el campo o su etiqueta con el puntero no hay anillo: el campo pasa a Active, o a ErrorActive si hay un error (borde de 2, sombra y marcador de texto), así que el cambio también se ve. Los navegadores activan `:focus-visible` en los campos de texto también con el clic, por eso la componente decide el anillo ella misma (`data-foco="teclado"` o `"puntero"`). La componente mira la última interacción con la página: si el formulario lleva el foco al primer error después de usar el teclado, se ve con anillo (ErrorFocus); si fue después de un clic en «Enviar», se ve como ErrorActive, que se distingue de Error por la sombra y el marcador de texto.
 
 ### Nombre accesible y lectores de pantalla
 
@@ -219,8 +228,10 @@ Si dos campos tienen la misma etiqueta (el «Nombre» del titular y del destinat
     { label: 'Etiqueta sobre la página', fg: 'Color/text/title/black', bg: 'Color/surface/background/neutral', min: 4.5 },
     { label: 'Texto de ayuda sobre la página', fg: 'Color/text/body/light black', bg: 'Color/surface/background/neutral', min: 4.5 },
     { label: 'Valor sobre el campo', fg: 'Color/text/body/black', bg: 'Color/surface/background/primary light', min: 4.5 },
+    { label: 'Marcador de texto sobre el campo', fg: 'Color/text/body/black', bg: 'Color/surface/background/primary light', min: 3 },
     { label: 'Borde Default sobre la página', fg: 'Color/borders/default/light black', bg: 'Color/surface/background/neutral', min: 3 },
     { label: 'Borde Hover sobre la página', fg: 'Color/borders/input/hover', bg: 'Color/surface/background/neutral', min: 3 },
+    { label: 'Borde Focus sobre la página', fg: 'Color/borders/button/on-button-primary-active', bg: 'Color/surface/background/neutral', min: 3 },
     { label: 'Borde Active sobre la página', fg: 'Color/borders/input/active', bg: 'Color/surface/background/neutral', min: 3 },
     { label: 'Anillo de foco sobre la página', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/neutral', min: 3 },
     { label: 'Borde de error sobre la página', fg: 'Color/borders/states/error/default', bg: 'Color/surface/background/neutral', min: 3 },
@@ -247,7 +258,7 @@ El área de pulsación es todo el campo, con alto y ancho mínimos de `sizes/tar
     { id: '1.4.12', slug: 'text-spacing', name: 'Espaciado de texto', how: 'Sin alturas fijas ni truncado.', check: 'manual' },
     { id: '2.1.1', slug: 'keyboard', name: 'Teclado', how: 'Tab, texto, Inicio, Fin y Enter: historias de teclado.', check: 'auto' },
     { id: '2.4.3', slug: 'focus-order', name: 'Orden del foco', how: 'Orden del DOM, sin tabindex.', check: 'auto' },
-    { id: '2.4.7', slug: 'focus-visible', name: 'Foco visible', how: 'Con teclado, anillo con tokens; con puntero, borde de Active.', check: 'auto' },
+    { id: '2.4.7', slug: 'focus-visible', name: 'Foco visible', how: 'Con teclado, anillo con tokens; con puntero, borde, sombra y marcador de Active.', check: 'auto' },
     { id: '2.5.3', slug: 'label-in-name', name: 'Etiqueta en el nombre', how: 'El nombre accesible es la etiqueta visible.', check: 'auto' },
     { id: '2.5.8', slug: 'target-size-minimum', name: 'Tamaño del objetivo', how: 'Mínimo sizes/target/min.', check: 'auto' },
     { id: '3.2.2', slug: 'on-input', name: 'Al introducir datos', how: 'Escribir no envía ni navega.', check: 'auto' },
