@@ -29,10 +29,10 @@
   color: var(--color-text-body-light-black);
 }
 
-/* Marco `Foco` de Figma sin foco: sizes/spacing/2 alrededor del campo. El anillo (outline) no ocupa
-   sitio, así que al enfocar el campo no se mueve nada. */
+/* Marco `Foco` de Figma sin anillo: sizes/spacing/4 alrededor del campo, el sitio justo del anillo
+   (separación de 2 y trazo de 2). El anillo (outline) no ocupa sitio, así que no se mueve nada. */
 .ab-input__foco {
-  padding: var(--sizes-spacing-2);
+  padding: var(--sizes-spacing-4);
 }
 
 /* ── Campo (capa `Input` de Figma) ── */

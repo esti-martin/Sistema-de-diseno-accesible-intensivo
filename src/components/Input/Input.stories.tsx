@@ -79,7 +79,7 @@ export const ErrorState = meta.story({
 // ── Status=Disabled ──
 
 export const Disabled = meta.story({
-  args: { defaultValue: 'ana@correo.es', disabled: true },
+  args: { textoDeAyuda: 'Ejemplo: nombre@dominio.es', defaultValue: 'ana@correo.es', disabled: true },
   play: async ({ canvas, userEvent }) => {
     const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
     await expect(campo).toBeDisabled();
@@ -107,10 +107,21 @@ const bordeDeDos = (campo: HTMLElement) =>
   parseFloat(getComputedStyle(campo).borderTopWidth) ===
   parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sizes-borders-2'));
 
+/** ¿Cabe el anillo entero en el espacio reservado alrededor del campo (sizes/spacing/4)? */
+const anilloCabe = (campo: HTMLElement) => {
+  const { outlineOffset, outlineWidth } = getComputedStyle(campo);
+  const reservado = parseFloat(getComputedStyle(campo.parentElement!).paddingTop);
+  return parseFloat(outlineOffset) + parseFloat(outlineWidth) <= reservado;
+};
+
 export const Focus = meta.story({
   play: async ({ canvas, userEvent }) => {
-    await userEvent.tab();
     const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    const antes = campo.getBoundingClientRect();
+    await userEvent.tab();
+    // Al aparecer el anillo, el campo no cambia de tamaño ni de sitio.
+    await expect(campo.getBoundingClientRect()).toEqual(antes);
+    await expect(anilloCabe(campo)).toBe(true);
     await expect(campo).toHaveFocus();
     await expect(tieneAnillo(campo)).toBe(true);
     await expect(separacionDeFigma(campo)).toBe(true);
