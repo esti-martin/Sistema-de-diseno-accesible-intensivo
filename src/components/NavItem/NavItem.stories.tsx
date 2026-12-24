@@ -1,5 +1,6 @@
 import { expect, fn } from 'storybook/test';
 import preview from '../../../.storybook/preview';
+import { comprobarAnillo } from '../../docs/anillo';
 import { v } from '../../tokens/tokens';
 import { NavItem } from './NavItem';
 
@@ -106,7 +107,9 @@ export const Focus = meta.story({
   args: { type: 'Text', href: '#inicio', children: 'Inicio' },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
-    await expect(canvas.getByRole('link', { name: 'Inicio' })).toHaveFocus();
+    const enlace = canvas.getByRole('link', { name: 'Inicio' });
+    await expect(enlace).toHaveFocus();
+    await comprobarAnillo(enlace, '::after');
   },
 });
 
@@ -117,6 +120,7 @@ export const ActiveFocus = meta.story({
     await userEvent.tab();
     const enlace = canvas.getByRole('link', { name: 'Suscríbete' });
     await expect(enlace).toHaveFocus();
+    await comprobarAnillo(enlace, '::after');
     await expect(enlace).toHaveAttribute('aria-current', 'page');
   },
 });

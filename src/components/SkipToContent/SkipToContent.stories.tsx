@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import { expect } from 'storybook/test';
 import preview from '../../../.storybook/preview';
+import { comprobarAnillo } from '../../docs/anillo';
 import { SkipToContent } from './SkipToContent';
 
 const meta = preview.meta({
@@ -58,6 +59,7 @@ export const Focus = meta.story({
     await expect(salto).toHaveFocus();
     await expect(getComputedStyle(salto).clipPath).toBe('none');
     await expect(salto).toBeVisible();
+    await comprobarAnillo(salto, 'outline');
     const cabecera = canvas.getByRole('banner');
     await expect(cabecera.getBoundingClientRect().top).toBeGreaterThanOrEqual(salto.getBoundingClientRect().bottom);
   },

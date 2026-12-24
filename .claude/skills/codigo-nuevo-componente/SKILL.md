@@ -77,7 +77,7 @@ Sigue [references/codigo.md](references/codigo.md) y las plantillas de [template
 Sigue [references/historias.md](references/historias.md). En resumen:
 
 - una historia por cada valor de `Type`, y una por cada estado alcanzable con props (`Disabled`, `Active`…);
-- una historia `Focus` que llega a la componente con el teclado (`userEvent.tab()`);
+- una historia `Focus` que llega a la componente con el teclado (`userEvent.tab()`) y comprueba que el anillo se pinta (`comprobarAnillo`), no solo que recibe el foco;
 - **cada fila de la tabla de teclado del contrato es un `play`** con `userEvent.keyboard` y un `expect` sobre el resultado visible o el atributo ARIA;
 - axe funciona en modo `error` en todo el proyecto, así que cualquier violación hace fallar el test.
 
