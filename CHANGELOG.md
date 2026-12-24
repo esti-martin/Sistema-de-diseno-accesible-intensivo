@@ -1,5 +1,12 @@
 # @esti-martin/autiblog-ds
 
+## 0.1.2
+
+### Patch Changes
+
+- d55bc65: Input: el espacio reservado alrededor del campo pasa de 2 a 4 px, como en Figma, para que el anillo de foco quepa entero.
+- 6c22a8c: Input: estados como en Figma. Un campo relleno sin foco se ve como Default; Hover y Focus tienen borde de 2; Error solo lleva sombra cuando el campo tiene el foco (ErrorActive y ErrorFocus). El marcador de texto usa el color del valor.
+
 ## 0.1.1
 
 ### Patch Changes
