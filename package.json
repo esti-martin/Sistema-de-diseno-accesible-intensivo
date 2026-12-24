@@ -1,6 +1,6 @@
 {
   "name": "@esti-martin/autiblog-ds",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Librería de componentes React accesibles del sistema de diseño Autiblog.",
   "type": "module",
   "repository": {
