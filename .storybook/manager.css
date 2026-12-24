@@ -12,3 +12,24 @@
 .sidebar-item[aria-selected='false'] svg:is([type='component'], [type='group'], [type='story'], [type='test']) {
   color: var(--color-icons-default-primary);
 }
+
+/* Etiqueta de estado del panel Interactions: el blanco sobre verde de Storybook no llega a 4,5:1. */
+[role='img'][aria-label^='Story status:'] {
+  background: var(--color-surface-states-information-light);
+  color: var(--color-text-states-information-dark);
+}
+
+[role='img'][aria-label='Story status: Pass'] {
+  background: var(--color-surface-states-success-light);
+  color: var(--color-text-states-success-dark);
+}
+
+[role='img'][aria-label='Story status: Runs'] {
+  background: var(--color-surface-states-warning-light);
+  color: var(--color-text-states-warning-dark);
+}
+
+[role='img'][aria-label='Story status: Fail'] {
+  background: var(--color-surface-states-error-light);
+  color: var(--color-text-states-error-dark);
+}

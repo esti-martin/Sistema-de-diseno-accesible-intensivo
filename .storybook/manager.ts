@@ -2,6 +2,7 @@
 import { addons } from 'storybook/manager-api';
 import '../src/tokens/fonts.css';
 import '../src/tokens/tokens.css';
+import './controls.css';
 import './manager.css';
 import { autiblogTheme } from './theme';
 
