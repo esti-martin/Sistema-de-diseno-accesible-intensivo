@@ -19,9 +19,7 @@ Este sistema de diseño lo gobiernan diseñadoras y diseñadores, no personas de
 - **Solo se usan tokens**: nada de valores en crudo ni medidas escritas a mano (ni hex, ni `px`, ni nombres de fuente, ni sombras). Los valores viven solo en `src/tokens/tokens.json`; `src/tokens/tokens.css` se genera con `npm run tokens`.
   - **Se comprueba solo**: `scripts/check-tokens.mjs` (`npm run lint:tokens`), que en los `.css` pasa también Stylelint (`stylelint.config.mjs`, `npm run lint:css`), rechaza colores (hex, `rgb()`, `oklch()`, con nombre…), medidas con unidad (`px`, `rem`, `em`, `vw`…), números sueltos en estilos de React y tokens que no existen en `tokens.json`. Lo ejecutan los hooks de Claude Code (`.claude/settings.json`: antes de cada edición y al terminar cada turno), el pre-commit de git (`.githooks/`, se activa con `npm install`), la GitHub Action de cada PR y el build de Vercel. No hay excepciones: si falta un token, se pregunta y se crea primero en Figma.
 - **Si el código y Figma no coinciden, pregunta antes de cambiar nada.**
-
-<!-- BEGIN:storybook-skills -->
-<!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
+- **Las reglas sobre las componentes y el sistema de diseño se escriben siempre fuera del bloque de Storybook** (el que va entre las marcas `BEGIN` y `END`, al final de este archivo). Ese bloque lo reescribe Storybook al actualizarse y lo que haya dentro se puede perder: no añadas ahí ninguna regla nuestra ni muevas las marcas para que abarquen otros apartados.
 
 ## Figma
 
@@ -37,6 +35,9 @@ Este sistema de diseño lo gobiernan diseñadoras y diseñadores, no personas de
 - La librería se publica en GitHub Packages como `@esti-martin/autiblog-ds` (ver README, "Publicar una versión"). Su entrada es `src/index.ts`: **toda componente nueva se exporta ahí**.
 - **Todo PR que cambie `src/components` o `src/tokens` lleva un changeset** (`npx changeset`): **patch** = arreglo visual o de accesibilidad sin cambiar props; **minor** = componente, prop o variante nueva; **major** = renombrar o eliminar componentes, props o valores.
 - El build de la librería está en `vite.lib.config.ts` y `tsconfig.lib.json` (`npm run build:lib`); el de Storybook sigue en `vite.config.ts`.
+
+<!-- BEGIN:storybook-skills -->
+<!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
 
 ## Storybook
 
