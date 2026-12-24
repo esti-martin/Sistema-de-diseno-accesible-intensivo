@@ -1,0 +1,14 @@
+/* Interfaz de Storybook: lo que el tema (theme.ts) no permite cambiar. Solo tokens. */
+
+:root {
+  accent-color: var(--color-surface-button-on-button);
+}
+
+/* Iconos del menú lateral. El elemento seleccionado conserva su icono claro sobre el fondo marrón. */
+.sidebar-item[aria-selected='false'] svg[type='docs'] {
+  color: var(--color-icons-default-secondary);
+}
+
+.sidebar-item[aria-selected='false'] svg:is([type='component'], [type='group'], [type='story'], [type='test']) {
+  color: var(--color-icons-default-primary);
+}
