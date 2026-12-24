@@ -44,3 +44,8 @@
 [role='tabpanel'][id$='interactions/panel'] li span[style*='#0A0'] {
   color: var(--color-text-states-success-dark) !important;
 }
+
+/* El ✓ de cada paso superado: el verde de Storybook no llega a 3:1 sobre blanco. */
+[role='tabpanel'][id$='interactions/panel'] li button[aria-label$='Status: passed.'] svg {
+  color: var(--color-text-states-success-dark);
+}
