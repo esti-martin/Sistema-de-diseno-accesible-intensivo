@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { expect } from 'storybook/test';
+import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import logoAutiblog from '../../assets/logo-autiblog.png';
 import { Button } from '../Button';
@@ -263,5 +264,67 @@ export const Reflujo = meta.story({
   play: async ({ canvas }) => {
     const cabecera = canvas.getByRole('banner');
     await expect(cabecera.scrollWidth).toBeLessThanOrEqual(cabecera.clientWidth);
+  },
+});
+
+// ── Lector de pantalla: lo que se anuncia (pestaña «Lector de pantalla») ──
+
+export const LectorLectura = meta.story({
+  name: 'Lector: orden de lectura',
+  play: async () => {
+    const lector = await iniciarLector();
+    // El nombre de la navegación y la posición de cada opción en su lista.
+    await lector.leerTodo();
+    await lector.esperarAnuncio(
+      'cabecera',
+      'Autiblog - Ir a la página de inicio, enlace',
+      'Principal, navegación',
+      'lista',
+      'elemento de lista, 1 de 3',
+      'Inicio, enlace',
+      'elemento de lista, 2 de 3',
+      'Tienda, enlace',
+      'elemento de lista, 3 de 3',
+      'Dudas, enlace',
+      'fin de lista',
+      'lista',
+      'elemento de lista, 1 de 3',
+      'Carrito de compras (0 productos), enlace',
+      'elemento de lista, 2 de 3',
+      'Abrir buscador, botón, contraído',
+      'elemento de lista, 3 de 3',
+      'Suscríbete, enlace',
+      'fin de lista',
+      'Principal, fin de navegación',
+      'fin de cabecera',
+      'principal',
+      'Contenido principal de la página.',
+      'fin de principal',
+    );
+  },
+});
+
+export const LectorSalto = meta.story({
+  name: 'Lector: enlace de salto',
+  args: { showSkipToContent: true },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Saltar a contenido principal, enlace');
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Autiblog - Ir a la página de inicio, enlace');
+  },
+});
+
+export const LectorBuscar = meta.story({
+  name: 'Lector: abrir el buscador',
+  play: async ({ canvas, userEvent }) => {
+    const lector = await iniciarLector();
+    const buscar = canvas.getByRole('button', { name: 'Abrir buscador' });
+    await lector.paso('Tab hasta Buscar', async () => {
+      while (document.activeElement !== buscar) await userEvent.tab();
+    });
+    await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
+    await lector.esperarAnuncio('Abrir buscador, botón, expandido');
   },
 });

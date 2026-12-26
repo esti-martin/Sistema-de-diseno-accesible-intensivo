@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { expect } from 'storybook/test';
+import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { Button } from '../Button';
 import { Badge, type BadgeType } from './Badge';
@@ -138,5 +140,51 @@ export const TextoLargo = meta.story({
   play: async ({ canvas }) => {
     const badge = canvas.getByText('Plazas abiertas para la edición de primavera');
     await expect(badge.scrollWidth).toBeLessThanOrEqual(badge.clientWidth);
+  },
+});
+
+// ── Lector de pantalla: lo que se anuncia (pestaña «Lector de pantalla») ──
+
+export const LectorSinRol = meta.story({
+  name: 'Lector: sin rol',
+  args: { type: 'Default', children: 'El más popular' },
+  decorators: [
+    (Story) => (
+      <div className="body-xs">
+        Newsletter <Story />
+      </div>
+    ),
+  ],
+  play: async () => {
+    const lector = await iniciarLector();
+    // Se lee dentro del texto, sin decir ningún rol.
+    await lector.leerTodo();
+    await lector.esperarAnuncio('Newsletter', 'El más popular');
+  },
+});
+
+/** El estado de un pedido que cambia sin recargar la página. */
+function EstadoDelPedido() {
+  const [enviado, setEnviado] = useState(false);
+  return (
+    <>
+      <p className="body-xs" aria-live="polite">
+        Estado del pedido: <Badge type={enviado ? 'Success' : 'Warning'}>{enviado ? 'Enviado' : 'Pendiente'}</Badge>
+      </p>
+      <Button onClick={() => setEnviado(true)}>Enviar el pedido</Button>
+    </>
+  );
+}
+
+export const LectorRegionViva = meta.story({
+  name: 'Lector: cambio en una región viva',
+  render: () => <EstadoDelPedido />,
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Enviar el pedido, botón');
+    // El cambio se anuncia una sola vez, sin mover el foco.
+    await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
+    await lector.esperarAnuncio('Enviado');
   },
 });

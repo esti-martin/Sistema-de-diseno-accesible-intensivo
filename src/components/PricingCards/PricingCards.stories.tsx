@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
 import { expect, fn } from 'storybook/test';
+import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { PricingCardsGroup } from '../PricingCardsGroup';
 import { PricingCards } from './PricingCards';
@@ -158,5 +159,37 @@ export const TextoLargo = meta.story({
     for (const elemento of tarjeta.querySelectorAll('h3, p, li, a')) {
       await expect(elemento.scrollWidth).toBeLessThanOrEqual(elemento.clientWidth);
     }
+  },
+});
+
+// ── Lector de pantalla: lo que se anuncia (pestaña «Lector de pantalla») ──
+
+export const LectorTarjeta = meta.story({
+  name: 'Lector: tarjeta',
+  args: { type: 'Popular', heading: 'Club Autiblog', price: '4€', href: '#club', action: 'Unirme al club' },
+  play: async () => {
+    const lector = await iniciarLector();
+    // La barra del precio no se lee, y los iconos de la lista tampoco.
+    await lector.leerTodo();
+    await lector.esperarAnuncio(
+      'Club Autiblog, artículo',
+      'El más popular',
+      'Club Autiblog, encabezado, nivel 3',
+      '4€',
+      'mensual',
+      'Contenido semanal sobre autismo, ciencia y neurodiversidad.',
+      'Unirme al club, enlace',
+      'Características de Club Autiblog, lista',
+      'elemento de lista, 1 de 4',
+      'Contenido semanal',
+      'elemento de lista, 2 de 4',
+      'Autismo y neurodiversidad',
+      'elemento de lista, 3 de 4',
+      'Divulgación científica',
+      'elemento de lista, 4 de 4',
+      'Lo recibes en tu email',
+      'Características de Club Autiblog, fin de lista',
+      'Club Autiblog, fin de artículo',
+    );
   },
 });

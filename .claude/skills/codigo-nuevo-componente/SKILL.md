@@ -79,6 +79,7 @@ Sigue [references/historias.md](references/historias.md). En resumen:
 - una historia por cada valor de `Type`, y una por cada estado alcanzable con props (`Disabled`, `Active`…);
 - una historia `Focus` que llega a la componente con el teclado (`userEvent.tab()`) y comprueba que el anillo se pinta (`comprobarAnillo`), no solo que recibe el foco;
 - **cada fila de la tabla de teclado del contrato es un `play`** con `userEvent.keyboard` y un `expect` sobre el resultado visible o el atributo ARIA;
+- **cada anuncio esperado del contrato es una historia `Lector: …`** que comprueba con el lector virtual lo que se oye, también cuando algo cambia sin mover el foco;
 - axe funciona en modo `error` en todo el proyecto, así que cualquier violación hace fallar el test.
 
 ### 7. Escribir la página de especificación
@@ -90,7 +91,7 @@ Sigue [references/docs.md](references/docs.md) y [templates/Nombre.mdx](template
 No des la componente por terminada hasta que pase todo esto:
 
 ```sh
-npx storybook tools test run src/components/<Nombre>   # historias, play de teclado y axe
+npx storybook tools test run src/components/<Nombre>   # historias, teclado, lector de pantalla y axe
 npx oxlint --deny-warnings src/components src/docs     # incluye jsx-a11y; un aviso también falla
 npx tsc -b
 bash .claude/skills/codigo-nuevo-componente/scripts/comprobar-tokens.sh src/components/<Nombre>
@@ -100,7 +101,8 @@ Después, comprueba a mano en el navegador integrado (`preview_start` con `story
 
 1. abre la historia aislada (`http://localhost:6006/iframe.html?id=componentes-<nombre>--<historia>&viewMode=story`), haz clic en el fondo y recórrela solo con el teclado (Tab, Shift+Tab y las teclas del contrato). Dentro de la interfaz de Storybook el lienzo no tiene el foco y `:focus-visible` no se activa;
 2. haz una captura ampliada del estado de foco;
-3. compara la historia por defecto con la captura de Figma.
+3. abre la pestaña **Lector de pantalla** en las historias `Lector: …` y lee los anuncios como si no vieras la pantalla: ¿se entiende qué es y qué ha pasado?;
+4. compara la historia por defecto con la captura de Figma.
 
 Si algo falla, arréglalo en el código. Si para arreglarlo hay que cambiar el diseño o el contrato, para y pregunta.
 

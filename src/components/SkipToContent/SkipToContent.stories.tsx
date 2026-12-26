@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import { expect } from 'storybook/test';
+import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { comprobarAnillo } from '../../docs/anillo';
 import { SkipToContent } from './SkipToContent';
@@ -133,5 +134,19 @@ export const TextoLargo = meta.story({
   play: async ({ canvas }) => {
     const salto = canvas.getByRole('link', { name: LARGO });
     await expect(salto.scrollWidth).toBeLessThanOrEqual(salto.clientWidth);
+  },
+});
+
+// ── Lector de pantalla: lo que se anuncia (pestaña «Lector de pantalla») ──
+
+export const LectorSalto = meta.story({
+  name: 'Lector: saltar al contenido',
+  render: Pagina,
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Saltar a contenido principal, enlace');
+    await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
+    await lector.esperarAnuncio('principal');
   },
 });

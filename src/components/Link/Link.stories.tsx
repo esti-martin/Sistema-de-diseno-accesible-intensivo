@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
 import { expect, fn } from 'storybook/test';
+import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { comprobarAnillo } from '../../docs/anillo';
 import { AVISO_PESTANA_NUEVA, Link } from './Link';
@@ -197,5 +198,43 @@ export const TextoLargo = meta.story({
       name: 'Suscríbete al boletín mensual de Autiblog sobre diseño accesible',
     });
     await expect(enlace.scrollWidth).toBeLessThanOrEqual(enlace.clientWidth);
+  },
+});
+
+// ── Lector de pantalla: lo que se anuncia (pestaña «Lector de pantalla») ──
+
+export const LectorNombreYRol = meta.story({
+  name: 'Lector: nombre y rol',
+  args: { type: 'Primary', children: 'Suscríbete' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Suscríbete, enlace');
+  },
+});
+
+export const LectorPestanaNueva = meta.story({
+  name: 'Lector: pestaña nueva',
+  args: {
+    type: 'Secondary',
+    href: 'https://www.w3.org/WAI/ARIA/apg/',
+    target: '_blank',
+    icon: <Externo />,
+    children: 'Guía APG de la W3C',
+  },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Guía APG de la W3C (se abre en una pestaña nueva), enlace');
+  },
+});
+
+export const LectorPaginaActual = meta.story({
+  name: 'Lector: página actual',
+  args: { type: 'Ghost', href: '#tienda', 'aria-current': 'page', children: 'Tienda' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Tienda, enlace, página actual');
   },
 });

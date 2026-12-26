@@ -11,6 +11,7 @@ Estas reglas se suman a las de `npx storybook skills write-stories`, que mandan 
 | Una por estado alcanzable con props (`Disabled`, `Current`, `Invalid`…) | Si la componente lo tiene | Ver el estado y comprobar su atributo ARIA. |
 | `Focus` | Si recibe el foco | Llegar con `userEvent.tab()`, comprobar `toHaveFocus()` **y que el anillo se pinta** con `comprobarAnillo`. Ver "El anillo de foco". |
 | `Teclado: <tecla>` | Una por fila de la tabla de teclado del contrato | Demostrar la fila con `userEvent.keyboard`. |
+| `Lector: <qué>` | Una por fila de la tabla de anuncios del contrato | Demostrar lo que dice un lector de pantalla. Ver "El lector de pantalla". |
 | `Area tactil` | Si es pulsable | Medir que la parte pulsable mide al menos `--sizes-target-min`. |
 | `Texto largo` | Si tiene texto | Comprobar que el texto salta de línea y no se corta. |
 
@@ -57,6 +58,30 @@ El segundo valor dice cómo está dibujado el anillo en el CSS de la componente:
 Comprueba el trazo, el grosor, el color y la separación contra los tokens del anillo. Si una componente tiene dos formas de anillo según el `Type`, lleva una historia de foco por cada una (como `Focus` y `Focus en línea` en Link). Si en Figma su anillo tiene otras medidas (el de Logo va por dentro), compáralo en su historia con los tokens que use, sin escribir cifras.
 
 Para fiarte del test, quita el anillo del CSS un momento, mira que la historia falla y vuelve a ponerlo.
+
+## El lector de pantalla
+
+Un rol y un nombre correctos no garantizan que se oiga lo que hace falta: un aviso puede aparecer en pantalla y no anunciarse, y ni axe ni las pruebas de teclado lo ven. Por eso cada anuncio del contrato tiene su historia `Lector: …`, con `iniciarLector` de `.storybook/lector/lector.ts`:
+
+```tsx
+import { iniciarLector } from '../../../.storybook/lector/lector';
+
+play: async ({ userEvent }) => {
+  const lector = await iniciarLector();
+  await lector.paso('Tab', () => userEvent.tab());
+  await lector.esperarAnuncio('Abrir buscador, botón, contraído');
+  await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
+  await lector.esperarAnuncio('Abrir buscador, botón, expandido');
+},
+```
+
+- `paso(nombre, acción)`: hace algo y apunta lo que se anuncia después. El nombre es lo que se ve en la pestaña.
+- `leerSiguiente()` y `leerTodo()`: leen la página sin mover el foco. Úsalos para lo que no recibe el foco: textos, listas, tarjetas y botones deshabilitados.
+- `esperarAnuncio(…)`: comprueba el último paso y es **exacto**: si se oye algo de más, de menos o repetido, falla. Sin argumentos comprueba que no se oye nada.
+
+Lo esperado se escribe **desde el contrato**, no copiando lo que salga. Si no coinciden, para y pregunta: puede estar mal la componente o el contrato.
+
+El lector es una **simulación** (Guidepup) y la traducción al español es nuestra (`.storybook/lector/traducir.ts`). Si una palabra sale en inglés, falta en esa lista: añádela. Límites conocidos: con Tab no dice en qué región o lista se entra ni la posición («2 de 3»), que sí salen con `leerTodo()`; y al escribir no lee cada letra. **No sustituye a NVDA ni a VoiceOver**: las comprobaciones manuales del contrato se mantienen.
 
 ## Axe
 

@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
 import { expect, fn } from 'storybook/test';
+import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { PricingCards } from '../PricingCards';
 import { PricingCardsGroup } from './PricingCardsGroup';
@@ -186,5 +187,34 @@ export const TecladoTab = meta.story({
       await userEvent.tab();
       await expect(canvas.getByRole('link', { name: plan.action })).toHaveFocus();
     }
+  },
+});
+
+// ── Lector de pantalla: lo que se anuncia (pestaña «Lector de pantalla») ──
+
+export const LectorOrden = meta.story({
+  name: 'Lector: orden de las tarjetas',
+  play: async () => {
+    const lector = await iniciarLector();
+    await lector.leerTodo();
+    // Las tarjetas se leen enteras, una detrás de otra, en el orden en que se ven.
+    await lector.esperarAnuncio(
+      'Planes y tarifas, región',
+      'Planes y tarifas, encabezado, nivel 2',
+      ...PLANES.flatMap(({ type, heading, price, period, action }) => [
+        `${heading}, artículo`,
+        ...(type === 'Popular' ? ['El más popular'] : []),
+        `${heading}, encabezado, nivel 3`,
+        price,
+        period,
+        DESCRIPCION,
+        `${action}, enlace`,
+        `Características de ${heading}, lista`,
+        ...PUNTOS.flatMap((punto, i) => [`elemento de lista, ${i + 1} de ${PUNTOS.length}`, punto]),
+        `Características de ${heading}, fin de lista`,
+        `${heading}, fin de artículo`,
+      ]),
+      'Planes y tarifas, fin de región',
+    );
   },
 });

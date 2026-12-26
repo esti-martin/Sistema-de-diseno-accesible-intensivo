@@ -12,6 +12,8 @@ npm run storybook
 
 Se abre en http://localhost:6006. La sección **Fundamentos** documenta la paleta, los roles de color, la tipografía y las medidas.
 
+En cada historia, la pestaña **Lector de pantalla** (junto a *Interactions* y *Accessibility*) enseña lo que anunciaría un lector de pantalla. En las historias `Lector: …` comprueba además que coincide con lo esperado. Es un lector simulado: no sustituye a probar con NVDA y VoiceOver.
+
 ## Tokens
 
 - `src/tokens/tokens.json`: valores copiados de las variables, los estilos de texto y los estilos de efecto (sombras) de Figma. Es el único sitio con valores.

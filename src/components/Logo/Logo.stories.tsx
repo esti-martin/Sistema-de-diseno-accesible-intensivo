@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
 import { expect, fn } from 'storybook/test';
+import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { Logo } from './Logo';
 
@@ -96,5 +97,19 @@ export const AreaTactil = meta.story({
     // La imagen, que es la parte que se ve, mide sizes/target/min de alto.
     const imagen = enlace.querySelector('img');
     await expect(imagen?.getBoundingClientRect().height).toBe(minimo);
+  },
+});
+
+// ── Lector de pantalla: lo que se anuncia (pestaña «Lector de pantalla») ──
+
+export const LectorNombre = meta.story({
+  name: 'Lector: nombre y rol',
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    // La imagen es decorativa: el nombre se oye una sola vez.
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Autiblog - Ir a la página de inicio, enlace');
+    await lector.leerTodo();
+    await lector.esperarAnuncio('Autiblog - Ir a la página de inicio, enlace');
   },
 });

@@ -1,7 +1,8 @@
 // Plantilla. Una historia por `Type`, una por estado alcanzable con props, `Focus`,
-// una por cada fila de teclado del contrato, `Area tactil` y `Texto largo`.
+// una por cada fila de teclado del contrato, una por cada anuncio (`Lector: …`), `Area tactil` y `Texto largo`.
 // Ver references/historias.md. Axe se ejecuta en todas (a11y.test: 'error').
 import { expect, fn } from 'storybook/test';
+import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { comprobarAnillo } from '../../docs/anillo';
 import { Nombre } from './Nombre';
@@ -69,6 +70,17 @@ export const TecladoEspacio = meta.story({
     await expect(canvas.getByRole('button', { name: 'Suscríbete' })).toHaveFocus();
     await userEvent.keyboard('{ }');
     await expect(args.onClick).toHaveBeenCalledOnce();
+  },
+});
+
+// ── Lector de pantalla: una historia por fila de la tabla de anuncios del contrato ──
+
+export const LectorNombreYRol = meta.story({
+  name: 'Lector: nombre y rol',
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Suscríbete, botón');
   },
 });
 

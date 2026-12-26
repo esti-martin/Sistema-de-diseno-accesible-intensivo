@@ -1,10 +1,11 @@
 # El contrato de accesibilidad
 
-El contrato es la especificación de comportamiento de la componente. Se escribe **antes del código**, la persona lo aprueba y después se usa tres veces:
+El contrato es la especificación de comportamiento de la componente. Se escribe **antes del código**, la persona lo aprueba y después se usa cuatro veces:
 
 1. para escribir el código (qué elemento, qué atributos y qué teclas);
 2. para escribir los tests (cada fila de teclado es un `play`);
-3. para la sección de Accesibilidad de la página MDX.
+3. para las pruebas de lector (cada anuncio es una historia `Lector: …`);
+4. para la sección de Accesibilidad de la página MDX.
 
 Por eso tiene que ser concreto: nada de "debe ser accesible", sino "`Espacio` pone `aria-pressed="true"`".
 
@@ -48,7 +49,12 @@ o bien: **Sin patrón APG**: elemento nativo `<…>` porque <motivo>.
 
 ### Nombre accesible y anuncio
 - Nombre: de dónde sale en cada variante (texto visible, `aria-label`, `aria-labelledby`).
-- Anuncio esperado: "Suscríbete, botón" / "Suscríbete, botón, atenuado".
+- Anuncios esperados, en el orden nombre, rol, valor, estado y descripción:
+  | Momento | Se anuncia | Test |
+  |---|---|---|
+  | Al recibir el foco | «Suscríbete, botón» | `LectorNombreYRol` |
+  | Deshabilitado, al leer la página | «Suscríbete, botón, atenuado» | `LectorAtenuado` |
+  | Al cambiar algo (abrir, borrar, error, resultado) | … | … |
 
 ### Criterios WCAG 2.2 AA
 (Solo los que aplican, de la tabla de abajo, con cómo se comprueba cada uno.)
