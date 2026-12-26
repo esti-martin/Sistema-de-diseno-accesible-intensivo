@@ -6,6 +6,7 @@ import React, { useSyncExternalStore } from 'react';
 import { Badge, EmptyTabContent, ScrollArea } from 'storybook/internal/components';
 import { addons, types, useStorybookState } from 'storybook/manager-api';
 import { styled } from 'storybook/theming/emotion';
+import { comparar, type Linea } from './comparar';
 import { EVENTO_LECTOR, type Paso, type Transcripcion } from './transcripcion';
 
 const ADDON_ID = 'autiblog/lector';
@@ -62,6 +63,13 @@ const Icono = styled.span<{ cumple: boolean }>(({ theme, cumple }) => ({
   fontWeight: theme.typography.weight.bold,
 }));
 
+/** La frase que falla, separada de las demás con una línea a su izquierda. */
+const Diferencia = styled.li(({ theme }) => ({
+  marginBlock: theme.layoutMargin / 2,
+  paddingInlineStart: theme.layoutMargin,
+  borderInlineStart: `medium solid ${theme.color.negativeText}`,
+}));
+
 const Titulo = styled.span(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
@@ -79,19 +87,42 @@ const Lista = ({ frases }: { frases: string[] }) =>
     <span>No se anuncia nada.</span>
   );
 
+const FilaDiferencia = ({ oido, esperado }: Linea) => (
+  <Diferencia>
+    <div>
+      <Icono cumple={false} aria-hidden="true">✗ </Icono>
+      {oido === undefined ? 'No se oye nada aquí' : <>Se oye: «{oido}»</>}
+    </div>
+    <div>{esperado === undefined ? 'No se esperaba nada aquí' : <>Se esperaba: «{esperado}»</>}</div>
+  </Diferencia>
+);
+
+/** Un paso que falla: cuántas diferencias hay y, en la lectura, cada una en su sitio. */
+function PasoQueFalla({ paso }: { paso: Paso }) {
+  const lineas = comparar(paso.frases, paso.esperado ?? []);
+  const diferencias = lineas.filter(({ oido, esperado }) => oido !== esperado).length;
+  return (
+    <>
+      <Aviso>
+        <Icono cumple={false} aria-hidden="true">✗ </Icono>
+        No coincide con lo esperado: {diferencias === 1 ? '1 diferencia' : `${diferencias} diferencias`}
+      </Aviso>
+      <Frases>
+        {lineas.map((linea, i) =>
+          linea.oido === linea.esperado ? <li key={i}>«{linea.oido}»</li> : <FilaDiferencia key={i} {...linea} />,
+        )}
+      </Frases>
+    </>
+  );
+}
+
 const FilaPaso = ({ paso }: { paso: Paso }) => (
   <Fila>
     <Accion>{paso.accion}</Accion>
-    <Lista frases={paso.frases} />
+    {paso.cumple === false ? <PasoQueFalla paso={paso} /> : <Lista frases={paso.frases} />}
     {paso.cumple === true && (
       <Resultado>
         <Icono cumple aria-hidden="true">✓ </Icono>Coincide con lo esperado
-      </Resultado>
-    )}
-    {paso.cumple === false && (
-      <Resultado>
-        <Icono cumple={false} aria-hidden="true">✗ </Icono>No coincide. Se esperaba:
-        <Lista frases={paso.esperado ?? []} />
       </Resultado>
     )}
   </Fila>
