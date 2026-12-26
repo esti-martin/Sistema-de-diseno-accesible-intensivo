@@ -73,13 +73,22 @@ export const TecladoEspacio = meta.story({
   },
 });
 
-// ── Lector de pantalla: una historia por fila de la tabla de anuncios del contrato ──
+// ── Lector de pantalla: cada fila automática del plan de lector del contrato ──
 
 export const LectorNombreYRol = meta.story({
   name: 'Lector: nombre y rol',
   play: async ({ userEvent }) => {
     const lector = await iniciarLector();
     await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Suscríbete, botón');
+  },
+});
+
+export const LectorHaciaAtras = meta.story({
+  name: 'Lector: hacia atrás',
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Shift+Tab', () => userEvent.tab({ shift: true }));
     await lector.esperarAnuncio('Suscríbete, botón');
   },
 });
