@@ -1,4 +1,5 @@
-# Solo tokens: falla si el código tiene colores o medidas escritos a mano (ver AGENTS.md).
+# Comprobaciones de cada PR (ver AGENTS.md): falla si el código tiene colores o medidas escritos a mano,
+# si la librería no se construye o si alguna historia no pasa sus pruebas o axe.
 name: Solo tokens
 
 on:
@@ -35,21 +36,41 @@ jobs:
       - run: npm run build:lib
       - run: npm pack --dry-run
 
+  # Pruebas de todas las historias (teclado, foco, estados) y axe en modo "error" (.storybook/preview.tsx).
+  test-stories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Las historias se prueban en un navegador real.
+      - run: npx playwright install --with-deps chromium
+      - run: npx storybook tools test run
+
   # Los resultados de workflow_dispatch no cuentan en el PR. Se anotan como estado del commit con el
-  # nombre que exige main ("check-tokens"): en verde solo si han pasado las dos comprobaciones.
+  # nombre de las comprobaciones que puede exigir main: "check-tokens" (tokens y build) y "test-stories".
   anotar-resultado:
     if: always() && github.event_name == 'workflow_dispatch'
-    needs: [check-tokens, build-lib]
+    needs: [check-tokens, build-lib, test-stories]
     runs-on: ubuntu-latest
     permissions:
       statuses: write
     steps:
       - env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          STATE: ${{ needs.check-tokens.result == 'success' && needs.build-lib.result == 'success' && 'success' || 'failure' }}
+          TOKENS: ${{ needs.check-tokens.result == 'success' && needs.build-lib.result == 'success' && 'success' || 'failure' }}
+          STORIES: ${{ needs.test-stories.result == 'success' && 'success' || 'failure' }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
-            -f state="$STATE" \
-            -f context=check-tokens \
-            -f description="Solo tokens y build de la librería" \
-            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          anotar() {
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+              -f state="$2" \
+              -f context="$1" \
+              -f description="$3" \
+              -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          }
+          anotar check-tokens "$TOKENS" "Solo tokens y build de la librería"
+          anotar test-stories "$STORIES" "Pruebas de las historias y axe"

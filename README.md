@@ -75,7 +75,7 @@ Las versiones se gestionan con [Changesets](https://github.com/changesets/change
    - **minor**: componente nueva, prop nueva o variante nueva.
    - **major**: se renombra o elimina una componente, una prop o un valor (por ejemplo, tras renombrarlo en Figma).
 2. Al fusionar en `main`, la Action abre (o actualiza) el PR **"Version packages"**, que sube la versión en `package.json` y escribe el `CHANGELOG.md`.
-3. Al fusionar "Version packages", la Action construye la librería (`npm run build:lib`) y la publica. Aparece en la pestaña *Packages* del repositorio.
+3. Al fusionar "Version packages", la Action comprueba los tokens, ejecuta las pruebas de todas las historias y axe (`npx storybook tools test run`), construye la librería (`npm run build:lib`) y la publica. Si algo falla, no se publica. Aparece en la pestaña *Packages* del repositorio.
 
 Para probar el paquete en local sin publicarlo:
 

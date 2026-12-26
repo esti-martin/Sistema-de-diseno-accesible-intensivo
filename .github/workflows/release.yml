@@ -32,6 +32,9 @@ jobs:
       - run: npm ci
       # Nunca se publica sin cumplir la regla de "solo tokens" (AGENTS.md).
       - run: node scripts/check-tokens.mjs
+      # Ni sin que todas las historias pasen sus pruebas y axe (en un navegador real).
+      - run: npx playwright install --with-deps chromium
+      - run: npx storybook tools test run
       - run: npm run build:lib
       - id: changesets
         uses: changesets/action@v1
