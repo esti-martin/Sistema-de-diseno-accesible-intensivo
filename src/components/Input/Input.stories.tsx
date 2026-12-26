@@ -1,4 +1,4 @@
-import type { ChangeEvent } from 'react';
+import { useState, type ChangeEvent, type ComponentProps } from 'react';
 import { expect, fn } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
@@ -313,5 +313,95 @@ export const LectorError = meta.story({
     const lector = await iniciarLector();
     await lector.paso('Tab', () => userEvent.tab());
     await lector.esperarAnuncio('Correo electrónico, campo de texto, ana.correo.es, no válido, Falta la @ en el correo');
+  },
+});
+
+export const LectorSinAyuda = meta.story({
+  name: 'Lector: nombre y rol',
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Correo electrónico, campo de texto');
+  },
+});
+
+export const LectorObligatorio = meta.story({
+  name: 'Lector: obligatorio',
+  args: { required: true },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Correo electrónico, campo de texto, obligatorio');
+  },
+});
+
+export const LectorSoloLectura = meta.story({
+  name: 'Lector: solo lectura',
+  args: { readOnly: true, defaultValue: 'ana@correo.es' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Correo electrónico, campo de texto, ana@correo.es, solo lectura');
+  },
+});
+
+export const LectorDeshabilitado = meta.story({
+  name: 'Lector: deshabilitado',
+  args: { disabled: true, defaultValue: 'ana@correo.es' },
+  play: async () => {
+    const lector = await iniciarLector();
+    // No recibe el foco, pero se encuentra al leer la página: primero la etiqueta y después el campo.
+    await lector.leerTodo();
+    await lector.esperarAnuncio('Correo electrónico', 'Correo electrónico, campo de texto, ana@correo.es, atenuado');
+  },
+});
+
+export const LectorAyudaYError = meta.story({
+  name: 'Lector: ayuda y error',
+  args: { textoDeAyuda: 'Ejemplo: nombre@dominio.es', textoDeError: 'Falta la @ en el correo' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio(
+      'Correo electrónico, campo de texto, no válido, Ejemplo: nombre@dominio.es Falta la @ en el correo',
+    );
+  },
+});
+
+/** Un formulario que valida al enviar. El foco se queda en el campo. */
+function FormularioConError(args: ComponentProps<typeof Input>) {
+  const [error, setError] = useState<string>();
+  return (
+    <form
+      aria-label="Suscripción"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        setError('Falta la @ en el correo');
+      }}
+    >
+      <Input {...args} textoDeError={error} />
+    </form>
+  );
+}
+
+export const LectorErrorAlEnviar = meta.story({
+  name: 'Lector: error al enviar',
+  render: (args) => <FormularioConError {...args} />,
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Correo electrónico, campo de texto');
+    await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
+    await lector.esperarAnuncio('Correo electrónico, campo de texto, no válido, Falta la @ en el correo');
+  },
+});
+
+export const LectorHaciaAtras = meta.story({
+  name: 'Lector: hacia atrás',
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Shift+Tab', () => userEvent.tab({ shift: true }));
+    await lector.esperarAnuncio('Correo electrónico, campo de texto');
   },
 });

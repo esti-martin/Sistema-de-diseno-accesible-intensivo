@@ -317,14 +317,47 @@ export const LectorSalto = meta.story({
 });
 
 export const LectorBuscar = meta.story({
-  name: 'Lector: abrir el buscador',
+  name: 'Lector: abrir y cerrar el buscador',
   play: async ({ canvas, userEvent }) => {
     const lector = await iniciarLector();
     const buscar = canvas.getByRole('button', { name: 'Abrir buscador' });
-    await lector.paso('Tab hasta Buscar', async () => {
-      while (document.activeElement !== buscar) await userEvent.tab();
-    });
+    while (document.activeElement !== buscar) await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Abrir buscador, botón, contraído');
     await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
     await lector.esperarAnuncio('Abrir buscador, botón, expandido');
+    // El panel se lee justo después del botón que lo abre.
+    await lector.leerSiguiente();
+    await lector.esperarAnuncio('Panel de búsqueda');
+    await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
+    await lector.esperarAnuncio('Abrir buscador, botón, contraído');
+  },
+});
+
+export const LectorPaginaActual = PaginaActual.extend({
+  name: 'Lector: página actual',
+  play: async ({ canvas, userEvent }) => {
+    const lector = await iniciarLector();
+    const actual = canvas.getByRole('link', { name: 'Tienda' });
+    while (document.activeElement !== actual) await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Tienda, enlace, página actual');
+  },
+});
+
+export const LectorHaciaAtras = meta.story({
+  name: 'Lector: hacia atrás',
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    for (const anuncio of [
+      'Suscríbete, enlace',
+      'Abrir buscador, botón, contraído',
+      'Carrito de compras (0 productos), enlace',
+      'Dudas, enlace',
+      'Tienda, enlace',
+      'Inicio, enlace',
+      'Autiblog - Ir a la página de inicio, enlace',
+    ]) {
+      await lector.paso('Shift+Tab', () => userEvent.tab({ shift: true }));
+      await lector.esperarAnuncio(anuncio);
+    }
   },
 });

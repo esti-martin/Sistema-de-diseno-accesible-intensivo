@@ -148,5 +148,21 @@ export const LectorSalto = meta.story({
     await lector.esperarAnuncio('Saltar a contenido principal, enlace');
     await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
     await lector.esperarAnuncio('principal');
+    // La lectura sigue desde el contenido: no vuelve a la cabecera.
+    await lector.leerSiguiente();
+    await lector.esperarAnuncio('Contenido principal de la página.');
+  },
+});
+
+export const LectorHaciaAtras = meta.story({
+  name: 'Lector: hacia atrás',
+  render: Pagina,
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Shift+Tab', () => userEvent.tab({ shift: true }));
+    await lector.esperarAnuncio('Inicio, enlace');
+    // Al volver aparece otra vez y se anuncia igual.
+    await lector.paso('Shift+Tab', () => userEvent.tab({ shift: true }));
+    await lector.esperarAnuncio(`${NOMBRE}, enlace`);
   },
 });
