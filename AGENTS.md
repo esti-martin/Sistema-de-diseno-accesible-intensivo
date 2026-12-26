@@ -29,6 +29,7 @@ Este sistema de diseño lo gobiernan diseñadoras y diseñadores, no personas de
 
 - Para pasar una componente de Figma a código y a Storybook usa la skill `/codigo-nuevo-componente`. Antes de escribir código busca su patrón en la [APG](https://www.w3.org/WAI/ARIA/apg/patterns/) y cierra un contrato de accesibilidad (teclado, roles, estados, foco y WCAG 2.2 AA) que tiene que aprobar una persona.
 - **Ninguna componente se da por terminada si no es accesible**: cada tecla del contrato tiene su test, axe se ejecuta en modo `error` en todas las historias (`.storybook/preview.tsx`) y oxlint revisa `jsx-a11y`.
+  - **Se comprueba solo**: la GitHub Action de cada PR (`test-stories`, en `.github/workflows/tokens.yml`) y la que publica la librería (`release.yml`) ejecutan las pruebas de todas las historias y axe con `npx storybook tools test run`.
 
 ## Librería publicada
 
