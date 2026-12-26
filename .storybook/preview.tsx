@@ -5,10 +5,11 @@ import addonDocs from '@storybook/addon-docs';
 import '../src/index.css';
 import './controls.css';
 import './docs.css';
+import addonLector from './lector/preview';
 import { autiblogTheme } from './theme';
 
 export default definePreview({
-  addons: [addonA11y(), addonDocs()],
+  addons: [addonA11y(), addonDocs(), addonLector()],
   parameters: {
     docs: { theme: autiblogTheme },
     // Accesibilidad: cualquier violación de axe hace fallar el test de la historia.

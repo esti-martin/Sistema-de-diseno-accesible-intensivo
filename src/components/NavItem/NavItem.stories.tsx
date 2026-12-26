@@ -1,4 +1,5 @@
 import { expect, fn } from 'storybook/test';
+import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { comprobarAnillo } from '../../docs/anillo';
 import { v } from '../../tokens/tokens';
@@ -210,5 +211,37 @@ export const TextoLargo = meta.story({
   play: async ({ canvas }) => {
     const enlace = canvas.getByRole('link', { name: 'Suscríbete al boletín mensual de Autiblog' });
     await expect(enlace.scrollWidth).toBeLessThanOrEqual(enlace.clientWidth);
+  },
+});
+
+// ── Lector de pantalla: lo que se anuncia (pestaña «Lector de pantalla») ──
+
+export const LectorTexto = meta.story({
+  name: 'Lector: texto',
+  args: { type: 'Text', href: '#inicio', children: 'Inicio' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Inicio, enlace');
+  },
+});
+
+export const LectorIcono = meta.story({
+  name: 'Lector: solo icono',
+  args: { type: 'Icon', href: '#carrito', icon: <Carrito />, 'aria-label': 'Carrito' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Carrito, enlace');
+  },
+});
+
+export const LectorPaginaActual = meta.story({
+  name: 'Lector: página actual',
+  args: { type: 'Text', href: '#tienda', current: true, children: 'Tienda' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Tienda, enlace, página actual');
   },
 });

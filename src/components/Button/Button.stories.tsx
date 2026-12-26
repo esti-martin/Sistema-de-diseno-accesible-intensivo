@@ -1,4 +1,5 @@
 import { expect, fn } from 'storybook/test';
+import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { comprobarAnillo } from '../../docs/anillo';
 import { Button } from './Button';
@@ -146,5 +147,39 @@ export const TextoLargo = meta.story({
       name: 'Suscríbete al boletín mensual de Autiblog sobre diseño accesible',
     });
     await expect(boton.scrollWidth).toBeLessThanOrEqual(boton.clientWidth);
+  },
+});
+
+// ── Lector de pantalla: lo que se anuncia (pestaña «Lector de pantalla») ──
+
+export const LectorNombreYRol = meta.story({
+  name: 'Lector: nombre y rol',
+  args: { type: 'Primary', icon: <Carrito />, children: 'Añadir al carrito' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    // El icono es decorativo: no se lee.
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Añadir al carrito, botón');
+  },
+});
+
+export const LectorIcono = meta.story({
+  name: 'Lector: solo icono',
+  args: { type: 'Icon', icon: <Carrito />, 'aria-label': 'Ver el carrito' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Ver el carrito, botón');
+  },
+});
+
+export const LectorAtenuado = meta.story({
+  name: 'Lector: atenuado',
+  args: { type: 'Primary', disabled: true, children: 'Suscríbete' },
+  play: async () => {
+    const lector = await iniciarLector();
+    // No recibe el foco, pero se encuentra al leer la página.
+    await lector.leerTodo();
+    await lector.esperarAnuncio('Suscríbete, botón, atenuado');
   },
 });

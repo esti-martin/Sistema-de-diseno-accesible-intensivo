@@ -1,5 +1,6 @@
 import type { ChangeEvent } from 'react';
 import { expect, fn } from 'storybook/test';
+import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { v } from '../../tokens/tokens';
 import { Input } from './Input';
@@ -290,5 +291,27 @@ export const TextoLargo = meta.story({
     for (const texto of canvasElement.querySelectorAll('.ab-input__nombre, .ab-input__ayuda, .ab-input__error')) {
       await expect(texto.scrollWidth).toBeLessThanOrEqual(texto.clientWidth);
     }
+  },
+});
+
+// ── Lector de pantalla: lo que se anuncia (pestaña «Lector de pantalla») ──
+
+export const LectorAyuda = meta.story({
+  name: 'Lector: texto de ayuda',
+  args: { textoDeAyuda: 'Ejemplo: nombre@dominio.es' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Correo electrónico, campo de texto, Ejemplo: nombre@dominio.es');
+  },
+});
+
+export const LectorError = meta.story({
+  name: 'Lector: error',
+  args: { textoDeError: 'Falta la @ en el correo', defaultValue: 'ana.correo.es' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Correo electrónico, campo de texto, ana.correo.es, no válido, Falta la @ en el correo');
   },
 });
