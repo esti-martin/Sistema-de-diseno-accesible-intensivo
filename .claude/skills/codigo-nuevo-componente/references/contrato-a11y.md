@@ -4,7 +4,7 @@ El contrato es la especificación de comportamiento de la componente. Se escribe
 
 1. para escribir el código (qué elemento, qué atributos y qué teclas);
 2. para escribir los tests (cada fila de teclado es un `play`);
-3. para las pruebas de lector (cada anuncio es una historia `Lector: …`);
+3. para las pruebas de lector (cada fila del plan es una historia `Lector: …` o una comprobación manual);
 4. para la sección de Accesibilidad de la página MDX.
 
 Por eso tiene que ser concreto: nada de "debe ser accesible", sino "`Espacio` pone `aria-pressed="true"`".
@@ -47,14 +47,23 @@ o bien: **Sin patrón APG**: elemento nativo `<…>` porque <motivo>.
 - Indicador: anillo `:focus-visible` con `--color-borders-button-on-button-focus`, `--sizes-borders-2` y separación `--sizes-spacing-2`.
 - Gestión en widgets compuestos: *roving tabindex* o `aria-activedescendant`.
 
-### Nombre accesible y anuncio
-- Nombre: de dónde sale en cada variante (texto visible, `aria-label`, `aria-labelledby`).
-- Anuncios esperados, en el orden nombre, rol, valor, estado y descripción:
-  | Momento | Se anuncia | Test |
-  |---|---|---|
-  | Al recibir el foco | «Suscríbete, botón» | `LectorNombreYRol` |
-  | Deshabilitado, al leer la página | «Suscríbete, botón, atenuado» | `LectorAtenuado` |
-  | Al cambiar algo (abrir, borrar, error, resultado) | … | … |
+### Nombre accesible
+- De dónde sale en cada variante (texto visible, `aria-label`, `aria-labelledby`).
+
+### Plan de pruebas de lector de pantalla
+(Cómo se rellena: `lector-pantalla.md`.)
+
+**Fuente:** ARIA-AT `command-button`, leído el <fecha>
+**Soporte real del ejemplo de la APG** (imprescindible / recomendable): JAWS + Chrome … · NVDA + Chrome … · VoiceOver + Safari …
+
+| Situación | Tecla | Se tiene que oír | Prioridad | Cómo se comprueba |
+|---|---|---|---|---|
+| Llegar hacia delante | `Tab` | «Suscríbete, botón» | Imprescindible | `Lector: nombre y rol` |
+| Llegar hacia atrás | `Shift+Tab` | «Suscríbete, botón» | Imprescindible | `Lector: hacia atrás` |
+| Deshabilitado | Lectura | «Suscríbete, botón, atenuado» | Imprescindible | `Lector: atenuado` |
+| Al cambiar algo (abrir, borrar, error, resultado) | … | … | … | … |
+
+**Descartadas:** <situación y motivo, o «Ninguna»>
 
 ### Criterios WCAG 2.2 AA
 (Solo los que aplican, de la tabla de abajo, con cómo se comprueba cada uno.)
@@ -66,8 +75,8 @@ o bien: **Sin patrón APG**: elemento nativo `<…>` porque <motivo>.
 (Si no hay ninguna, escribe "Ninguna".)
 
 ### Comprobaciones manuales
-- [ ] NVDA + Firefox: …
-- [ ] VoiceOver + Safari: …
+- [ ] NVDA + Firefox: <filas «Manual» del plan y las que no lleguen al 100 % de soporte>
+- [ ] VoiceOver + Safari: <lo mismo>
 - [ ] Zoom al 200 % y reflujo a 320 px de ancho
 - [ ] Espaciado de texto (WCAG 1.4.12)
 - [ ] Modo de alto contraste de Windows (`forced-colors`)
@@ -97,4 +106,5 @@ Para cada componente, marca cuáles aplican y cómo se comprueba cada uno. "Auto
 | 3.2.1 / 3.2.2 Al recibir el foco o al cambiar un valor | No hay cambios de contexto inesperados | No navegar ni enviar al enfocar o al cambiar un valor | Revisión del código |
 | 3.3.1 / 3.3.2 Errores y etiquetas | Los campos tienen etiqueta y el error se describe en texto | `<label>`, `aria-describedby`, `aria-invalid` | Auto (axe + `play`) |
 | 4.1.2 Nombre, rol y valor | Todo control expone su nombre, rol y estado | Tabla de roles y estados del contrato | Auto (`play` con `getByRole`) |
+| 4.1.3 Mensajes de estado | Los avisos que no mueven el foco se anuncian | `role="status"`, `role="alert"` o `aria-live` en un contenedor que ya está en la página | Auto (`Lector: …`) + manual |
 | Preferencias del sistema (no es criterio AA, pero se aplica siempre) | Movimiento reducido y colores forzados | `prefers-reduced-motion` y `forced-colors` en el CSS | Revisión del CSS |

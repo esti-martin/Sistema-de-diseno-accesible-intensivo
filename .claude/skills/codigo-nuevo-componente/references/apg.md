@@ -4,6 +4,8 @@ La [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns
 
 **La página se lee en directo cada vez** (paso 3 de SKILL.md). Los resúmenes de este archivo son la red de seguridad si la web no responde, y sirven para orientarse. No sustituyen a la página.
 
+La APG dice qué ARIA lleva cada patrón; lo que se tiene que oír, y si los lectores reales lo dicen, está en los planes de ARIA-AT: ver [lector-pantalla.md](lector-pantalla.md).
+
 ## Índice
 
 1. [Cómo decidir el patrón](#decidir)

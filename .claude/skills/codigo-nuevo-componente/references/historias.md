@@ -11,7 +11,7 @@ Estas reglas se suman a las de `npx storybook skills write-stories`, que mandan 
 | Una por estado alcanzable con props (`Disabled`, `Current`, `Invalid`…) | Si la componente lo tiene | Ver el estado y comprobar su atributo ARIA. |
 | `Focus` | Si recibe el foco | Llegar con `userEvent.tab()`, comprobar `toHaveFocus()` **y que el anillo se pinta** con `comprobarAnillo`. Ver "El anillo de foco". |
 | `Teclado: <tecla>` | Una por fila de la tabla de teclado del contrato | Demostrar la fila con `userEvent.keyboard`. |
-| `Lector: <qué>` | Una por fila de la tabla de anuncios del contrato | Demostrar lo que dice un lector de pantalla. Ver "El lector de pantalla". |
+| `Lector: <qué>` | Cada fila automática del plan de lector del contrato | Demostrar lo que dice un lector de pantalla. Ver "El lector de pantalla". |
 | `Area tactil` | Si es pulsable | Medir que la parte pulsable mide al menos `--sizes-target-min`. |
 | `Texto largo` | Si tiene texto | Comprobar que el texto salta de línea y no se corta. |
 
@@ -61,7 +61,7 @@ Para fiarte del test, quita el anillo del CSS un momento, mira que la historia f
 
 ## El lector de pantalla
 
-Un rol y un nombre correctos no garantizan que se oiga lo que hace falta: un aviso puede aparecer en pantalla y no anunciarse, y ni axe ni las pruebas de teclado lo ven. Por eso cada anuncio del contrato tiene su historia `Lector: …`, con `iniciarLector` de `.storybook/lector/lector.ts`:
+Un rol y un nombre correctos no garantizan que se oiga lo que hace falta: un aviso puede aparecer en pantalla y no anunciarse, y ni axe ni las pruebas de teclado lo ven. Por eso cada fila automática del plan de lector ([lector-pantalla.md](lector-pantalla.md)) tiene su historia `Lector: …`, con `iniciarLector` de `.storybook/lector/lector.ts`:
 
 ```tsx
 import { iniciarLector } from '../../../.storybook/lector/lector';

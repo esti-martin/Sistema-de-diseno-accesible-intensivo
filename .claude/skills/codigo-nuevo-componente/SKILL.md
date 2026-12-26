@@ -1,6 +1,6 @@
 ---
 name: codigo-nuevo-componente
-description: Pasa una componente del Figma de Autiblog a código React + TypeScript accesible y la documenta en Storybook. Antes de escribir código, busca su patrón en la APG (WAI-ARIA Authoring Practices Guide) y cierra un contrato de accesibilidad (teclado, roles, estados, foco y WCAG 2.2 AA). Después escribe una historia por variante, tests de teclado y una página MDX con la especificación. Úsala siempre que pidan "crea una componente en Storybook / en código", "pasa X de Figma a código", "implementa el Botón", "haz la componente React de X" o "documenta X en Storybook", aunque no mencionen la accesibilidad ni la APG. No sirve para crear la componente en Figma: para eso está /figma-nuevo-componente.
+description: Pasa una componente del Figma de Autiblog a código React + TypeScript accesible y la documenta en Storybook. Antes de escribir código, busca su patrón en la APG (WAI-ARIA Authoring Practices Guide) y cierra un contrato de accesibilidad (teclado, roles, estados, foco, WCAG 2.2 AA y plan de pruebas de lector de pantalla). Después escribe una historia por variante, tests de teclado y de lector de pantalla, y una página MDX con la especificación. Úsala siempre que pidan "crea una componente en Storybook / en código", "pasa X de Figma a código", "implementa el Botón", "haz la componente React de X" o "documenta X en Storybook", aunque no mencionen la accesibilidad ni la APG. No sirve para crear la componente en Figma: para eso está /figma-nuevo-componente.
 ---
 
 # De Figma a código accesible (Autiblog)
@@ -42,7 +42,8 @@ Lee [references/apg.md](references/apg.md). Ahí está la tabla para pasar del r
 
 1. **Decide el patrón**, o decide que no hay ninguno (una tarjeta, un badge o un campo de texto no tienen patrón APG).
 2. **Lee la página del patrón en ese momento** (`https://www.w3.org/WAI/ARIA/apg/patterns/<slug>/`) con WebFetch o el agente `web-fetch`. Lee completas las secciones *Keyboard Interaction* y *WAI-ARIA Roles, States, and Properties*, y abre su ejemplo más parecido para ver cómo gestiona el foco. Así la regla está siempre al día. Si la web no responde, usa el resumen de `apg.md` y dilo en el informe.
-3. **Si no hay patrón**, dilo así en el contrato: "Sin patrón APG: elemento nativo `<…>`". Apóyate en la semántica HTML y en los criterios WCAG.
+3. **Lee el plan de pruebas de lector de la W3C** para ese patrón (ARIA-AT) con [scripts/leer-plan-lector.mjs](scripts/leer-plan-lector.mjs): qué situaciones se prueban, qué es imprescindible que se oiga y cuánto lo cumplen JAWS, NVDA y VoiceOver. Ver [references/lector-pantalla.md](references/lector-pantalla.md).
+4. **Si no hay patrón**, dilo así en el contrato: "Sin patrón APG: elemento nativo `<…>`". Apóyate en la semántica HTML y en los criterios WCAG.
 
 ### 4. 🔒 Punto de control 1: contrato de accesibilidad
 
@@ -53,13 +54,14 @@ Redacta el contrato con la plantilla de [references/contrato-a11y.md](references
 - tabla de teclado: tecla → acción, una fila por cada tecla de la APG;
 - roles, estados y propiedades ARIA, y qué prop los controla;
 - gestión del foco;
-- nombre accesible y anuncio en lectores de pantalla;
+- nombre accesible en cada variante;
+- **plan de pruebas de lector de pantalla** ([references/lector-pantalla.md](references/lector-pantalla.md)): situación → qué se tiene que oír → prioridad → historia o comprobación manual. Sin este plan no se pide la aprobación;
 - criterios WCAG 2.2 AA que aplican y cómo se va a comprobar cada uno;
 - **diferencias con la lámina de Accesibilidad de Figma**, una por una.
 
 Enséñaselo a la persona y **espera su aprobación**. Si hay diferencias con Figma, pregunta con `AskUserQuestion` cuál se aplica. Esperar aquí cuesta poco; corregir una componente mal planteada, con sus historias y su documentación, cuesta mucho.
 
-Guarda el contrato aprobado: será la sección de Accesibilidad de la página MDX y la lista de tests de teclado.
+Guarda el contrato aprobado: será la sección de Accesibilidad de la página MDX y la lista de tests de teclado y de lector.
 
 ### 5. Escribir el código
 
@@ -79,7 +81,7 @@ Sigue [references/historias.md](references/historias.md). En resumen:
 - una historia por cada valor de `Type`, y una por cada estado alcanzable con props (`Disabled`, `Active`…);
 - una historia `Focus` que llega a la componente con el teclado (`userEvent.tab()`) y comprueba que el anillo se pinta (`comprobarAnillo`), no solo que recibe el foco;
 - **cada fila de la tabla de teclado del contrato es un `play`** con `userEvent.keyboard` y un `expect` sobre el resultado visible o el atributo ARIA;
-- **cada anuncio esperado del contrato es una historia `Lector: …`** que comprueba con el lector virtual lo que se oye, también cuando algo cambia sin mover el foco;
+- **cada fila automática del plan de lector tiene su historia `Lector: …`**, que comprueba lo que se oye al llegar (hacia delante y hacia atrás), al leer, al usarla y cuando algo cambia sin mover el foco;
 - axe funciona en modo `error` en todo el proyecto, así que cualquier violación hace fallar el test.
 
 ### 7. Escribir la página de especificación
@@ -96,6 +98,8 @@ npx oxlint --deny-warnings src/components src/docs     # incluye jsx-a11y; un av
 npx tsc -b
 bash .claude/skills/codigo-nuevo-componente/scripts/comprobar-tokens.sh src/components/<Nombre>
 ```
+
+Repasa el plan de lector fila por fila: cada una tiene su historia o está marcada como «Manual». Y **demuestra que las pruebas de lector detectan fallos**: estropea un momento lo que sostiene cada tipo de anuncio, mira que falla y restáuralo ([references/lector-pantalla.md](references/lector-pantalla.md), apartado 5).
 
 Después, comprueba a mano en el navegador integrado (`preview_start` con `storybook`):
 
@@ -114,5 +118,6 @@ Opcional: `figma-console:accessibility-review` para comparar la accesibilidad de
 - Patrón APG aplicado (con enlace) y si la página se leyó en directo o desde el resumen local.
 - Resultado de cada comprobación del paso 8.
 - Diferencias con Figma y lo que se decidió.
-- **Lo que no se puede automatizar**: la lista de comprobaciones manuales del contrato (NVDA, VoiceOver, zoom al 200 %, espaciado de texto).
+- Plan de lector: qué filas pasan, cuáles quedan para escuchar a mano y qué soporte real tiene el patrón.
+- **Lo que no se puede automatizar**: la lista de comprobaciones manuales del contrato, con el guion de escucha de `lector-pantalla.md` (NVDA, VoiceOver, zoom al 200 %, espaciado de texto).
 - Recuerda: "Usa la skill /ui-review para ver las componentes cambiadas en Storybook".
