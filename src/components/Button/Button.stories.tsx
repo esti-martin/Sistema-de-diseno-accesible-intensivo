@@ -183,3 +183,13 @@ export const LectorAtenuado = meta.story({
     await lector.esperarAnuncio('Suscríbete, botón, atenuado');
   },
 });
+
+export const LectorHaciaAtras = meta.story({
+  name: 'Lector: hacia atrás',
+  args: { type: 'Primary', children: 'Suscríbete' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Shift+Tab', () => userEvent.tab({ shift: true }));
+    await lector.esperarAnuncio('Suscríbete, botón');
+  },
+});

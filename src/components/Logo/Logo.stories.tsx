@@ -113,3 +113,12 @@ export const LectorNombre = meta.story({
     await lector.esperarAnuncio('Autiblog - Ir a la página de inicio, enlace');
   },
 });
+
+export const LectorHaciaAtras = meta.story({
+  name: 'Lector: hacia atrás',
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Shift+Tab', () => userEvent.tab({ shift: true }));
+    await lector.esperarAnuncio(`${NOMBRE}, enlace`);
+  },
+});

@@ -238,3 +238,45 @@ export const LectorPaginaActual = meta.story({
     await lector.esperarAnuncio('Tienda, enlace, página actual');
   },
 });
+
+export const LectorIcono = meta.story({
+  name: 'Lector: solo icono',
+  args: { type: 'Icon', href: '#carrito', icon: <Carrito />, 'aria-label': 'Ver el carrito' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Ver el carrito, enlace');
+  },
+});
+
+export const LectorEnLinea = meta.story({
+  name: 'Lector: dentro de un párrafo',
+  args: { type: 'En línea', href: '#guia', children: 'la guía de diseño accesible' },
+  decorators: [
+    (Story) => (
+      <p className="body-xs">
+        Antes de empezar, lee <Story /> para conocer los principios del curso.
+      </p>
+    ),
+  ],
+  play: async () => {
+    const lector = await iniciarLector();
+    // El enlace se lee en su sitio, sin cortar el sentido de la frase.
+    await lector.leerTodo();
+    await lector.esperarAnuncio(
+      'Antes de empezar, lee',
+      'la guía de diseño accesible, enlace',
+      'para conocer los principios del curso.',
+    );
+  },
+});
+
+export const LectorHaciaAtras = meta.story({
+  name: 'Lector: hacia atrás',
+  args: { type: 'Primary', children: 'Suscríbete' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Shift+Tab', () => userEvent.tab({ shift: true }));
+    await lector.esperarAnuncio('Suscríbete, enlace');
+  },
+});

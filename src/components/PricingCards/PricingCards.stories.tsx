@@ -193,3 +193,46 @@ export const LectorTarjeta = meta.story({
     );
   },
 });
+
+export const LectorDefault = meta.story({
+  name: 'Lector: tarjeta Default',
+  args: { type: 'Default' },
+  play: async () => {
+    const lector = await iniciarLector();
+    // Igual que la Popular, sin «El más popular».
+    await lector.leerTodo();
+    await lector.esperarAnuncio(
+      'Newsletter, artículo',
+      'Newsletter, encabezado, nivel 3',
+      '0€',
+      'mensual',
+      'Contenido semanal sobre autismo, ciencia y neurodiversidad.',
+      'Apuntarme a la newsletter, enlace',
+      'Características de Newsletter, lista',
+      ...PUNTOS.flatMap((punto, i) => [`elemento de lista, ${i + 1} de ${PUNTOS.length}`, punto]),
+      'Características de Newsletter, fin de lista',
+      'Newsletter, fin de artículo',
+    );
+  },
+});
+
+export const LectorEnlaces = meta.story({
+  name: 'Lector: enlaces hacia delante y hacia atrás',
+  parameters: { conGrupoPropio: true },
+  render: (args) => (
+    <PricingCardsGroup>
+      <PricingCards {...args} />
+      <PricingCards {...args} type="Popular" heading="Club Autiblog" price="4€" href="#club" action="Unirme al club" />
+    </PricingCardsGroup>
+  ),
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    // Con Tab se va de enlace en enlace: cada uno dice a qué plan lleva.
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Apuntarme a la newsletter, enlace');
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Unirme al club, enlace');
+    await lector.paso('Shift+Tab', () => userEvent.tab({ shift: true }));
+    await lector.esperarAnuncio('Apuntarme a la newsletter, enlace');
+  },
+});

@@ -245,3 +245,23 @@ export const LectorPaginaActual = meta.story({
     await lector.esperarAnuncio('Tienda, enlace, página actual');
   },
 });
+
+export const LectorCTA = meta.story({
+  name: 'Lector: CTA',
+  args: { type: 'CTA', href: '#suscripcion', children: 'Suscríbete' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Suscríbete, enlace');
+  },
+});
+
+export const LectorHaciaAtras = meta.story({
+  name: 'Lector: hacia atrás',
+  args: { type: 'Text', href: '#inicio', children: 'Inicio' },
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Shift+Tab', () => userEvent.tab({ shift: true }));
+    await lector.esperarAnuncio('Inicio, enlace');
+  },
+});
