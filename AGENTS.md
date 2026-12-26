@@ -21,6 +21,10 @@ Este sistema de diseño lo gobiernan diseñadoras y diseñadores, no personas de
 - **Si el código y Figma no coinciden, pregunta antes de cambiar nada.**
 - **Las reglas sobre las componentes y el sistema de diseño se escriben siempre fuera del bloque de Storybook** (el que va entre las marcas `BEGIN` y `END`, al final de este archivo). Ese bloque lo reescribe Storybook al actualizarse y lo que haya dentro se puede perder: no añadas ahí ninguna regla nuestra ni muevas las marcas para que abarquen otros apartados.
 
+## Skills
+
+- **Las skills viven solo en `.claude/skills`** y se editan ahí. `.agents/skills` es un enlace a esa carpeta, para que otros agentes (como Codex) lean lo mismo: no lo sustituyas por una copia. Si al actualizar las skills de Storybook vuelve a aparecer como carpeta, rehaz el enlace.
+
 ## Figma
 
 - Para crear una componente nueva en Figma (componente maestro + página con su ficha de 3 láminas) usa la skill `/figma-nuevo-componente`.
