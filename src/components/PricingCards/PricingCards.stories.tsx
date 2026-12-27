@@ -43,6 +43,8 @@ export const Default = meta.story({
     await expect(canvas.getByRole('article', { name: 'Newsletter' })).toBeVisible();
     await expect(canvas.getByRole('heading', { level: 3, name: 'Newsletter' })).toBeVisible();
     await expect(canvas.queryByText('El más popular')).toBeNull();
+    // El importe y el periodo son un único texto para los lectores de pantalla.
+    await expect(canvas.getByText('0€ mensual')).toBeInTheDocument();
   },
 });
 
@@ -175,8 +177,8 @@ export const LectorTarjeta = meta.story({
       'Club Autiblog, artículo',
       'El más popular',
       'Club Autiblog, encabezado, nivel 3',
-      '4€',
-      'mensual',
+      // El precio, de una sola vez.
+      '4€ mensual',
       'Contenido semanal sobre autismo, ciencia y neurodiversidad.',
       'Unirme al club, enlace',
       'Características de Club Autiblog, lista',
@@ -204,8 +206,7 @@ export const LectorDefault = meta.story({
     await lector.esperarAnuncio(
       'Newsletter, artículo',
       'Newsletter, encabezado, nivel 3',
-      '0€',
-      'mensual',
+      '0€ mensual',
       'Contenido semanal sobre autismo, ciencia y neurodiversidad.',
       'Apuntarme a la newsletter, enlace',
       'Características de Newsletter, lista',

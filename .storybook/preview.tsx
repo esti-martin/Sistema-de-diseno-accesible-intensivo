@@ -8,10 +8,16 @@ import './docs.css';
 import addonLector from './lector/preview';
 import { autiblogTheme } from './theme';
 
+// La página que envuelve la historia también va en español: Storybook la crea en inglés.
+document.documentElement.lang = 'es';
+
 export default definePreview({
   addons: [addonA11y(), addonDocs(), addonLector()],
   parameters: {
-    docs: { theme: autiblogTheme },
+    // Idioma de las componentes y de su documentación. Storybook las marca en inglés si no se le dice, y un
+    // lector de pantalla leería los textos en español con voz inglesa (WCAG 3.1.1).
+    htmlLang: 'es',
+    docs: { theme: autiblogTheme, lang: 'es' },
     // Accesibilidad: cualquier violación de axe hace fallar el test de la historia.
     a11y: { test: 'error' },
     controls: {

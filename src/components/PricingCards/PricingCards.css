@@ -57,12 +57,23 @@
 }
 
 .ab-pricing-cards__precio {
+  /* Para `.ab-pricing-cards__precio-leido`. */
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--sizes-spacing-8);
   margin: 0;
   color: var(--color-text-body-outstanding);
+}
+
+/* El precio que se lee. Ocupa el mismo sitio que el que se ve, recortado: no mueve ni desborda nada, y el
+   cursor de VoiceOver rodea el precio entero. */
+.ab-pricing-cards__precio-leido {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .ab-pricing-cards__importe,

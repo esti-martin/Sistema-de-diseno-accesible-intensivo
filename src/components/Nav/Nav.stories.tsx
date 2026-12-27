@@ -3,7 +3,6 @@ import { expect } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import logoAutiblog from '../../assets/logo-autiblog.png';
-import { Button } from '../Button';
 import { NavItem } from '../NavItem';
 import { Nav } from './Nav';
 
@@ -34,25 +33,25 @@ const Buscar = () => (
 );
 
 /**
- * Buscar no cambia de URL: abre un panel en la misma página, así que es un `Button` y no un enlace.
- * `aria-expanded` dice si el panel está abierto y `aria-controls` lo señala.
+ * Buscar no cambia de URL: abre un panel en la misma página, así que es un `NavItem` sin `href`, que es un
+ * botón. `aria-expanded` dice si el panel está abierto y `aria-controls` lo señala.
  */
 function BotonBuscar() {
   const [abierto, setAbierto] = useState(false);
   return (
-    <li>
-      <Button
-        type="Icon"
-        icon={<Buscar />}
-        aria-label="Buscador"
-        aria-expanded={abierto}
-        aria-controls="panel-buscador"
-        onClick={() => setAbierto((valor) => !valor)}
-      />
-      <div id="panel-buscador" hidden={!abierto} className="body-xs">
-        Panel de búsqueda
-      </div>
-    </li>
+    <NavItem
+      type="Icon"
+      icon={<Buscar />}
+      aria-label="Buscador"
+      aria-expanded={abierto}
+      aria-controls="panel-buscador"
+      onClick={() => setAbierto((valor) => !valor)}
+      panel={
+        <div id="panel-buscador" hidden={!abierto} className="body-xs">
+          Panel de búsqueda
+        </div>
+      }
+    />
   );
 }
 

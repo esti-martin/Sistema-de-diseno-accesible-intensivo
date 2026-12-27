@@ -30,6 +30,16 @@ import { NavItem } from '../components/NavItem';
     <NavItem href="/inicio">Inicio</NavItem>
     <NavItem href="/tienda" current>Tienda</NavItem>
     <NavItem type="Icon" href="/carrito" icon={<Carrito />} aria-label="Carrito" />
+    {/* Sin href: un botón que abre algo en la misma página */}
+    <NavItem
+      type="Icon"
+      icon={<Buscar />}
+      aria-label="Buscador"
+      aria-expanded={abierto}
+      aria-controls="panel-buscador"
+      onClick={alternar}
+      panel={<div id="panel-buscador" hidden={!abierto}>…</div>}
+    />
     <NavItem type="CTA" href="/suscripcion">Suscríbete</NavItem>
   </ul>
 </nav>
@@ -41,16 +51,17 @@ import { NavItem } from '../components/NavItem';
   yes={[
     'Para definir los enlaces principales en la barra de navegación superior (<header>).',
     'Para indicar visualmente y por código en qué sección del sitio se encuentra la persona.',
+    'Para una opción de la navegación que abre algo en la misma página, como el buscador: sin href, es un botón.',
   ]}
   no={[
     'Dentro de párrafos de texto, artículos o tarjetas: usa Link.',
-    'Para abrir modales, ejecutar procesos o enviar formularios: usa Button.',
+    'Para abrir modales, ejecutar procesos o enviar formularios fuera de la navegación: usa Button.',
   ]}
 />
 
 <Note>
   A diferencia de Link y de Button, NavItem está diseñado exclusivamente para articular la navegación de la
-  interfaz. Es un `<li>` con un enlace dentro: va siempre en un `<ul>` dentro de un `<nav>` con nombre.
+  interfaz. Es un `<li>` con un enlace o un botón dentro: va siempre en un `<ul>` dentro de un `<nav>` con nombre.
 </Note>
 
 ## Variantes
@@ -75,6 +86,15 @@ La opción destacada del menú, con aspecto de botón. Sigue siendo un enlace: l
 
 <Canvas of={NavItemStories.CTA} />
 
+## Enlace o botón
+
+- **Con `href`, es un enlace:** lleva a otra página. Es lo habitual (Inicio, Tienda, Carrito).
+- **Sin `href`, es un botón:** hace algo en la misma página, como abrir el buscador. Se ve igual que el enlace en Default, Hover y Focus, pero un lector de pantalla dice «botón», y también se activa con <kbd>Espacio</kbd>.
+
+En el ejemplo, el carrito es un enlace y el buscador, un botón. Lo que abre va en `panel`, para que se lea justo después del botón. Mientras el panel está abierto, el botón no cambia de aspecto: Active es solo para la página actual. `CTA` siempre es un enlace.
+
+<Canvas of={NavItemStories.ComoBoton} />
+
 ## Do and don't
 
 <DoDont
@@ -96,8 +116,8 @@ La opción destacada del menú, con aspecto de botón. Sigue siendo un enlace: l
 
 ## Anatomía
 
-1. **Elemento de lista:** el `<li>`. Da la posición en la lista («2 de 5»).
-2. **Área de interacción:** el `<a href>`. Lleva el área táctil mínima, el fondo (CTA) y la barra inferior.
+1. **Elemento de lista:** el `<li>`. Forma parte de la lista del menú. Que se diga su posición («2 de 5») depende del lector de pantalla.
+2. **Área de interacción:** el `<a href>` o, si no navega, el `<button>`. Lleva el área táctil mínima, el fondo (CTA) y la barra inferior.
 3. **Texto** (Text y CTA): una o dos palabras, con el estilo de texto `Button`. Es el nombre accesible.
 4. **Icono** (Icon): decorativo, con `aria-hidden="true"`. El nombre lo da `aria-label`.
 5. **Anillo de foco:** solo con el foco de teclado. Está fuera del enlace y no ocupa sitio.
@@ -106,7 +126,7 @@ La opción destacada del menú, con aspecto de botón. Sigue siendo un enlace: l
 
 <ArgTypes of={NavItemStories} />
 
-`onClick`, `target`, `rel` y el resto de atributos del `<a>` también se aceptan y llegan tal cual al DOM. El atributo nativo `type` de `<a>` no se expone: `type` es la variante de Figma.
+`onClick`, `target`, `rel` y el resto de atributos del `<a>` (o del `<button>`, sin `href`) también se aceptan y llegan tal cual al DOM. El atributo nativo `type` no se expone: `type` es la variante de Figma.
 
 ## Estados
 
@@ -187,9 +207,9 @@ Hover no tiene historia, porque Storybook no lo puede forzar sin un addon. Pasa 
 
 ## Accesibilidad
 
-<ApgLink pattern="Link" slug="link" />
+<ApgLink pattern="Link" slug="link" /> · <ApgLink pattern="Disclosure (como botón)" slug="disclosure" />
 
-Cada NavItem es un enlace nativo dentro de un landmark de navegación ([Landmarks](https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/)). No es un `role="menu"`: ese patrón es para menús de aplicación, y una navegación de sitio no lo necesita.
+Cada NavItem es un enlace o un botón nativo dentro de un landmark de navegación ([Landmarks](https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/)). No es un `role="menu"`: ese patrón es para menús de aplicación, y una navegación de sitio no lo necesita.
 
 ### Teclado
 
@@ -197,8 +217,8 @@ Cada NavItem es un enlace nativo dentro de un landmark de navegación ([Landmark
   rows={[
     { keys: ['Tab'], action: 'Traslada el foco al NavItem siguiente, siguiendo el orden del DOM.' },
     { keys: ['Shift + Tab'], action: 'Traslada el foco al NavItem anterior.' },
-    { keys: ['Enter'], action: 'Navega a la URL del href.' },
-    { keys: ['Espacio'], action: 'No activa el enlace: desplaza la página, como cualquier enlace nativo.' },
+    { keys: ['Enter'], action: 'En un enlace, navega a la URL del href. En un botón, abre o cierra su panel.' },
+    { keys: ['Espacio'], action: 'En un botón, abre o cierra su panel. No activa un enlace: desplaza la página.' },
   ]}
 />
 
@@ -211,8 +231,10 @@ Cada NavItem es un enlace nativo dentro de un landmark de navegación ([Landmark
 
 <AriaTable
   rows={[
-    { attribute: 'role="listitem"', element: '<li>', value: 'Nativo', note: 'Da la posición en la lista.' },
+    { attribute: 'role="listitem"', element: '<li>', value: 'Nativo', note: 'Forma parte de la lista. Decir su posición depende del lector.' },
     { attribute: 'role="link"', element: '<a href>', value: 'Nativo', note: 'No hace falta escribirlo.' },
+    { attribute: 'role="button"', element: '<button>', value: 'Nativo', note: 'Cuando no hay href.' },
+    { attribute: 'aria-expanded / aria-controls', element: '<button>', value: 'true / false · id del panel', note: 'Los pone quien usa el NavItem, según el panel.' },
     { attribute: 'aria-current', element: '<a>', value: 'page', note: 'Prop current. Sin current no se pone el atributo.' },
     { attribute: 'aria-label', element: '<a>', value: 'Texto descriptivo', note: 'Obligatorio en la variante Icon. En las demás, no se usa.' },
     { attribute: 'aria-hidden="true"', element: 'icono', value: 'Siempre', note: 'El icono es decorativo.' },
@@ -227,7 +249,9 @@ El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` e
 
 - **Text y CTA:** el nombre es el texto visible, sin `aria-label`, para que funcione el control por voz.
 - **Icon:** el nombre es el `aria-label`, en el idioma de la página.
-- Al recibir el foco, NVDA, VoiceOver y TalkBack anuncian el nombre, el rol, si es la página actual y la posición: «Tienda, enlace, página actual, 2 de 5».
+- Al recibir el foco, NVDA, VoiceOver y TalkBack anuncian el nombre, el rol y si es la página actual: «Tienda, enlace, página actual».
+- **Posición en la lista:** decir «2 de 5» lo decide cada lector de pantalla y navegador. No se fuerza con texto oculto, porque algunos lo dirían dos veces. El lector simulado de Storybook la dice siempre; los reales, no.
+- **Como botón:** se anuncia si el panel está abierto: «Buscador, botón, contraído» y «Buscador, botón, expandido».
 
 ### Contraste
 
@@ -261,20 +285,21 @@ Todas las variantes miden al menos `sizes/target/min` de alto y de ancho, tambi�
     { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea; nunca se trunca.', check: 'manual' },
     { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Icono, barras y anillo de foco a 3:1 o más.', check: 'auto' },
     { id: '1.4.12', name: 'Espaciado del texto', slug: 'text-spacing', how: 'Sin alturas fijas en el texto.', check: 'manual' },
-    { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Tab llega y Enter navega.', check: 'auto' },
+    { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Tab llega y Enter navega; como botón, Enter y Espacio.', check: 'auto' },
     { id: '2.4.3', name: 'Orden del foco', slug: 'focus-order', how: 'Orden del DOM, sin tabindex.', check: 'auto' },
     { id: '2.4.7', name: 'Foco visible', slug: 'focus-visible', how: 'Anillo :focus-visible con tokens.', check: 'auto' },
     { id: '2.4.11', name: 'Foco no tapado', slug: 'focus-not-obscured-minimum', how: 'Depende de la página: nada fijo encima del menú.', check: 'manual' },
     { id: '2.5.3', name: 'Etiqueta en el nombre', slug: 'label-in-name', how: 'El nombre es el texto visible; aria-label solo en Icon.', check: 'auto' },
     { id: '2.5.8', name: 'Tamaño del objetivo', slug: 'target-size-minimum', how: 'Mínimo sizes/target/min.', check: 'auto' },
-    { id: '4.1.2', name: 'Nombre, función y valor', slug: 'name-role-value', how: 'Rol de enlace nativo y aria-current="page".', check: 'auto' },
+    { id: '4.1.2', name: 'Nombre, función y valor', slug: 'name-role-value', how: 'Rol nativo de enlace o de botón, aria-current="page" y aria-expanded.', check: 'auto' },
   ]}
 />
 
 ### Comprobaciones manuales
 
-- [ ] NVDA + Firefox: «Tienda, enlace, página actual, 2 de 5»; en Icon, «Carrito, enlace».
+- [ ] NVDA + Firefox: «Tienda, enlace, página actual»; en Icon, «Carrito, enlace».
 - [ ] VoiceOver + Safari: lo mismo, con «página actual» en el enlace activo.
+- [ ] Como botón: «Buscador, botón, contraído» y, al abrirlo, «expandido»; después se lee el panel.
 - [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y no se corta.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
 - [ ] Colores forzados (alto contraste de Windows): se ven la barra de la página actual, el borde de CTA y el foco.

@@ -338,6 +338,18 @@ function FormularioDeContacto({ sinMoverFoco = false }: { sinMoverFoco?: boolean
   );
 }
 
+function CorreoQueValidaAlSalir() {
+  const [error, setError] = useState<string>();
+  return (
+    <Input
+      nombre="Correo electrónico"
+      type="email"
+      textoDeError={error}
+      onBlur={(event) => setError(validarCorreo(event.target.value))}
+    />
+  );
+}
+
 export const EnviarConErrores = meta.story({
   name: 'Enviar con errores: foco al primer error',
   render: () => <FormularioDeContacto />,
@@ -479,6 +491,41 @@ export const LectorErrorAlSalir = meta.story({
     await lector.paso('Shift+Tab', () => userEvent.tab({ shift: true }));
     await lector.esperarAnuncio('Correo electrónico, campo de texto, no válido, Falta la @ en el correo');
     await expect(canvas.queryByText('Correo electrónico: Falta la @ en el correo')).not.toBeInTheDocument();
+  },
+});
+
+/** El correo ya tenía su error de antes: al enviar se lee el correo y no se avisa del error nuevo del teléfono. */
+export const LectorEnviarConErrorPrevio = meta.story({
+  name: 'Lector: enviar con un error que ya estaba',
+  render: () => <FormularioDeContacto />,
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Teléfono, campo de texto', 'Correo electrónico: Falta la @ en el correo');
+    // Enter dentro del teléfono: el foco sale de él y va al correo.
+    await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
+    await lector.esperarAnuncio('Correo electrónico, campo de texto, no válido, Falta la @ en el correo');
+  },
+});
+
+/** Salir de un campo hacia otro que ya tiene error no es enviar: el error nuevo sí se avisa. */
+export const LectorSalirHaciaOtroError = meta.story({
+  name: 'Lector: salir hacia otro campo con error',
+  render: () => (
+    <div style={columna}>
+      <CorreoQueValidaAlSalir />
+      <Input nombre="Teléfono" type="tel" textoDeError="Escribe un teléfono de 9 cifras" />
+    </div>
+  ),
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio(
+      'Teléfono, campo de texto, no válido, Escribe un teléfono de 9 cifras',
+      'Correo electrónico: Falta la @ en el correo',
+    );
   },
 });
 

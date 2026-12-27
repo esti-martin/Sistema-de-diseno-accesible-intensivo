@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { expect, fn } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
@@ -17,6 +18,39 @@ const Carrito = () => (
     />
   </svg>
 );
+
+/** Icono "Buscar" exportado de la componente `Icons` de Figma. */
+const Buscar = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" focusable="false">
+    <path
+      d="M21 21L16.66 16.66M19 11C19 15.418 15.418 19 11 19C6.582 19 3 15.418 3 11C3 6.582 6.582 3 11 3C15.418 3 19 6.582 19 11Z"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+/** Un NavItem sin `href`: es un botón que abre y cierra un panel en la misma página. */
+function BotonBuscar() {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <NavItem
+      type="Icon"
+      icon={<Buscar />}
+      aria-label="Buscador"
+      aria-expanded={abierto}
+      aria-controls="panel-buscador"
+      onClick={() => setAbierto((valor) => !valor)}
+      panel={
+        <div id="panel-buscador" hidden={!abierto} className="body-xs">
+          Panel de búsqueda
+        </div>
+      }
+    />
+  );
+}
 
 /** Estilos de la lista para las historias: los pondrá la componente `Nav`. */
 const lista = {
@@ -65,6 +99,33 @@ export const Icon = meta.story({
 
 export const CTA = meta.story({
   args: { type: 'CTA', href: '#suscripcion', children: 'Suscríbete' },
+});
+
+// ── Sin `href`: un botón con el mismo aspecto que el enlace ──
+
+export const ComoBoton = meta.story({
+  name: 'Como botón',
+  args: { type: 'Icon', href: '#carrito', icon: <Carrito />, 'aria-label': 'Carrito' },
+  render: (args) => (
+    <>
+      <NavItem {...args} />
+      <BotonBuscar />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const enlace = canvas.getByRole('link', { name: 'Carrito' });
+    const boton = canvas.getByRole('button', { name: 'Buscador' });
+    // No envía formularios y no es la página actual.
+    await expect(boton).toHaveAttribute('type', 'button');
+    await expect(boton).not.toHaveAttribute('aria-current');
+    // Mismo tamaño, borde y fondo que el enlace, y mismo color de icono.
+    const [a, b] = [getComputedStyle(enlace), getComputedStyle(boton)];
+    for (const propiedad of ['width', 'height', 'padding', 'borderWidth', 'backgroundColor', 'color'] as const) {
+      await expect(b[propiedad]).toBe(a[propiedad]);
+    }
+    const color = (elemento: Element) => getComputedStyle(elemento.querySelector('svg')!).color;
+    await expect(color(boton)).toBe(color(enlace));
+  },
 });
 
 // ── Página actual (`Status=Active` de Figma): prop `current` ──
@@ -148,6 +209,24 @@ export const TecladoEspacio = meta.story({
     // Un enlace nativo no se activa con Espacio: la página se desplaza.
     await userEvent.keyboard('{ }');
     await expect(args.onClick).not.toHaveBeenCalled();
+  },
+});
+
+export const TecladoBoton = meta.story({
+  name: 'Teclado: Enter y Espacio como botón',
+  args: { type: 'Icon', href: '#carrito', icon: <Carrito />, 'aria-label': 'Carrito' },
+  render: () => <BotonBuscar />,
+  play: async ({ canvas, userEvent }) => {
+    const boton = canvas.getByRole('button', { name: 'Buscador' });
+    await userEvent.tab();
+    await expect(boton).toHaveFocus();
+    await comprobarAnillo(boton, '::after');
+    await userEvent.keyboard('{Enter}');
+    await expect(boton).toHaveAttribute('aria-expanded', 'true');
+    await expect(canvas.getByText('Panel de búsqueda')).toBeVisible();
+    await userEvent.keyboard('{ }');
+    await expect(boton).toHaveAttribute('aria-expanded', 'false');
+    await expect(boton).toHaveFocus();
   },
 });
 
@@ -253,6 +332,22 @@ export const LectorCTA = meta.story({
     const lector = await iniciarLector();
     await lector.paso('Tab', () => userEvent.tab());
     await lector.esperarAnuncio('Suscríbete, enlace');
+  },
+});
+
+export const LectorBoton = meta.story({
+  name: 'Lector: como botón',
+  args: { type: 'Icon', href: '#carrito', icon: <Carrito />, 'aria-label': 'Carrito' },
+  render: () => <BotonBuscar />,
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Buscador, botón, contraído');
+    await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
+    await lector.esperarAnuncio('Buscador, botón, expandido');
+    // El panel se lee justo después del botón que lo abre.
+    await lector.leerSiguiente();
+    await lector.esperarAnuncio('Panel de búsqueda');
   },
 });
 

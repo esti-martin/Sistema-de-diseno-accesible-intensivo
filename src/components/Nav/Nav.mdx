@@ -23,7 +23,6 @@ El componente «Nav» es la barra de navegación superior del sitio. Reúne la i
 <Canvas of={NavStories.Default} />
 
 ```tsx
-import { Button } from '../components/Button';
 import { Nav } from '../components/Nav';
 import { NavItem } from '../components/NavItem';
 
@@ -41,9 +40,16 @@ import { NavItem } from '../components/NavItem';
   secundaria={
     <>
       <NavItem type="Icon" href="/carrito" icon={<Carrito />} aria-label="Carrito de compras (0 productos)" />
-      <li>
-        <Button type="Icon" icon={<Buscar />} aria-label="Buscador" aria-expanded={abierto} aria-controls="panel-buscador" onClick={alternar} />
-      </li>
+      {/* Sin href: es un botón */}
+      <NavItem
+        type="Icon"
+        icon={<Buscar />}
+        aria-label="Buscador"
+        aria-expanded={abierto}
+        aria-controls="panel-buscador"
+        onClick={alternar}
+        panel={<div id="panel-buscador" hidden={!abierto}>…</div>}
+      />
     </>
   }
   cta={<NavItem type="CTA" href="/suscripcion">Suscríbete</NavItem>}
@@ -67,7 +73,8 @@ import { NavItem } from '../components/NavItem';
 
 <Note>
   El logo, Inicio, Tienda, Dudas, el Carrito y Suscríbete llevan a otra URL, así que son enlaces (`NavItem`).
-  Buscar no cambia de URL, sino que abre un panel en la misma página, así que es un `Button`. Por ahora la
+  Buscar no cambia de URL, sino que abre un panel en la misma página, así que es un `NavItem` sin `href`: un botón
+  con el mismo aspecto que el Carrito. Por ahora la
   cabecera es solo de escritorio: la versión móvil todavía no está diseñada.
 </Note>
 
@@ -125,7 +132,7 @@ Para ver cómo es cuando aparece, consulta la página de [SkipToContent](?path=/
 2. **Logo:** la componente [`Logo`](?path=/docs/componentes-logo--docs). Un enlace a la portada; la imagen es decorativa y el nombre lo da `logoLabel`. Sus tokens están en su página.
 3. **Navegación:** el `<nav aria-label="Principal">`, con tres grupos separados por `sizes/spacing/24`:
    1. **Navegación principal** (`principal`): `NavItem` de tipo Text. Inicio, Tienda, Dudas.
-   2. **Navegación secundaria** (`secundaria`): Carrito (`NavItem` de tipo Icon) y Buscar (`Button` de tipo Icon dentro de un `<li>`).
+   2. **Navegación secundaria** (`secundaria`): Carrito (`NavItem` de tipo Icon) y Buscar (`NavItem` de tipo Icon sin `href`, que es un botón).
    3. **CTA** (`cta`): `NavItem` de tipo CTA. Suscríbete.
 
 Los grupos 2 y 3 comparten lista; el CTA se separa con un margen de `sizes/spacing/24`.
@@ -138,7 +145,7 @@ Los grupos 2 y 3 comparten lista; el CTA se separa con un margen de `sizes/spaci
 
 ## Estados
 
-El Nav no tiene estados propios: cada elemento usa los de su componente (`NavItem`, `Button`, `Logo`).
+El Nav no tiene estados propios: cada elemento usa los de su componente (`NavItem`, `Logo`).
 
 | Elemento | Estado | Cómo se ve |
 | --- | --- | --- |
@@ -209,7 +216,7 @@ El Nav es un landmark `banner` (`<header>`) con un landmark `navigation` (`<nav>
 
 ### Foco
 
-- El anillo es el del sistema: `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2`, con radio `sizes/radius/8`. El enlace de salto (`SkipToContent`), el Logo, los NavItem y el Button traen el suyo.
+- El anillo es el del sistema: `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2`, con radio `sizes/radius/8`. El enlace de salto (`SkipToContent`), el Logo, y los NavItem traen el suyo.
 - El enlace de salto es el primer elemento con foco. Al activarlo, el foco pasa al `<main>` (`SkipToContent` le añade `tabindex="-1"` si no lo tiene) y la página se desplaza hasta él.
 - El orden del foco es el del DOM: sin `tabindex` positivo ni reordenación con CSS.
 
@@ -217,7 +224,7 @@ El Nav es un landmark `banner` (`<header>`) con un landmark `navigation` (`<nav>
 
 - **Logo, Carrito y Buscar:** no tienen texto visible; el nombre es su `aria-label`, en el idioma de la página. El del logo empieza por la marca que se ve (WCAG 2.5.3).
 - **NavItem Text y CTA:** el nombre es el texto visible.
-- Al entrar en la navegación, NVDA y VoiceOver anuncian «Principal, navegación» y, en cada enlace, su posición: «Tienda, enlace, página actual, 2 de 3».
+- Al entrar en la navegación, NVDA y VoiceOver anuncian «Principal, navegación» y, en cada enlace, su nombre, su rol y si es la página actual: «Tienda, enlace, página actual». Decir también la posición («2 de 3») depende del lector de pantalla y del navegador.
 
 ### Contraste
 
@@ -227,11 +234,11 @@ El Nav es un landmark `banner` (`<header>`) con un landmark `navigation` (`<nav>
   ]}
 />
 
-El contraste del enlace de salto (`SkipToContent`), del Logo, de los NavItem y del Button está en sus páginas.
+El contraste del enlace de salto (`SkipToContent`), del Logo y de los NavItem está en sus páginas.
 
 ### Área táctil
 
-Todos los elementos pulsables miden al menos `sizes/target/min` (44 × 44): los NavItem y el Button por sí mismos, el logo por el alto de su imagen y el enlace de salto (`SkipToContent`) con su mínimo. Cumple el criterio 2.5.8.
+Todos los elementos pulsables miden al menos `sizes/target/min` (44 × 44): los NavItem por sí mismos, el logo por el alto de su imagen y el enlace de salto (`SkipToContent`) con su mínimo. Cumple el criterio 2.5.8.
 
 ### Criterios WCAG 2.2
 

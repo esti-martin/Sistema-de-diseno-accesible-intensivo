@@ -46,13 +46,20 @@ export type InputProps = Omit<ComponentPropsWithoutRef<'input'>, 'children' | 'a
  */
 let ultimaInteraccion: 'teclado' | 'puntero' = 'teclado';
 let escuchando = false;
+/** Se ha enviado un formulario y desde entonces no se ha pulsado ninguna tecla ni el puntero. */
+let recienEnviado = false;
 
 function escucharInteraccion() {
   if (escuchando) return;
   escuchando = true;
   // En fase de captura: llega antes del foco que provoca el propio clic o la tecla.
-  document.addEventListener('pointerdown', () => (ultimaInteraccion = 'puntero'), true);
-  document.addEventListener('keydown', () => (ultimaInteraccion = 'teclado'), true);
+  const alInteractuar = (tipo: typeof ultimaInteraccion) => () => {
+    ultimaInteraccion = tipo;
+    recienEnviado = false;
+  };
+  document.addEventListener('pointerdown', alInteractuar('puntero'), true);
+  document.addEventListener('keydown', alInteractuar('teclado'), true);
+  document.addEventListener('submit', () => (recienEnviado = true), true);
 }
 
 /** Lo que se espera antes de avisar: da tiempo a que el formulario lleve el foco al campo con error. */
@@ -67,8 +74,9 @@ const avisosPendientes = new Set<Aviso>();
 let esperaAvisos: ReturnType<typeof setTimeout> | undefined;
 
 /**
- * Junta los errores que aparecen a la vez (al enviar un formulario). Si el foco está en uno de esos
- * campos, el lector ya lee ahí su error y no se avisa de ninguno; si no, se avisa de todos.
+ * Junta los errores que aparecen a la vez (al enviar un formulario). No se avisa de ninguno si el lector ya
+ * está leyendo un error: el foco está en uno de esos campos o, al enviar, en cualquier campo con error,
+ * aunque lo tuviera de antes. Si no, se avisa de todos.
  */
 function avisarSinInterrumpir(aviso: Aviso) {
   avisosPendientes.add(aviso);
@@ -76,7 +84,9 @@ function avisarSinInterrumpir(aviso: Aviso) {
   esperaAvisos = setTimeout(() => {
     const avisos = [...avisosPendientes];
     avisosPendientes.clear();
-    if (!avisos.some(({ tieneFoco }) => tieneFoco())) avisos.forEach(({ avisar }) => avisar());
+    const focoEnError = recienEnviado && document.activeElement?.matches('.ab-input__campo[aria-invalid="true"]');
+    if (focoEnError || avisos.some(({ tieneFoco }) => tieneFoco())) return;
+    avisos.forEach(({ avisar }) => avisar());
   }, ESPERA_AVISO);
   return () => {
     avisosPendientes.delete(aviso);

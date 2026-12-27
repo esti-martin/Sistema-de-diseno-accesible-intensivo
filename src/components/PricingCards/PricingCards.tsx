@@ -85,10 +85,13 @@ export function PricingCards({
             {heading}
           </Encabezado>
           <p className="ab-pricing-cards__precio">
-            <span className="ab-pricing-cards__importe title-xl">{price}</span>{' '}
-            <span className="ab-pricing-cards__periodo body-xs">
-              <span aria-hidden="true">/</span>
-              {period}
+            {/* Para lectores de pantalla: importe y periodo en un solo texto, así se leen de una vez. */}
+            <span className="ab-pricing-cards__precio-leido">{`${price} ${period}`}</span>
+            <span className="ab-pricing-cards__importe title-xl" aria-hidden="true">
+              {price}
+            </span>
+            <span className="ab-pricing-cards__periodo body-xs" aria-hidden="true">
+              /{period}
             </span>
           </p>
           <p className="ab-pricing-cards__descripcion body-xs">{description}</p>
