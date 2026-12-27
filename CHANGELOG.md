@@ -1,5 +1,11 @@
 # @esti-martin/autiblog-ds
 
+## 0.3.1
+
+### Patch Changes
+
+- cbbfd0d: Button: textos de la documentación y de los ejemplos más claros.
+
 ## 0.3.0
 
 ### Minor Changes
