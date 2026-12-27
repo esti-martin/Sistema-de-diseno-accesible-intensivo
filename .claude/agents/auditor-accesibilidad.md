@@ -33,9 +33,11 @@ Sigue este orden: primero decides qué debería cumplirse y después miras qué 
 
 ## Cómo mirar en Storybook
 
-Abre una sola pestaña propia con `tabs_create` y usa siempre su `tabId` para todas las historias: las demás son de la persona. Visita solo la dirección que te han dado. No puedes hacer clic ni escribir; para recorrer estados abre las historias que los muestran.
+Abre una sola pestaña propia con `tabs_create` y usa siempre su `tabId` para todas las historias: las demás son de la persona. Si falla porque el navegador está cerrado, ve con `navigate` a la primera historia: eso lo abre. Sigue con el `tabId` que te devuelva y no crees más. En el navegador visita solo la dirección que te han dado. No puedes hacer clic ni escribir; para recorrer estados abre las historias que los muestran.
 
-- **Resultados de una historia:** `<dirección>/?path=/story/componentes-<nombre>--<historia>&nav=false`. Una sola lectura con `read_page` trae las interacciones (`Story status`), las violaciones de axe y lo que dice la pestaña «Lector de pantalla». Tarda unos segundos: si pone `Runs` o «Preparing accessibility scan», vuelve a leer.
+- **Resultados de una historia:** `<dirección>/?path=/story/componentes-<nombre>--<historia>&nav=false`. Una sola lectura completa con `read_page` trae las tres cosas que tienes que anotar de cada historia: el resultado de las interacciones (`Story status`), las violaciones de axe y lo que dice la pestaña «Lector de pantalla». Usa `find` solo para volver a mirar un dato concreto, no en lugar de esa lectura.
+- **Si aún está cargando** (`Runs`, «Preparing accessibility scan» o «Todavía no hay nada que leer»), vuelve a leer la misma historia. No tienes forma de esperar y no la necesitas: cada lectura ya da tiempo. No hagas consultas a la web ni otras llamadas para ganar tiempo; `WebFetch` es solo para leer la APG y WCAG. Si prefieres, sigue con la revisión del código y vuelve después.
+- **Ninguna historia se queda a medias:** antes de escribir el informe, vuelve a abrir las que no llegaron a un resultado final. Solo si tras tres lecturas más siguen igual van a «No comprobado», y dices que no terminaron de cargar.
 - **Lo que expone la componente:** `<dirección>/iframe.html?id=componentes-<nombre>--<historia>&viewMode=story`, con `read_page`. Ignora las plantillas propias de Storybook («No Preview», «propertyName»…).
 - El identificador de la historia sale del nombre con que se exporta en el código (`ErrorFocus` → `error-focus`), no del título visible.
 

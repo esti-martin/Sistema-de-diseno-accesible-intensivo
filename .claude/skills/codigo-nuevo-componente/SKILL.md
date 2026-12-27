@@ -125,8 +125,8 @@ Quien construye no se audita a sí mismo. Con el paso 8 superado, encarga la rev
 3. Lánzalo con la herramienta Agent, `subagent_type: auditor-accesibilidad`, y **solo este encargo**:
    > Audita la componente `<Nombre>`. Storybook: `<dirección>`. Salida de las pruebas: `<ruta absoluta del archivo>`.
 
-   No añadas qué has hecho, qué dudas tienes ni qué esperas que salga: eso lo condiciona. No uses un `fork`, que hereda esta conversación.
-4. Con el informe:
+   No añadas qué has hecho, qué dudas tienes ni qué esperas que salga: eso lo condiciona. No uses un `fork`, que hereda esta conversación. Si `auditor-accesibilidad` no aparece entre los agentes, no lo sustituyas por otro: la app lo carga desde la copia principal del proyecto, así que mira que esté actualizada con `main`.
+4. Cierra la pestaña que haya dejado abierta el auditor (no tiene forma de cerrarla) y el Storybook, si lo arrancaste tú. Con el informe:
    - **Bloqueante o Importante:** arréglalo en el código. Si para arreglarlo hay que cambiar el diseño o el contrato, o si no estás de acuerdo con el hallazgo, enséñaselo a la persona y que decida. No lo descartes por tu cuenta.
    - **Mejora:** se le cuenta a la persona.
 5. Si has cambiado algo, repite el paso 8 y lanza un **auditor nuevo** (no sigas la conversación con el anterior, que ya no tiene el contexto limpio). Si tras dos auditorías quedan hallazgos bloqueantes, para y pregunta.
