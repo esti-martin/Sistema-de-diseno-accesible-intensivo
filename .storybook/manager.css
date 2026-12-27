@@ -4,6 +4,19 @@
   accent-color: var(--color-surface-button-on-button);
 }
 
+/* Marca del menú lateral: el logo y, a su lado, la versión de la librería (manager.ts). */
+.marca-logo {
+  display: block;
+  block-size: var(--size-52);
+}
+
+.marca-version {
+  margin-block: 0;
+  margin-inline-start: var(--sizes-spacing-8);
+  color: var(--color-text-body-light-black);
+  white-space: nowrap;
+}
+
 /* Iconos del menú lateral. El elemento seleccionado conserva su icono claro sobre el fondo marrón. */
 .sidebar-item[aria-selected='false'] svg[type='docs'] {
   color: var(--color-icons-default-secondary);
