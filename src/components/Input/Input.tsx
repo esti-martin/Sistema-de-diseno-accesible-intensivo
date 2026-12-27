@@ -49,7 +49,10 @@ let ultimaInteraccion: 'teclado' | 'puntero' = 'teclado';
 let escuchando = false;
 /** Se ha enviado un formulario y desde entonces no se ha pulsado ninguna tecla ni el puntero. */
 let recienEnviado = false;
-/** Desde el último envío, el foco ha llegado a otro sitio. Si llega a un campo, el lector lo lee con su error. */
+/**
+ * El foco ha cambiado de sitio desde lo último que hizo la persona (tecla, clic, escribir o enviar). Si ha llegado
+ * a un campo, el lector lo lee con su error.
+ */
 let focoMovido = false;
 
 function escucharInteraccion() {
@@ -59,9 +62,11 @@ function escucharInteraccion() {
   const alInteractuar = (tipo: typeof ultimaInteraccion) => () => {
     ultimaInteraccion = tipo;
     recienEnviado = false;
+    focoMovido = false;
   };
   document.addEventListener('pointerdown', alInteractuar('puntero'), true);
   document.addEventListener('keydown', alInteractuar('teclado'), true);
+  document.addEventListener('input', () => (focoMovido = false), true);
   document.addEventListener('focusin', () => (focoMovido = true), true);
   document.addEventListener(
     'submit',
@@ -80,8 +85,8 @@ const DURACION_AVISO = 5000;
 
 type Aviso = { tieneFoco: () => boolean; avisar: () => void };
 
-/** Avisos por dar, de todos los Input de la página, y si su campo ya tenía el foco al pedirlos. */
-const avisosPendientes = new Map<Aviso, boolean>();
+/** Avisos por dar, de todos los Input de la página. */
+const avisosPendientes = new Set<Aviso>();
 let esperaAvisos: ReturnType<typeof setTimeout> | undefined;
 
 /**
@@ -89,24 +94,22 @@ let esperaAvisos: ReturnType<typeof setTimeout> | undefined;
  * leer por su cuenta. Un lector lee el campo con su error cuando el foco llega a él, pero no lo vuelve a leer
  * si el foco ya estaba ahí.
  *
- * - Al enviar, si el foco está en un campo con error: si acaba de llegar, silencio; si ya estaba, se avisa de
- *   ese campo y no de los demás.
- * - Si el foco acaba de llegar a uno de los campos que avisan, silencio.
+ * - Si el foco acaba de llegar a un campo con error (al enviar, cualquiera; si no, uno de los que avisan),
+ *   silencio: ya se lee.
+ * - Al enviar, si el foco ya estaba en un campo con error, se avisa de ese campo y no de los demás.
  * - En los demás casos se avisa de todos.
  */
 function avisarSinInterrumpir(aviso: Aviso) {
-  avisosPendientes.set(aviso, aviso.tieneFoco());
+  avisosPendientes.add(aviso);
   clearTimeout(esperaAvisos);
   esperaAvisos = setTimeout(() => {
     const avisos = [...avisosPendientes];
     avisosPendientes.clear();
-    const enviadoEnError = recienEnviado && document.activeElement?.matches('.ab-input__campo[aria-invalid="true"]');
-    if (enviadoEnError) {
-      if (!focoMovido) avisos.find(([{ tieneFoco }]) => tieneFoco())?.[0].avisar();
-      return;
-    }
-    if (avisos.some(([{ tieneFoco }, yaTeniaFoco]) => tieneFoco() && !yaTeniaFoco)) return;
-    avisos.forEach(([{ avisar }]) => avisar());
+    const conFoco = avisos.find(({ tieneFoco }) => tieneFoco());
+    const focoEnError = document.activeElement?.matches('.ab-input__campo[aria-invalid="true"]');
+    if (focoEnError && focoMovido && (recienEnviado || conFoco)) return;
+    if (focoEnError && recienEnviado) conFoco?.avisar();
+    else avisos.forEach(({ avisar }) => avisar());
   }, ESPERA_AVISO);
 }
 
@@ -170,7 +173,8 @@ export function Input({
   const [avisoDelCampo] = useState<Aviso>(() => ({
     tieneFoco: () => Boolean(contenedor.current?.contains(document.activeElement)),
     avisar: () => {
-      setAviso(errorActual.current ?? '');
+      if (!errorActual.current) return;
+      setAviso(errorActual.current);
       setVez((antes) => antes + 1);
     },
   }));
@@ -181,10 +185,10 @@ export function Input({
     if (textoDeError) avisarSinInterrumpir(avisoDelCampo);
     else avisosPendientes.delete(avisoDelCampo);
   }, [textoDeError, avisoDelCampo]);
-  // Al enviar desde el propio campo se vuelve a avisar aunque el error sea el mismo de antes.
+  // Al enviar su formulario se vuelve a avisar, aunque el error sea el mismo de antes.
   useEffect(() => {
     const alEnviar = (event: SubmitEvent) => {
-      if (!avisoDelCampo.tieneFoco() || !(event.target as Element).contains(contenedor.current)) return;
+      if (!(event.target as Element).contains(contenedor.current)) return;
       setAviso('');
       avisarSinInterrumpir(avisoDelCampo);
     };

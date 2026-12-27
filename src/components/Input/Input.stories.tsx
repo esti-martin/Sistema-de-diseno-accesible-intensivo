@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type ComponentProps } from 'react';
+import { useRef, useState, type ChangeEvent, type ComponentProps } from 'react';
 import { expect, fn } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
@@ -600,6 +600,9 @@ export const LectorErrorDesdeElBoton = meta.story({
     await lector.esperarAnuncio('Enviar, botón');
     await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
     await lector.esperarAnuncio('Correo electrónico: Falta la @ en el correo', 'Teléfono: Escribe un teléfono de 9 cifras');
+    // Volver a enviar sin corregir nada: se avisa otra vez de los dos, aunque los errores ya estuvieran.
+    await lector.paso('Enter otra vez', () => userEvent.keyboard('{Enter}'));
+    await lector.esperarAnuncio('Correo electrónico: Falta la @ en el correo', 'Teléfono: Escribe un teléfono de 9 cifras');
   },
 });
 
@@ -610,6 +613,38 @@ export const LectorErrorConFoco = meta.story({
   play: async ({ canvas, userEvent }) => {
     const lector = await iniciarLector();
     await lector.paso('Foco en Enviar', () => canvas.getByRole('button', { name: 'Enviar' }).focus());
+    await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
+    await lector.esperarAnuncio('Correo electrónico, campo de texto, no válido, Falta la @ en el correo');
+  },
+});
+
+/** Un paso de un formulario: «Siguiente» valida y lleva el foco al primer error, pero no envía. */
+function PasoConSiguiente() {
+  const [errores, setErrores] = useState<{ correo?: string; telefono?: string }>({});
+  const paso = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={paso} style={columna}>
+      <Input nombre="Correo electrónico" name="correo" type="email" textoDeError={errores.correo} />
+      <Input nombre="Teléfono" name="telefono" type="tel" textoDeError={errores.telefono} />
+      <Button
+        onClick={() => {
+          setErrores({ correo: validarCorreo(''), telefono: validarTelefono('') });
+          paso.current?.querySelector('input')?.focus();
+        }}
+      >
+        Siguiente
+      </Button>
+    </div>
+  );
+}
+
+/** Sin envío también: si el foco acaba de llegar al campo, ya se lee con su error y no se avisa. */
+export const LectorErrorSinEnviar = meta.story({
+  name: 'Lector: validar sin enviar',
+  render: () => <PasoConSiguiente />,
+  play: async ({ canvas, userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Foco en Siguiente', () => canvas.getByRole('button', { name: 'Siguiente' }).focus());
     await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
     await lector.esperarAnuncio('Correo electrónico, campo de texto, no válido, Falta la @ en el correo');
   },
