@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent, type ComponentProps } from 'react';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { v } from '../../tokens/tokens';
@@ -62,16 +62,18 @@ export const ErrorState = meta.story({
   name: 'Error',
   args: {
     textoDeAyuda: 'Ejemplo: nombre@dominio.es',
-    defaultValue: 'ana@correo',
+    defaultValue: 'ana.correo.es',
     textoDeError: 'Falta la @ en el correo',
   },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
     await expect(campo).toBeInvalid();
     await expect(campo).toHaveAccessibleDescription('Ejemplo: nombre@dominio.es Falta la @ en el correo');
     // El error no borra lo que la persona ha escrito.
-    await expect(campo).toHaveValue('ana@correo');
+    await expect(campo).toHaveValue('ana.correo.es');
     await expect(canvas.getByText('Falta la @ en el correo')).toBeVisible();
+    // El icono es decorativo: el lector no lo ve.
+    await expect(canvasElement.querySelector('.ab-input__icono')).toHaveAttribute('aria-hidden', 'true');
     // Sin foco: borde de 2, sin sombra.
     await expect(bordeDeDos(campo)).toBe(true);
     await expect(tieneSombra(campo)).toBe(false);
@@ -155,7 +157,7 @@ export const Focus = meta.story({
 });
 
 export const ErrorFocus = meta.story({
-  args: { defaultValue: 'ana@correo', textoDeError: 'Falta la @ en el correo' },
+  args: { defaultValue: 'ana.correo.es', textoDeError: 'Falta la @ en el correo' },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
@@ -204,7 +206,7 @@ export const ActivePulsandoEtiqueta = meta.story({
 });
 
 export const ErrorActive = meta.story({
-  args: { defaultValue: 'ana@correo', textoDeError: 'Falta la @ en el correo' },
+  args: { defaultValue: 'ana.correo.es', textoDeError: 'Falta la @ en el correo' },
   play: async ({ canvas, userEvent }) => {
     const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
     await userEvent.click(campo);
@@ -284,6 +286,36 @@ export const ReadOnlyYObligatorio = meta.story({
   },
 });
 
+// ── El foco se ve aunque la componente aún no sepa de dónde viene (la página se está cargando) ──
+
+export const FocusAntesDeCargar = meta.story({
+  name: 'Focus (mientras carga la página)',
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.tab();
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    canvasElement.querySelector('.ab-input')!.removeAttribute('data-foco');
+    await expect(campo).toHaveFocus();
+    await expect(tieneAnillo(campo)).toBe(true);
+    await expect(separacionDeFigma(campo)).toBe(true);
+  },
+});
+
+// ── El nombre es siempre la etiqueta visible (WCAG 2.5.3) ──
+
+export const NombreVisible = meta.story({
+  name: 'Nombre: siempre la etiqueta visible',
+  render: (args) => (
+    <>
+      <p id="otro-nombre">Otro nombre</p>
+      {/* Los tipos no dejan pasarlos; aquí se fuerza para comprobar que tampoco llegan al campo. */}
+      <Input {...args} {...({ 'aria-label': 'Otro nombre', 'aria-labelledby': 'otro-nombre' } as object)} />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('textbox')).toHaveAccessibleName('Correo electrónico');
+  },
+});
+
 // ── Teclado: una historia por fila de la tabla del contrato ──
 
 export const TecladoEscribir = meta.story({
@@ -335,6 +367,20 @@ export const TecladoInicioFin = meta.story({
   },
 });
 
+export const TecladoFlechas = meta.story({
+  name: 'Teclado: flechas',
+  args: { nombre: 'Ciudad', type: 'text', autoComplete: 'address-level2', defaultValue: 'Donostia' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const campo = canvas.getByRole<HTMLInputElement>('textbox', { name: 'Ciudad' });
+    await userEvent.keyboard('{End}{ArrowLeft}{ArrowLeft}');
+    await expect(campo.selectionStart).toBe(campo.value.length - 2);
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(campo.selectionStart).toBe(campo.value.length - 1);
+    await expect(campo).toHaveValue('Donostia');
+  },
+});
+
 export const TecladoEnter = meta.story({
   name: 'Teclado: Enter envía',
   beforeEach: () => {
@@ -376,7 +422,7 @@ export const TextoLargo = meta.story({
     nombre: 'Correo electrónico donde quieres recibir el boletín mensual de Autiblog sobre diseño accesible',
     textoDeAyuda: 'Usa una dirección que revises a menudo; te enviaremos un correo para confirmar la suscripción',
     textoDeError: 'Falta la @ en el correo: escríbelo completo, por ejemplo nombre@dominio.es',
-    defaultValue: 'ana@correo',
+    defaultValue: 'ana.correo.es',
     required: true,
   },
   play: async ({ canvasElement }) => {
@@ -460,6 +506,49 @@ export const EnviarConErrores = meta.story({
     await expect(correo).toBeInvalid();
     await expect(telefono).toBeInvalid();
     await expect(correo).toHaveFocus();
+  },
+});
+
+/** Si el foco lo mueve el formulario, el anillo depende de cómo se ha enviado. */
+export const EnviarConTeclado = meta.story({
+  name: 'Enviar con errores: con teclado, con anillo',
+  render: () => <FormularioDeContacto />,
+  play: async ({ canvas, userEvent }) => {
+    const correo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    canvas.getByRole('button', { name: 'Enviar' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(correo).toHaveFocus();
+    await expect(correo).toBeInvalid();
+    await expect(tieneAnillo(correo)).toBe(true);
+    await expect(tieneSombra(correo)).toBe(true);
+  },
+});
+
+export const EnviarConPuntero = meta.story({
+  name: 'Enviar con errores: con el puntero, sin anillo',
+  render: () => <FormularioDeContacto />,
+  play: async ({ canvas, userEvent }) => {
+    const correo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await userEvent.click(canvas.getByRole('button', { name: 'Enviar' }));
+    await expect(correo).toHaveFocus();
+    await expect(correo).toBeInvalid();
+    await expect(tieneAnillo(correo)).toBe(false);
+    await expect(tieneSombra(correo)).toBe(true);
+  },
+});
+
+export const QueSeEnvia = meta.story({
+  name: 'Qué se envía: solo lectura sí, deshabilitado no',
+  render: () => (
+    <form aria-label="Cuenta" style={columna}>
+      <Input nombre="Correo electrónico" name="correo" readOnly defaultValue="ana@correo.es" />
+      <Input nombre="Teléfono" name="telefono" disabled defaultValue="600123456" />
+    </form>
+  ),
+  play: async ({ canvas }) => {
+    const datos = new FormData(canvas.getByRole<HTMLFormElement>('form', { name: 'Cuenta' }));
+    await expect(datos.get('correo')).toBe('ana@correo.es');
+    await expect(datos.has('telefono')).toBe(false);
   },
 });
 
@@ -621,6 +710,51 @@ export const LectorErrorAlEscribir = meta.story({
     await lector.esperarAnuncio('Correo electrónico: Falta la @ en el correo');
     await lector.paso('Escribir «na»', () => userEvent.keyboard('na'));
     await lector.esperarAnuncio();
+  },
+});
+
+/** La zona del aviso empieza vacía y se vacía sola a los 5 segundos. */
+export const AvisoSeVacia = meta.story({
+  name: 'Aviso: se vacía a los 5 segundos',
+  render: () => <CorreoQueValidaAlEscribir />,
+  play: async ({ canvasElement, userEvent }) => {
+    const zona = canvasElement.querySelector('[aria-live="polite"]')!;
+    await expect(zona).toBeEmptyDOMElement();
+    await userEvent.tab();
+    await userEvent.keyboard('a');
+    await waitFor(() => expect(zona).toHaveTextContent('Correo electrónico: Falta la @ en el correo'));
+    const inicio = performance.now();
+    await waitFor(() => expect(zona).toBeEmptyDOMElement(), { timeout: 7000 });
+    await expect(performance.now() - inicio).toBeGreaterThan(4500);
+  },
+});
+
+export const AvisoAlCorregir = meta.story({
+  name: 'Aviso: se vacía al corregir el error',
+  render: () => <CorreoQueValidaAlEscribir />,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const zona = canvasElement.querySelector('[aria-live="polite"]')!;
+    await userEvent.tab();
+    await userEvent.keyboard('a');
+    await waitFor(() => expect(zona).toHaveTextContent('Correo electrónico: Falta la @ en el correo'));
+    await userEvent.keyboard('@');
+    await expect(canvas.getByRole('textbox', { name: 'Correo electrónico' })).not.toHaveAttribute('aria-invalid');
+    await expect(zona).toBeEmptyDOMElement();
+  },
+});
+
+/** Un error que ya está al cargar la página no se avisa: se lee al llegar al campo. */
+export const LectorErrorAlCargar = meta.story({
+  name: 'Lector: error que ya estaba al cargar',
+  args: { textoDeError: 'Falta la @ en el correo', defaultValue: 'ana.correo.es' },
+  play: async ({ canvasElement, userEvent }) => {
+    const lector = await iniciarLector();
+    // Más de lo que la componente espera antes de avisar.
+    await lector.paso('Esperar', () => new Promise((seguir) => setTimeout(seguir, 500)));
+    await lector.esperarAnuncio();
+    await expect(canvasElement.querySelector('[aria-live="polite"]')).toBeEmptyDOMElement();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Correo electrónico, campo de texto, ana.correo.es, no válido, Falta la @ en el correo');
   },
 });
 

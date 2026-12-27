@@ -47,6 +47,10 @@ export type InputProps = Omit<ComponentPropsWithoutRef<'input'>, 'children' | 'a
    * «(solo lectura)» en la etiqueta. Recibe el foco y se envía con el formulario. Para un dato suelto, usa texto normal.
    */
   readOnly?: boolean;
+  /** No se usa: el nombre es siempre la etiqueta visible (`nombre`, WCAG 2.5.3). */
+  'aria-label'?: never;
+  /** No se usa: el nombre es siempre la etiqueta visible (`nombre`, WCAG 2.5.3). */
+  'aria-labelledby'?: never;
   /** Clase para el contenedor de la componente. El resto de atributos va al `<input>`. */
   className?: string;
 };
@@ -271,6 +275,8 @@ export function Input({
           disabled={disabled}
           required={obligatorio}
           readOnly={readOnly}
+          aria-label={undefined}
+          aria-labelledby={undefined}
           aria-invalid={conError || undefined}
           aria-describedby={descripcion}
           className="ab-input__campo body-xs"

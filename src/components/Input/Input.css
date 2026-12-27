@@ -97,6 +97,12 @@
   outline: none; /* sustituido por el anillo de Focus y el borde y la sombra de Active */
 }
 
+/* Mientras la página carga, la componente aún no sabe de dónde viene el foco: anillo, para que siempre se vea. */
+.ab-input:not([data-foco]) .ab-input__campo:focus-visible {
+  outline: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
+  outline-offset: var(--sizes-spacing-2);
+}
+
 /* Focus, Active, ErrorActive y ErrorFocus: Shadow S y marcador de texto. */
 .ab-input[data-foco] .ab-input__campo {
   box-shadow: var(--shadow-s);
@@ -179,6 +185,7 @@
     border-color: CanvasText;
   }
 
+  .ab-input:not([data-foco]) .ab-input__campo:focus-visible,
   .ab-input[data-foco='teclado'] .ab-input__campo,
   .ab-input[data-solo-lectura][data-foco] .ab-input__campo {
     outline-color: Highlight;
