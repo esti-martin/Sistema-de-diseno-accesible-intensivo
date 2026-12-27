@@ -1,5 +1,17 @@
 # @esti-martin/autiblog-ds
 
+## 0.3.0
+
+### Minor Changes
+
+- 150eecb: Input: el nombre accesible es siempre la etiqueta visible, así que ya no admite `aria-label` ni `aria-labelledby` (usa `nombre`). El anillo de foco se ve también si el foco llega mientras la página se está cargando.
+- 7f86cda: Input: con `required`, la etiqueta muestra «(obligatorio)»; si ya lo escribías en `nombre`, quítalo. Con `readOnly`, muestra «(solo lectura)», fondo blanco y anillo de foco también con el puntero.
+
+### Patch Changes
+
+- e0e5e7f: Input: el error se anuncia también cuando el foco ya estaba en el campo (al enviar con Enter o al validar mientras se escribe).
+- e63900b: Input: un error que llega con retraso (por ejemplo, si lo comprueba el servidor) se anuncia aunque el foco ya esté en el campo.
+
 ## 0.2.0
 
 ### Minor Changes
