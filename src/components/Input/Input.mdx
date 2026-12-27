@@ -203,7 +203,8 @@ Las etiquetas y el error usan el estilo de texto `Outstanding XS`; la ayuda y el
 
 <Note>
   Si el error aparece cuando el campo no tiene el foco (por ejemplo, al salir con Tab), se anuncia solo, sin interrumpir y
-  sin mover el foco, con el nombre del campo delante: «Correo electrónico: Falta la @ en el correo».
+  sin mover el foco, con el nombre del campo delante: «Correo electrónico: Falta la @ en el correo». Se anuncia igual si
+  el foco ya estaba en el campo (al enviar con Enter o al validar mientras se escribe), porque el lector no lo vuelve a leer.
 </Note>
 
 ### Roles, estados y propiedades
@@ -214,7 +215,7 @@ Las etiquetas y el error usan el estilo de texto `Outstanding XS`; la ayuda y el
     { attribute: 'nombre', element: '<input>', value: 'texto de <label for>', note: 'Prop nombre. Nunca el placeholder ni un aria-label distinto.' },
     { attribute: 'aria-describedby', element: '<input>', value: 'id de la ayuda y del error', note: 'Solo los que se muestran.' },
     { attribute: 'aria-invalid', element: '<input>', value: 'true cuando hay textoDeError', note: 'Sin el atributo en los demás casos.' },
-    { attribute: 'aria-live', element: 'aviso oculto', value: 'polite', note: 'Siempre en la página, vacío. Dice el nombre del campo y el error, y se vacía a los 5 segundos o al volver al campo.' },
+    { attribute: 'aria-live', element: 'aviso oculto', value: 'polite', note: 'Siempre en la página, vacío. Dice el nombre del campo y el error, y se vacía a los 5 segundos, al volver al campo o al corregir el error.' },
     { attribute: 'disabled, required, readonly', element: '<input>', value: 'nativos', note: 'Props nativas del input.' },
     { attribute: 'aria-hidden', element: 'icono de error', value: 'true', note: 'Decorativo: el mensaje lo dice en texto.' },
   ]}
@@ -234,10 +235,12 @@ El nombre sale siempre de la etiqueta visible. El texto de ayuda y el error se a
 - VoiceOver: «Correo electrónico, campo de texto, Ejemplo: nombre@dominio.es».
 - Con error se añade «no válido» y el mensaje: «… no válido, Falta la @ en el correo».
 
-Un error que aparece sin el foco en el campo se avisa una vez, sin interrumpir:
+Un error que aparece y que el lector no va a leer por su cuenta se avisa una vez, sin interrumpir:
 
 - Al salir con Tab: «Teléfono, campo de texto» y después «Correo electrónico: Falta la @ en el correo».
 - Al enviar, el foco va al primer campo con error: se lee ese campo con su error y no se avisa de los demás.
+- Al enviar con Enter desde ese mismo campo, el foco no se mueve: «Correo electrónico: Falta la @ en el correo». Se repite en cada envío mientras siga el error.
+- Al validar mientras se escribe: se avisa cuando aparece el error, no con cada letra.
 - Red de seguridad: si un formulario no mueve el foco, se avisa de cada error, en el orden de los campos.
 - Un error que ya estaba al cargar la página no se avisa: se lee al llegar al campo.
 
@@ -287,7 +290,7 @@ El área de pulsación es todo el campo, con alto y ancho mínimos de `sizes/tar
     { id: '3.3.1', slug: 'error-identification', name: 'Identificación de errores', how: 'aria-invalid y mensaje de texto enlazado.', check: 'auto' },
     { id: '3.3.2', slug: 'labels-or-instructions', name: 'Etiquetas o instrucciones', how: 'Etiqueta visible y texto de ayuda.', check: 'auto' },
     { id: '4.1.2', slug: 'name-role-value', name: 'Nombre, rol y valor', how: 'textbox nativo con nombre, valor y estado.', check: 'auto' },
-    { id: '4.1.3', slug: 'status-messages', name: 'Mensajes de estado', how: 'El error que aparece sin el foco se avisa con aria-live.', check: 'auto' },
+    { id: '4.1.3', slug: 'status-messages', name: 'Mensajes de estado', how: 'El error se avisa con aria-live, salvo cuando el foco acaba de llegar al campo y ya se lee.', check: 'auto' },
   ]}
 />
 
@@ -296,6 +299,7 @@ El área de pulsación es todo el campo, con alto y ancho mínimos de `sizes/tar
 - [ ] NVDA + Firefox: el campo se anuncia con su etiqueta y su ayuda; con error, «no válido» y el mensaje.
 - [ ] VoiceOver + Safari: lo mismo.
 - [ ] NVDA + Firefox y VoiceOver + Safari: al salir de un campo con error se oye el campo siguiente entero y después el aviso, una sola vez.
+- [ ] NVDA + Firefox y VoiceOver + Safari: al enviar con Enter desde el campo con error se oye el error, una sola vez.
 - [ ] Zoom al 200 % y 320 px de ancho: la etiqueta, la ayuda y el error saltan de línea.
 - [ ] Espaciado de texto (WCAG 1.4.12).
 - [ ] Colores forzados (alto contraste de Windows): el borde y el anillo se ven.

@@ -446,8 +446,8 @@ export const LectorAyudaYError = meta.story({
   },
 });
 
-/** Un formulario que valida al enviar. El foco se queda en el campo. */
-function FormularioConError(args: ComponentProps<typeof Input>) {
+/** Un formulario de un solo campo que valida al enviar. El foco ya está en el campo y no se mueve. */
+function FormularioDeSuscripcion(args: ComponentProps<typeof Input>) {
   const [error, setError] = useState<string>();
   return (
     <form
@@ -455,23 +455,81 @@ function FormularioConError(args: ComponentProps<typeof Input>) {
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        setError('Falta la @ en el correo');
+        const correo = event.currentTarget.elements.namedItem('correo') as HTMLInputElement;
+        const nuevo = validarCorreo(correo.value);
+        setError(nuevo);
+        if (nuevo) correo.focus();
       }}
     >
-      <Input {...args} textoDeError={error} />
+      <Input {...args} name="correo" textoDeError={error} />
     </form>
   );
 }
 
+/** El foco ya estaba en el campo: el lector no lo vuelve a leer, así que el error se avisa, también al repetir. */
 export const LectorErrorAlEnviar = meta.story({
   name: 'Lector: error al enviar',
-  render: (args) => <FormularioConError {...args} />,
-  play: async ({ userEvent }) => {
+  render: (args) => <FormularioDeSuscripcion {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    const textoDelAviso = () => canvas.getByText('Correo electrónico: Falta la @ en el correo').textContent;
     const lector = await iniciarLector();
     await lector.paso('Tab', () => userEvent.tab());
     await lector.esperarAnuncio('Correo electrónico, campo de texto');
     await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
-    await lector.esperarAnuncio('Correo electrónico, campo de texto, no válido, Falta la @ en el correo');
+    await lector.esperarAnuncio('Correo electrónico: Falta la @ en el correo');
+    const primerAviso = textoDelAviso();
+    // Enviar otra vez con el mismo error: se vuelve a avisar.
+    await lector.paso('Enter otra vez', () => userEvent.keyboard('{Enter}'));
+    await lector.esperarAnuncio('Correo electrónico: Falta la @ en el correo');
+    // El lector simulado repite un aviso idéntico, pero VoiceOver con Chrome lo calla: tiene que ser distinto.
+    await expect(textoDelAviso()).not.toBe(primerAviso);
+    await expect(campo).toHaveFocus();
+    // Corregido: no queda ningún aviso.
+    await userEvent.type(campo, 'ana@correo.es');
+    await lector.paso('Enter con el correo bien', () => userEvent.keyboard('{Enter}'));
+    await lector.esperarAnuncio();
+    await expect(campo).toBeValid();
+  },
+});
+
+/** Con varios errores y el foco ya en el primero, se avisa de ese y no de los demás. */
+export const LectorErrorAlEnviarVarios = meta.story({
+  name: 'Lector: enviar con errores desde el primer campo',
+  render: () => <FormularioDeContacto />,
+  play: async ({ canvas, userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
+    await lector.esperarAnuncio('Correo electrónico: Falta la @ en el correo');
+    await expect(canvas.getByRole('textbox', { name: 'Teléfono' })).toBeInvalid();
+    await expect(canvas.getByRole('textbox', { name: 'Correo electrónico' })).toHaveFocus();
+  },
+});
+
+function CorreoQueValidaAlEscribir() {
+  const [error, setError] = useState<string>();
+  return (
+    <Input
+      nombre="Correo electrónico"
+      type="email"
+      textoDeError={error}
+      onChange={(event) => setError(validarCorreo(event.target.value))}
+    />
+  );
+}
+
+/** El error aparece mientras se escribe: se avisa una vez, no con cada letra. */
+export const LectorErrorAlEscribir = meta.story({
+  name: 'Lector: error al escribir',
+  render: () => <CorreoQueValidaAlEscribir />,
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.paso('Escribir «a»', () => userEvent.keyboard('a'));
+    await lector.esperarAnuncio('Correo electrónico: Falta la @ en el correo');
+    await lector.paso('Escribir «na»', () => userEvent.keyboard('na'));
+    await lector.esperarAnuncio();
   },
 });
 
