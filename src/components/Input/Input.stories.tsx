@@ -2,9 +2,10 @@ import { useRef, useState, type ChangeEvent, type ComponentProps } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
-import { v } from '../../tokens/tokens';
+import { contrast, resolve, v } from '../../tokens/tokens';
 import { Button } from '../Button';
 import { Input } from './Input';
+import { contraste } from './Input.contraste';
 
 /** Espía del envío del formulario de la historia `Teclado: Enter envía`. No recarga la página. */
 const enviar = fn((event: { preventDefault: () => void }) => event.preventDefault());
@@ -415,6 +416,22 @@ export const TecladoInicioFin = meta.story({
   },
 });
 
+/** Se puede seleccionar todo el valor, y nada impide copiarlo. */
+export const TecladoSeleccionarSoloLectura = meta.story({
+  name: 'Teclado: seleccionar en solo lectura',
+  args: { nombre: 'Ciudad', type: 'text', autoComplete: 'address-level2', defaultValue: 'Donostia', readOnly: true },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const campo = canvas.getByRole<HTMLInputElement>('textbox', { name: 'Ciudad' });
+    await userEvent.keyboard('{Control>}a{/Control}');
+    await expect(campo.value.slice(campo.selectionStart!, campo.selectionEnd!)).toBe('Donostia');
+    // Copiar lo hace el navegador con lo seleccionado. En las pruebas no hay portapapeles: se comprueba que nada lo impide.
+    await expect(getComputedStyle(campo).userSelect).not.toBe('none');
+    await expect(campo.dispatchEvent(new ClipboardEvent('copy', { bubbles: true, cancelable: true }))).toBe(true);
+    await expect(campo).toHaveValue('Donostia');
+  },
+});
+
 export const TecladoFlechas = meta.story({
   name: 'Teclado: flechas',
   args: { nombre: 'Ciudad', type: 'text', autoComplete: 'address-level2', defaultValue: 'Donostia' },
@@ -444,6 +461,47 @@ export const TecladoEnter = meta.story({
     await expect(canvas.getByRole('textbox', { name: 'Correo electrónico' })).toHaveFocus();
     await userEvent.keyboard('ana@correo.es{Enter}');
     await expect(enviar).toHaveBeenCalledOnce();
+  },
+});
+
+/**
+ * Sin `noValidate`, el navegador frena el envío si falta un obligatorio y enseña su propio mensaje, no el nuestro.
+ * Se envía con el botón: el Enter simulado de las pruebas se salta la validación del navegador.
+ */
+export const EnviarSinNoValidate = meta.story({
+  name: 'Enviar sin noValidate: lo frena el navegador',
+  beforeEach: () => {
+    enviar.mockClear();
+  },
+  args: { required: true },
+  render: (args) => (
+    <form aria-label="Suscripción" style={columna} onSubmit={enviar}>
+      <Input {...args} />
+      <Button htmlType="submit">Enviar</Button>
+    </form>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    const boton = canvas.getByRole('button', { name: 'Enviar' });
+    await userEvent.click(boton);
+    await expect(enviar).not.toHaveBeenCalled();
+    await expect(campo).not.toHaveAccessibleDescription();
+    // Relleno, se envía.
+    await userEvent.type(campo, 'ana@correo.es');
+    await userEvent.click(boton);
+    await expect(enviar).toHaveBeenCalledOnce();
+  },
+});
+
+// ── Contraste (WCAG 1.4.3 y 1.4.11): falla si un token baja del mínimo ──
+
+export const Contraste = meta.story({
+  play: async () => {
+    const noCumplen = contraste
+      .map((par) => ({ ...par, proporcion: contrast(String(resolve(par.fg)), String(resolve(par.bg))) }))
+      .filter(({ proporcion, min }) => !(proporcion >= min))
+      .map(({ label, proporcion, min }) => `${label}: ${proporcion.toFixed(2)}:1 (mínimo ${min}:1)`);
+    await expect(noCumplen).toEqual([]);
   },
 });
 
