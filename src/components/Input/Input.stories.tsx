@@ -29,6 +29,8 @@ export const Default = meta.story({
     const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
     await expect(campo).not.toHaveAttribute('aria-invalid');
     await expect(campo).not.toHaveAttribute('aria-describedby');
+    // El navegador sabe qué dato es y puede rellenarlo (WCAG 1.3.5).
+    await expect(campo).toHaveAttribute('autocomplete', 'email');
   },
 });
 
@@ -77,6 +79,7 @@ export const ErrorState = meta.story({
     // Sin foco: borde de 2, sin sombra.
     await expect(bordeDeDos(campo)).toBe(true);
     await expect(tieneSombra(campo)).toBe(false);
+    await compruebaColores(campo, ROJO_DE_ERROR);
   },
 });
 
@@ -117,6 +120,28 @@ export const ObligatorioDeshabilitado = meta.story({
 
 // ── Foco: el anillo solo aparece con el teclado; con el puntero el campo pasa a Active ──
 
+/** El color de un token, como lo da el navegador, para compararlo con lo que se pinta. */
+const colorDeToken = (token: string) => {
+  const muestra = document.createElement('div');
+  muestra.style.color = `var(${token})`;
+  document.body.append(muestra);
+  const { color } = getComputedStyle(muestra);
+  muestra.remove();
+  return color;
+};
+
+const ROJO_DE_ERROR = '--color-borders-states-error-default';
+const COLOR_DEL_ANILLO = '--color-borders-button-on-button-focus';
+
+/** El borde es del color del token y el marcador de texto (el cursor) se ve. */
+const compruebaColores = async (campo: HTMLElement, borde: string) => {
+  await expect(getComputedStyle(campo).borderTopColor).toBe(colorDeToken(borde));
+  await expect(getComputedStyle(campo).caretColor).toBe(colorDeToken('--color-text-body-black'));
+};
+
+const compruebaColorDelAnillo = (campo: HTMLElement) =>
+  expect(getComputedStyle(campo).outlineColor).toBe(colorDeToken(COLOR_DEL_ANILLO));
+
 /** ¿Se pinta el anillo de foco? */
 const tieneAnillo = (campo: HTMLElement) => getComputedStyle(campo).outlineStyle !== 'none';
 
@@ -153,6 +178,8 @@ export const Focus = meta.story({
     await expect(separacionDeFigma(campo)).toBe(true);
     await expect(bordeDeDos(campo)).toBe(true);
     await expect(tieneSombra(campo)).toBe(true);
+    await compruebaColores(campo, '--color-borders-button-on-button-primary-active');
+    await compruebaColorDelAnillo(campo);
   },
 });
 
@@ -167,6 +194,8 @@ export const ErrorFocus = meta.story({
     await expect(separacionDeFigma(campo)).toBe(true);
     await expect(bordeDeDos(campo)).toBe(true);
     await expect(tieneSombra(campo)).toBe(true);
+    await compruebaColores(campo, ROJO_DE_ERROR);
+    await compruebaColorDelAnillo(campo);
   },
 });
 
@@ -180,6 +209,7 @@ export const Active = meta.story({
     await expect(tieneAnillo(campo)).toBe(false);
     await expect(bordeDeDos(campo)).toBe(true);
     await expect(tieneSombra(campo)).toBe(true);
+    await compruebaColores(campo, '--color-borders-input-active');
     // Al salir vuelve a Default, aunque tenga un valor.
     await userEvent.keyboard('ana@correo.es');
     await userEvent.tab();
@@ -214,20 +244,12 @@ export const ErrorActive = meta.story({
     await expect(tieneAnillo(campo)).toBe(false);
     await expect(bordeDeDos(campo)).toBe(true);
     await expect(tieneSombra(campo)).toBe(true);
+    await compruebaColores(campo, ROJO_DE_ERROR);
     await expect(campo).toBeInvalid();
   },
 });
 
 // ── Status=ReadOnly y ReadOnlyFocus: fondo blanco, borde de 1, sin sombra, y anillo también con el puntero ──
-
-const fondoDeToken = (campo: HTMLElement, token: string) => {
-  const muestra = document.createElement('div');
-  muestra.style.background = `var(${token})`;
-  document.body.append(muestra);
-  const esperado = getComputedStyle(muestra).backgroundColor;
-  muestra.remove();
-  return getComputedStyle(campo).backgroundColor === esperado;
-};
 
 export const ReadOnly = meta.story({
   args: { readOnly: true, defaultValue: 'ana@correo.es' },
@@ -235,7 +257,7 @@ export const ReadOnly = meta.story({
     const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
     await expect(campo).toHaveAttribute('readonly');
     await expect(canvas.getByText('(solo lectura)')).toBeVisible();
-    await expect(fondoDeToken(campo, '--color-surface-background-neutral')).toBe(true);
+    await expect(getComputedStyle(campo).backgroundColor).toBe(colorDeToken('--color-surface-background-neutral'));
     await expect(bordeDeDos(campo)).toBe(false);
     await expect(tieneSombra(campo)).toBe(false);
     await expect(tieneAnillo(campo)).toBe(false);
@@ -252,6 +274,7 @@ export const ReadOnlyFocus = meta.story({
     await expect(campo.getBoundingClientRect()).toEqual(antes);
     await expect(tieneAnillo(campo)).toBe(true);
     await expect(separacionDeFigma(campo)).toBe(true);
+    await compruebaColorDelAnillo(campo);
     await expect(bordeDeDos(campo)).toBe(false);
     await expect(tieneSombra(campo)).toBe(false);
     // Escribir no cambia el valor.
@@ -349,6 +372,31 @@ export const TecladoShiftTab = meta.story({
     await expect(correo).toHaveFocus();
     await userEvent.tab({ shift: true });
     await expect(nombre).toHaveFocus();
+  },
+});
+
+/** Un error no atrapa el foco: se sale del campo en los dos sentidos. */
+export const TecladoSalirConError = meta.story({
+  name: 'Teclado: salir de un campo con error',
+  render: (args) => (
+    <div style={columna}>
+      <Input nombre="Nombre" autoComplete="given-name" />
+      <Input {...args} textoDeError="Falta la @ en el correo" defaultValue="ana.correo.es" />
+      <Input nombre="Teléfono" type="tel" autoComplete="tel" />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const correo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(correo).toHaveFocus();
+    await expect(correo).toBeInvalid();
+    await userEvent.tab();
+    await expect(canvas.getByRole('textbox', { name: 'Teléfono' })).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(correo).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(canvas.getByRole('textbox', { name: 'Nombre' })).toHaveFocus();
   },
 });
 
@@ -872,6 +920,102 @@ export const LectorErrorSinEnviar = meta.story({
     await lector.paso('Foco en Siguiente', () => canvas.getByRole('button', { name: 'Siguiente' }).focus());
     await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
     await lector.esperarAnuncio('Correo electrónico, campo de texto, no válido, Falta la @ en el correo');
+  },
+});
+
+const esperar = (ms: number) => () => new Promise<void>((seguir) => setTimeout(seguir, ms));
+
+/** Lo que tarda en contestar el servidor simulado. */
+const RETRASO = 800;
+
+/** Al salir de cualquiera de los dos campos, el servidor tarda en contestar con los errores de `respuesta`. */
+function FormularioLento({ respuesta }: { respuesta: { correo?: string; telefono?: string } }) {
+  const [errores, setErrores] = useState<{ correo?: string; telefono?: string }>({});
+  const pedido = useRef(false);
+  const comprobar = () => {
+    if (pedido.current) return;
+    pedido.current = true;
+    setTimeout(() => setErrores(respuesta), RETRASO);
+  };
+  return (
+    <div style={columna}>
+      <Input nombre="Correo electrónico" type="email" textoDeError={errores.correo} onBlur={comprobar} />
+      <Input nombre="Teléfono" type="tel" textoDeError={errores.telefono} onBlur={comprobar} />
+    </div>
+  );
+}
+
+/** El lector leyó el campo cuando aún no tenía error: si llega después, se avisa aunque el foco esté en él. */
+export const LectorErrorConRetraso = meta.story({
+  name: 'Lector: error que llega con retraso',
+  render: () => <FormularioLento respuesta={{ correo: 'Ese correo ya está suscrito' }} />,
+  play: async ({ canvas, userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.paso('Shift+Tab', () => userEvent.tab({ shift: true }));
+    await lector.esperarAnuncio('Correo electrónico, campo de texto');
+    await lector.paso('Esperar la respuesta', esperar(RETRASO + 400));
+    await lector.esperarAnuncio('Correo electrónico: Ese correo ya está suscrito');
+    await expect(canvas.getByRole('textbox', { name: 'Correo electrónico' })).toHaveFocus();
+  },
+});
+
+/** Llegan varios errores a la vez y el foco está en uno de los campos: se avisa de todos. */
+export const LectorVariosErroresConRetraso = meta.story({
+  name: 'Lector: varios errores que llegan con retraso',
+  render: () => (
+    <FormularioLento
+      respuesta={{ correo: 'Ese correo ya está suscrito', telefono: 'Escribe un teléfono de 9 cifras' }}
+    />
+  ),
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Teléfono, campo de texto');
+    await lector.paso('Esperar la respuesta', esperar(RETRASO + 400));
+    await lector.esperarAnuncio(
+      'Correo electrónico: Ese correo ya está suscrito',
+      'Teléfono: Escribe un teléfono de 9 cifras',
+    );
+  },
+});
+
+/**
+ * Al enviar, el correo falla al momento y recibe el foco; el servidor contesta después con el error del teléfono.
+ */
+function FormularioQueTardaAlEnviar() {
+  const [errores, setErrores] = useState<{ correo?: string; telefono?: string }>({});
+  return (
+    <form
+      aria-label="Contacto"
+      noValidate
+      style={columna}
+      onSubmit={(event) => {
+        event.preventDefault();
+        setErrores({ correo: validarCorreo('') });
+        (event.currentTarget.elements.namedItem('correo') as HTMLInputElement).focus();
+        setTimeout(() => setErrores((antes) => ({ ...antes, telefono: 'Ese teléfono ya está en uso' })), RETRASO);
+      }}
+    >
+      <Input nombre="Correo electrónico" name="correo" type="email" textoDeError={errores.correo} />
+      <Input nombre="Teléfono" name="telefono" type="tel" textoDeError={errores.telefono} />
+      <Button htmlType="submit">Enviar</Button>
+    </form>
+  );
+}
+
+export const LectorErrorConRetrasoAlEnviar = meta.story({
+  name: 'Lector: otro error que llega después de enviar',
+  render: () => <FormularioQueTardaAlEnviar />,
+  play: async ({ canvas, userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Foco en Enviar', () => canvas.getByRole('button', { name: 'Enviar' }).focus());
+    await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
+    await lector.esperarAnuncio('Correo electrónico, campo de texto, no válido, Falta la @ en el correo');
+    await lector.paso('Esperar la respuesta', esperar(RETRASO + 400));
+    await lector.esperarAnuncio('Teléfono: Ese teléfono ya está en uso');
   },
 });
 

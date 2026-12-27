@@ -64,10 +64,10 @@ let escuchando = false;
 /** Se ha enviado un formulario y desde entonces no se ha pulsado ninguna tecla ni el puntero. */
 let recienEnviado = false;
 /**
- * El foco ha cambiado de sitio desde lo último que hizo la persona (tecla, clic, escribir o enviar). Si ha llegado
- * a un campo, el lector lo lee con su error.
+ * Momento en que el foco cambió de sitio, si ha sido después de lo último que hizo la persona (tecla, clic, escribir
+ * o enviar). Si llegó a un campo, el lector lo leyó con el error que tuviera entonces.
  */
-let focoMovido = false;
+let llegadaDelFoco: number | undefined;
 
 function escucharInteraccion() {
   if (escuchando) return;
@@ -76,17 +76,17 @@ function escucharInteraccion() {
   const alInteractuar = (tipo: typeof ultimaInteraccion) => () => {
     ultimaInteraccion = tipo;
     recienEnviado = false;
-    focoMovido = false;
+    llegadaDelFoco = undefined;
   };
   document.addEventListener('pointerdown', alInteractuar('puntero'), true);
   document.addEventListener('keydown', alInteractuar('teclado'), true);
-  document.addEventListener('input', () => (focoMovido = false), true);
-  document.addEventListener('focusin', () => (focoMovido = true), true);
+  document.addEventListener('input', () => (llegadaDelFoco = undefined), true);
+  document.addEventListener('focusin', () => (llegadaDelFoco = performance.now()), true);
   document.addEventListener(
     'submit',
     () => {
       recienEnviado = true;
-      focoMovido = false;
+      llegadaDelFoco = undefined;
     },
     true,
   );
@@ -94,13 +94,15 @@ function escucharInteraccion() {
 
 /** Lo que se espera antes de avisar: da tiempo a que el formulario lleve el foco al campo con error. */
 const ESPERA_AVISO = 100;
+/** Un error que aparece hasta este tiempo después de llegar el foco cuenta como «a la vez»: el lector lo lee con el campo. */
+const A_LA_VEZ = 50;
 /** Lo que dura el aviso en la página. Después se vacía para que no se lea dos veces al recorrerla. */
 const DURACION_AVISO = 5000;
 
 type Aviso = { tieneFoco: () => boolean; avisar: () => void };
 
-/** Avisos por dar, de todos los Input de la página. */
-const avisosPendientes = new Set<Aviso>();
+/** Avisos por dar, de todos los Input de la página, con el momento en que apareció cada error. */
+const avisosPendientes = new Map<Aviso, number>();
 let esperaAvisos: ReturnType<typeof setTimeout> | undefined;
 
 /**
@@ -108,22 +110,27 @@ let esperaAvisos: ReturnType<typeof setTimeout> | undefined;
  * leer por su cuenta. Un lector lee el campo con su error cuando el foco llega a él, pero no lo vuelve a leer
  * si el foco ya estaba ahí.
  *
- * - Si el foco acaba de llegar a un campo con error (al enviar, cualquiera; si no, uno de los que avisan),
- *   silencio: ya se lee.
+ * - Si el foco llega a un campo con error (al enviar, cualquiera; si no, uno de los que avisan), los errores que
+ *   ya estaban o aparecen a la vez se callan. Los que llegan después (validación en el servidor) se avisan todos.
  * - Al enviar, si el foco ya estaba en un campo con error, se avisa de ese campo y no de los demás.
  * - En los demás casos se avisa de todos.
  */
 function avisarSinInterrumpir(aviso: Aviso) {
-  avisosPendientes.add(aviso);
+  avisosPendientes.set(aviso, performance.now());
   clearTimeout(esperaAvisos);
   esperaAvisos = setTimeout(() => {
-    const avisos = [...avisosPendientes];
+    const pendientes = [...avisosPendientes];
     avisosPendientes.clear();
-    const conFoco = avisos.find(({ tieneFoco }) => tieneFoco());
+    const llegada = llegadaDelFoco;
+    const conElFoco = (momento: number) => llegada !== undefined && momento <= llegada + A_LA_VEZ;
     const focoEnError = document.activeElement?.matches('.ab-input__campo[aria-invalid="true"]');
-    if (focoEnError && focoMovido && (recienEnviado || conFoco)) return;
-    if (focoEnError && recienEnviado) conFoco?.avisar();
-    else avisos.forEach(({ avisar }) => avisar());
+    const delFoco = pendientes.find(([{ tieneFoco }]) => tieneFoco());
+
+    let porAvisar = pendientes;
+    if (focoEnError && (recienEnviado ? llegada !== undefined : delFoco && conElFoco(delFoco[1])))
+      porAvisar = pendientes.filter(([, momento]) => !conElFoco(momento));
+    else if (focoEnError && recienEnviado && delFoco) porAvisar = [delFoco];
+    porAvisar.forEach(([{ avisar }]) => avisar());
   }, ESPERA_AVISO);
 }
 
