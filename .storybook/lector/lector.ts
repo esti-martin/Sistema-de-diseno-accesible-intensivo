@@ -20,11 +20,12 @@ async function describir(elemento: Element): Promise<string> {
   return frase;
 }
 
-/** Quita lo escrito en un campo: al teclear, un lector dice las letras, no vuelve a leer el campo. */
-const sinValor = (frase: string, elemento: Element) =>
-  elemento instanceof HTMLInputElement || elemento instanceof HTMLTextAreaElement
-    ? frase.replace(`, ${elemento.value}`, '')
-    : frase;
+/**
+ * Un campo de texto con el foco no se vuelve a leer cuando cambia: ni lo escrito, ni «no válido», ni su
+ * descripción. Escuchado con VoiceOver y Chrome (27-12-2026): el error que aparece así no se oye.
+ */
+const esCampoDeTexto = (elemento: Element) =>
+  elemento instanceof HTMLInputElement || elemento instanceof HTMLTextAreaElement;
 
 let historia: { id: string; lienzo: HTMLElement } | null = null;
 let activo: Lector | null = null;
@@ -57,7 +58,7 @@ export class Lector {
   async paso(accion: string, hacer: () => unknown): Promise<string[]> {
     const focoAntes = document.activeElement;
     const enLienzo = (elemento: Element | null): elemento is Element => !!elemento && this.#lienzo.contains(elemento);
-    const antes = enLienzo(focoAntes) ? sinValor(await describir(focoAntes), focoAntes) : '';
+    const antes = enLienzo(focoAntes) ? await describir(focoAntes) : '';
     await hacer();
     await this.#asentar();
     // Si la ventana no tiene el foco (mientras miras la pestaña), el navegador mueve el foco sin avisar
@@ -71,10 +72,11 @@ export class Lector {
     }
     const frases = await this.#nuevas();
     // Dos silencios del lector virtual que no tiene uno real: cuando el cursor de lectura ya estaba en el
-    // elemento que recibe el foco, y cuando el elemento con foco cambia de estado (de contraído a expandido).
+    // elemento que recibe el foco, y cuando el elemento con foco cambia de estado (de contraído a expandido),
+    // salvo en los campos de texto.
     if (enLienzo(foco)) {
       const ahora = await describir(foco);
-      const callado = foco !== focoAntes ? !frases.length : sinValor(ahora, foco) !== antes;
+      const callado = foco !== focoAntes ? !frases.length : !esCampoDeTexto(foco) && ahora !== antes;
       if (callado && ahora && !frases.includes(ahora)) frases.unshift(ahora);
     }
     return this.#apuntar(accion, frases);

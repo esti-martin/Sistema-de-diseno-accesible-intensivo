@@ -30,8 +30,9 @@ export type InputProps = Omit<ComponentPropsWithoutRef<'input'>, 'children' | 'a
   /**
    * Qué pasa y cómo corregirlo (propiedad `Texto de error` de Figma). Si se pasa, el campo pasa al
    * estado `Error`: `aria-invalid="true"`, borde rojo de 2 y el mensaje con icono debajo, que se
-   * anuncia como descripción. No hay error sin mensaje. Si aparece cuando el campo no tiene el foco,
-   * se anuncia una vez sin interrumpir, con el nombre del campo delante.
+   * anuncia como descripción. No hay error sin mensaje. Al aparecer se
+   * anuncia una vez sin interrumpir, con el nombre del campo delante, salvo si el foco acaba de llegar al
+   * campo: entonces ya se lee con él.
    *
    * El Input no mueve el foco: al enviar con errores, el formulario lo lleva siempre al primer campo con error.
    */
@@ -48,6 +49,11 @@ let ultimaInteraccion: 'teclado' | 'puntero' = 'teclado';
 let escuchando = false;
 /** Se ha enviado un formulario y desde entonces no se ha pulsado ninguna tecla ni el puntero. */
 let recienEnviado = false;
+/**
+ * El foco ha cambiado de sitio desde lo último que hizo la persona (tecla, clic, escribir o enviar). Si ha llegado
+ * a un campo, el lector lo lee con su error.
+ */
+let focoMovido = false;
 
 function escucharInteraccion() {
   if (escuchando) return;
@@ -56,10 +62,20 @@ function escucharInteraccion() {
   const alInteractuar = (tipo: typeof ultimaInteraccion) => () => {
     ultimaInteraccion = tipo;
     recienEnviado = false;
+    focoMovido = false;
   };
   document.addEventListener('pointerdown', alInteractuar('puntero'), true);
   document.addEventListener('keydown', alInteractuar('teclado'), true);
-  document.addEventListener('submit', () => (recienEnviado = true), true);
+  document.addEventListener('input', () => (focoMovido = false), true);
+  document.addEventListener('focusin', () => (focoMovido = true), true);
+  document.addEventListener(
+    'submit',
+    () => {
+      recienEnviado = true;
+      focoMovido = false;
+    },
+    true,
+  );
 }
 
 /** Lo que se espera antes de avisar: da tiempo a que el formulario lleve el foco al campo con error. */
@@ -69,14 +85,19 @@ const DURACION_AVISO = 5000;
 
 type Aviso = { tieneFoco: () => boolean; avisar: () => void };
 
-/** Errores que acaban de aparecer, de todos los Input de la página. */
+/** Avisos por dar, de todos los Input de la página. */
 const avisosPendientes = new Set<Aviso>();
 let esperaAvisos: ReturnType<typeof setTimeout> | undefined;
 
 /**
- * Junta los errores que aparecen a la vez (al enviar un formulario). No se avisa de ninguno si el lector ya
- * está leyendo un error: el foco está en uno de esos campos o, al enviar, en cualquier campo con error,
- * aunque lo tuviera de antes. Si no, se avisa de todos.
+ * Junta los errores que aparecen a la vez (al enviar un formulario) y avisa solo de lo que el lector no va a
+ * leer por su cuenta. Un lector lee el campo con su error cuando el foco llega a él, pero no lo vuelve a leer
+ * si el foco ya estaba ahí.
+ *
+ * - Si el foco acaba de llegar a un campo con error (al enviar, cualquiera; si no, uno de los que avisan),
+ *   silencio: ya se lee.
+ * - Al enviar, si el foco ya estaba en un campo con error, se avisa de ese campo y no de los demás.
+ * - En los demás casos se avisa de todos.
  */
 function avisarSinInterrumpir(aviso: Aviso) {
   avisosPendientes.add(aviso);
@@ -84,13 +105,12 @@ function avisarSinInterrumpir(aviso: Aviso) {
   esperaAvisos = setTimeout(() => {
     const avisos = [...avisosPendientes];
     avisosPendientes.clear();
-    const focoEnError = recienEnviado && document.activeElement?.matches('.ab-input__campo[aria-invalid="true"]');
-    if (focoEnError || avisos.some(({ tieneFoco }) => tieneFoco())) return;
-    avisos.forEach(({ avisar }) => avisar());
+    const conFoco = avisos.find(({ tieneFoco }) => tieneFoco());
+    const focoEnError = document.activeElement?.matches('.ab-input__campo[aria-invalid="true"]');
+    if (focoEnError && focoMovido && (recienEnviado || conFoco)) return;
+    if (focoEnError && recienEnviado) conFoco?.avisar();
+    else avisos.forEach(({ avisar }) => avisar());
   }, ESPERA_AVISO);
-  return () => {
-    avisosPendientes.delete(aviso);
-  };
 }
 
 /** Icono `lucide/triangle-exclamation-point` de Figma. Decorativo: el mensaje ya lo dice en texto. */
@@ -143,21 +163,41 @@ export function Input({
   const [foco, setFoco] = useState<'teclado' | 'puntero' | null>(null);
   useEffect(escucharInteraccion, []);
 
-  // Aviso del error que aparece sin el foco en el campo (WCAG 4.1.3). Un error que ya estaba al
-  // cargar la página no se avisa: se lee al llegar al campo.
+  // Aviso del error que aparece y que el lector no lee por su cuenta (WCAG 4.1.3). Un error que ya
+  // estaba al cargar la página no se avisa: se lee al llegar al campo.
   const contenedor = useRef<HTMLDivElement>(null);
-  const errorAnterior = useRef(textoDeError);
+  const errorActual = useRef(textoDeError);
   const [aviso, setAviso] = useState('');
+  // Cuántos avisos se han dado: distingue uno repetido del anterior.
+  const [vez, setVez] = useState(0);
+  const [avisoDelCampo] = useState<Aviso>(() => ({
+    tieneFoco: () => Boolean(contenedor.current?.contains(document.activeElement)),
+    avisar: () => {
+      if (!errorActual.current) return;
+      setAviso(errorActual.current);
+      setVez((antes) => antes + 1);
+    },
+  }));
   useEffect(() => {
-    if (errorAnterior.current === textoDeError) return;
-    errorAnterior.current = textoDeError;
+    if (errorActual.current === textoDeError) return;
+    errorActual.current = textoDeError;
     setAviso('');
-    if (!textoDeError) return;
-    return avisarSinInterrumpir({
-      tieneFoco: () => Boolean(contenedor.current?.contains(document.activeElement)),
-      avisar: () => setAviso(textoDeError),
-    });
-  }, [textoDeError]);
+    if (textoDeError) avisarSinInterrumpir(avisoDelCampo);
+    else avisosPendientes.delete(avisoDelCampo);
+  }, [textoDeError, avisoDelCampo]);
+  // Al enviar su formulario se vuelve a avisar, aunque el error sea el mismo de antes.
+  useEffect(() => {
+    const alEnviar = (event: SubmitEvent) => {
+      if (!(event.target as Element).contains(contenedor.current)) return;
+      setAviso('');
+      avisarSinInterrumpir(avisoDelCampo);
+    };
+    document.addEventListener('submit', alEnviar, true);
+    return () => {
+      document.removeEventListener('submit', alEnviar, true);
+      avisosPendientes.delete(avisoDelCampo);
+    };
+  }, [avisoDelCampo]);
   useEffect(() => {
     if (!aviso) return;
     const vaciar = setTimeout(() => setAviso(''), DURACION_AVISO);
@@ -219,7 +259,9 @@ export function Input({
       )}
       {/* Siempre en la página, vacío: un lector solo anuncia los cambios de una zona que ya existía. */}
       <span className="ab-input__aviso" aria-live="polite" aria-atomic="true">
-        {aviso && `${nombre}: ${aviso}`}
+        {/* VoiceOver con Chrome calla un aviso idéntico al anterior, aunque la zona se haya vaciado entre medias.
+            Cada aviso es un elemento nuevo y uno de cada dos acaba en un espacio que no se ve ni se lee. */}
+        {aviso && <span key={vez}>{`${nombre}: ${aviso}${vez % 2 ? '' : '\u00a0'}`}</span>}
       </span>
     </div>
   );
