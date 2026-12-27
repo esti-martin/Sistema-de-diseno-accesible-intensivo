@@ -1,6 +1,7 @@
 import {
   useId,
   useEffect,
+  useRef,
   useState,
   type ComponentPropsWithoutRef,
   type FocusEvent,
@@ -29,7 +30,10 @@ export type InputProps = Omit<ComponentPropsWithoutRef<'input'>, 'children' | 'a
   /**
    * Qué pasa y cómo corregirlo (propiedad `Texto de error` de Figma). Si se pasa, el campo pasa al
    * estado `Error`: `aria-invalid="true"`, borde rojo de 2 y el mensaje con icono debajo, que se
-   * anuncia como descripción. No hay error sin mensaje.
+   * anuncia como descripción. No hay error sin mensaje. Si aparece cuando el campo no tiene el foco,
+   * se anuncia una vez sin interrumpir, con el nombre del campo delante.
+   *
+   * El Input no mueve el foco: al enviar con errores, el formulario lo lleva siempre al primer campo con error.
    */
   textoDeError?: string;
   /** Clase para el contenedor de la componente. El resto de atributos va al `<input>`. */
@@ -49,6 +53,34 @@ function escucharInteraccion() {
   // En fase de captura: llega antes del foco que provoca el propio clic o la tecla.
   document.addEventListener('pointerdown', () => (ultimaInteraccion = 'puntero'), true);
   document.addEventListener('keydown', () => (ultimaInteraccion = 'teclado'), true);
+}
+
+/** Lo que se espera antes de avisar: da tiempo a que el formulario lleve el foco al campo con error. */
+const ESPERA_AVISO = 100;
+/** Lo que dura el aviso en la página. Después se vacía para que no se lea dos veces al recorrerla. */
+const DURACION_AVISO = 5000;
+
+type Aviso = { tieneFoco: () => boolean; avisar: () => void };
+
+/** Errores que acaban de aparecer, de todos los Input de la página. */
+const avisosPendientes = new Set<Aviso>();
+let esperaAvisos: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Junta los errores que aparecen a la vez (al enviar un formulario). Si el foco está en uno de esos
+ * campos, el lector ya lee ahí su error y no se avisa de ninguno; si no, se avisa de todos.
+ */
+function avisarSinInterrumpir(aviso: Aviso) {
+  avisosPendientes.add(aviso);
+  clearTimeout(esperaAvisos);
+  esperaAvisos = setTimeout(() => {
+    const avisos = [...avisosPendientes];
+    avisosPendientes.clear();
+    if (!avisos.some(({ tieneFoco }) => tieneFoco())) avisos.forEach(({ avisar }) => avisar());
+  }, ESPERA_AVISO);
+  return () => {
+    avisosPendientes.delete(aviso);
+  };
 }
 
 /** Icono `lucide/triangle-exclamation-point` de Figma. Decorativo: el mensaje ya lo dice en texto. */
@@ -101,6 +133,27 @@ export function Input({
   const [foco, setFoco] = useState<'teclado' | 'puntero' | null>(null);
   useEffect(escucharInteraccion, []);
 
+  // Aviso del error que aparece sin el foco en el campo (WCAG 4.1.3). Un error que ya estaba al
+  // cargar la página no se avisa: se lee al llegar al campo.
+  const contenedor = useRef<HTMLDivElement>(null);
+  const errorAnterior = useRef(textoDeError);
+  const [aviso, setAviso] = useState('');
+  useEffect(() => {
+    if (errorAnterior.current === textoDeError) return;
+    errorAnterior.current = textoDeError;
+    setAviso('');
+    if (!textoDeError) return;
+    return avisarSinInterrumpir({
+      tieneFoco: () => Boolean(contenedor.current?.contains(document.activeElement)),
+      avisar: () => setAviso(textoDeError),
+    });
+  }, [textoDeError]);
+  useEffect(() => {
+    if (!aviso) return;
+    const vaciar = setTimeout(() => setAviso(''), DURACION_AVISO);
+    return () => clearTimeout(vaciar);
+  }, [aviso]);
+
   const alPulsar = (event: PointerEvent<HTMLInputElement>) => {
     // Si ya tenía el foco del teclado y se pulsa, pasa a Active o ErrorActive.
     if (document.activeElement === event.currentTarget) setFoco('puntero');
@@ -109,6 +162,7 @@ export function Input({
 
   const alEnfocar = (event: FocusEvent<HTMLInputElement>) => {
     setFoco(ultimaInteraccion);
+    setAviso('');
     onFocus?.(event);
   };
 
@@ -119,6 +173,7 @@ export function Input({
 
   return (
     <div
+      ref={contenedor}
       className={['ab-input', className].filter(Boolean).join(' ')}
       data-foco={foco ?? undefined}
       data-disabled={disabled || undefined}
@@ -152,6 +207,10 @@ export function Input({
           <span>{textoDeError}</span>
         </p>
       )}
+      {/* Siempre en la página, vacío: un lector solo anuncia los cambios de una zona que ya existía. */}
+      <span className="ab-input__aviso" aria-live="polite" aria-atomic="true">
+        {aviso && `${nombre}: ${aviso}`}
+      </span>
     </div>
   );
 }
