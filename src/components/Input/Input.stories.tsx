@@ -91,6 +91,28 @@ export const Disabled = meta.story({
   },
 });
 
+// ── Show Obligatorio: «(obligatorio)» sale solo con `required` ──
+
+export const Obligatorio = meta.story({
+  args: { required: true },
+  play: async ({ canvas }) => {
+    // La marca se ve, pero no entra en el nombre: el lector ya dice «obligatorio» por el atributo nativo.
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toBeRequired();
+    await expect(canvas.getByText('(obligatorio)')).toBeVisible();
+  },
+});
+
+export const ObligatorioDeshabilitado = meta.story({
+  name: 'Obligatorio (Disabled)',
+  args: { required: true, disabled: true, defaultValue: 'ana@correo.es' },
+  play: async ({ canvas }) => {
+    // La marca se atenúa igual que la etiqueta.
+    const marca = canvas.getByText('(obligatorio)');
+    await expect(getComputedStyle(marca).color).toBe(getComputedStyle(canvas.getByText('Correo electrónico')).color);
+  },
+});
+
 // ── Foco: el anillo solo aparece con el teclado; con el puntero el campo pasa a Active ──
 
 /** ¿Se pinta el anillo de foco? */
@@ -194,6 +216,74 @@ export const ErrorActive = meta.story({
   },
 });
 
+// ── Status=ReadOnly y ReadOnlyFocus: fondo blanco, borde de 1, sin sombra, y anillo también con el puntero ──
+
+const fondoDeToken = (campo: HTMLElement, token: string) => {
+  const muestra = document.createElement('div');
+  muestra.style.background = `var(${token})`;
+  document.body.append(muestra);
+  const esperado = getComputedStyle(muestra).backgroundColor;
+  muestra.remove();
+  return getComputedStyle(campo).backgroundColor === esperado;
+};
+
+export const ReadOnly = meta.story({
+  args: { readOnly: true, defaultValue: 'ana@correo.es' },
+  play: async ({ canvas }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await expect(campo).toHaveAttribute('readonly');
+    await expect(canvas.getByText('(solo lectura)')).toBeVisible();
+    await expect(fondoDeToken(campo, '--color-surface-background-neutral')).toBe(true);
+    await expect(bordeDeDos(campo)).toBe(false);
+    await expect(tieneSombra(campo)).toBe(false);
+    await expect(tieneAnillo(campo)).toBe(false);
+  },
+});
+
+export const ReadOnlyFocus = meta.story({
+  args: { readOnly: true, defaultValue: 'ana@correo.es' },
+  play: async ({ canvas, userEvent, args }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    const antes = campo.getBoundingClientRect();
+    await userEvent.tab();
+    await expect(campo).toHaveFocus();
+    await expect(campo.getBoundingClientRect()).toEqual(antes);
+    await expect(tieneAnillo(campo)).toBe(true);
+    await expect(separacionDeFigma(campo)).toBe(true);
+    await expect(bordeDeDos(campo)).toBe(false);
+    await expect(tieneSombra(campo)).toBe(false);
+    // Escribir no cambia el valor.
+    await userEvent.keyboard('otro');
+    await expect(campo).toHaveValue('ana@correo.es');
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+});
+
+export const ReadOnlyFocusPuntero = meta.story({
+  name: 'ReadOnlyFocus (con el puntero)',
+  args: { readOnly: true, defaultValue: 'ana@correo.es' },
+  play: async ({ canvas, userEvent }) => {
+    const campo = canvas.getByRole('textbox', { name: 'Correo electrónico' });
+    await userEvent.click(campo);
+    await expect(campo).toHaveFocus();
+    // Aquí no hay borde grueso ni sombra: sin el anillo no se vería dónde está el foco.
+    await expect(tieneAnillo(campo)).toBe(true);
+    await expect(bordeDeDos(campo)).toBe(false);
+    await expect(tieneSombra(campo)).toBe(false);
+  },
+});
+
+/** Un dato que no se puede cambiar no se puede exigir: gana solo lectura. */
+export const ReadOnlyYObligatorio = meta.story({
+  name: 'ReadOnly (con required)',
+  args: { readOnly: true, required: true, defaultValue: 'ana@correo.es' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('(solo lectura)')).toBeVisible();
+    await expect(canvas.queryByText('(obligatorio)')).not.toBeInTheDocument();
+    await expect(canvas.getByRole('textbox', { name: 'Correo electrónico' })).not.toBeRequired();
+  },
+});
+
 // ── Teclado: una historia por fila de la tabla del contrato ──
 
 export const TecladoEscribir = meta.story({
@@ -287,9 +377,10 @@ export const TextoLargo = meta.story({
     textoDeAyuda: 'Usa una dirección que revises a menudo; te enviaremos un correo para confirmar la suscripción',
     textoDeError: 'Falta la @ en el correo: escríbelo completo, por ejemplo nombre@dominio.es',
     defaultValue: 'ana@correo',
+    required: true,
   },
   play: async ({ canvasElement }) => {
-    for (const texto of canvasElement.querySelectorAll('.ab-input__nombre, .ab-input__ayuda, .ab-input__error')) {
+    for (const texto of canvasElement.querySelectorAll('.ab-input__nombre, .ab-input__marca, .ab-input__ayuda, .ab-input__error')) {
       await expect(texto.scrollWidth).toBeLessThanOrEqual(texto.clientWidth);
     }
   },

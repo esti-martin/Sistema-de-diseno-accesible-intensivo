@@ -26,16 +26,23 @@
 
 /* Los textos saltan de línea; nunca se truncan. */
 .ab-input__nombre,
+.ab-input__marca,
 .ab-input__ayuda,
 .ab-input__error {
   margin: 0;
   overflow-wrap: anywhere;
 }
 
+/* Marco `Etiqueta` de Figma: si la marca no cabe junto al nombre, baja a la línea siguiente. */
 .ab-input__nombre {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--sizes-spacing-4);
   color: var(--color-text-title-black);
 }
 
+/* «(obligatorio)» o «(solo lectura)». */
+.ab-input__marca,
 .ab-input__ayuda {
   color: var(--color-text-body-light-black);
 }
@@ -70,7 +77,7 @@
   opacity: 1;
 }
 
-/* Borde de 2 en todos los estados menos Default y Disabled. El padding descuenta el borde para
+/* Borde de 2 en todos los estados menos Default, Disabled, ReadOnly y ReadOnlyFocus. El padding descuenta el borde para
    que el campo no cambie de tamaño. */
 .ab-input__campo:hover:not(:disabled),
 .ab-input[data-foco] .ab-input__campo,
@@ -113,6 +120,27 @@
   border-color: var(--color-borders-states-error-default);
 }
 
+/* ── ReadOnly y ReadOnlyFocus ── */
+
+/* No se escribe: sin sombra ni marcador de texto, y sin cambios al pasar el puntero. */
+.ab-input[data-solo-lectura] .ab-input__campo {
+  background: var(--color-surface-background-neutral);
+  box-shadow: none;
+  caret-color: transparent;
+}
+
+.ab-input[data-solo-lectura] .ab-input__campo:not(:disabled, [aria-invalid='true']) {
+  padding: calc(var(--sizes-spacing-16) - var(--sizes-borders-1));
+  border-width: var(--sizes-borders-1);
+  border-color: var(--color-borders-default-light-black);
+}
+
+/* El anillo sale también con el puntero: aquí no hay borde de 2 ni sombra que señalen el foco. */
+.ab-input[data-solo-lectura][data-foco] .ab-input__campo {
+  outline: var(--sizes-borders-2) solid var(--color-borders-button-on-button-focus);
+  outline-offset: var(--sizes-spacing-2);
+}
+
 /* ── Mensaje de error ── */
 
 .ab-input__error {
@@ -131,7 +159,7 @@
 
 /* ── Disabled ── */
 
-.ab-input[data-disabled] :is(.ab-input__nombre, .ab-input__ayuda) {
+.ab-input[data-disabled] :is(.ab-input__nombre, .ab-input__marca, .ab-input__ayuda) {
   color: var(--color-text-input-disabled);
 }
 
@@ -151,12 +179,13 @@
     border-color: CanvasText;
   }
 
-  .ab-input[data-foco='teclado'] .ab-input__campo {
+  .ab-input[data-foco='teclado'] .ab-input__campo,
+  .ab-input[data-solo-lectura][data-foco] .ab-input__campo {
     outline-color: Highlight;
   }
 
   .ab-input .ab-input__campo.ab-input__campo:disabled,
-  .ab-input[data-disabled] :is(.ab-input__nombre, .ab-input__ayuda) {
+  .ab-input[data-disabled] :is(.ab-input__nombre, .ab-input__marca, .ab-input__ayuda) {
     border-color: GrayText;
     color: GrayText;
   }

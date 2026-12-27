@@ -37,6 +37,16 @@ export type InputProps = Omit<ComponentPropsWithoutRef<'input'>, 'children' | 'a
    * El Input no mueve el foco: al enviar con errores, el formulario lo lleva siempre al primer campo con error.
    */
   textoDeError?: string;
+  /**
+   * El dato es obligatorio (propiedad `Show Obligatorio` de Figma): añade «(obligatorio)» a la etiqueta.
+   * Con `readOnly` no se aplica.
+   */
+  required?: boolean;
+  /**
+   * El valor se puede leer, seleccionar y copiar, pero no cambiar (`Status=ReadOnly` de Figma): fondo blanco y
+   * «(solo lectura)» en la etiqueta. Recibe el foco y se envía con el formulario. Para un dato suelto, usa texto normal.
+   */
+  readOnly?: boolean;
   /** Clase para el contenedor de la componente. El resto de atributos va al `<input>`. */
   className?: string;
 };
@@ -143,6 +153,8 @@ export function Input({
   onBlur,
   onPointerDown,
   disabled,
+  required,
+  readOnly,
   'aria-describedby': describedBy,
   ...rest
 }: InputProps) {
@@ -153,6 +165,10 @@ export function Input({
 
   const conAyuda = Boolean(textoDeAyuda);
   const conError = Boolean(textoDeError);
+  // Un dato que no se puede cambiar no se puede exigir.
+  const obligatorio = Boolean(required && !readOnly);
+  const soloLectura = Boolean(readOnly && !disabled);
+  const marca = soloLectura ? '(solo lectura)' : obligatorio ? '(obligatorio)' : undefined;
   const descripcion =
     [describedBy, conAyuda && ayudaId, conError && errorId].filter(Boolean).join(' ') || undefined;
 
@@ -227,10 +243,17 @@ export function Input({
       className={['ab-input', className].filter(Boolean).join(' ')}
       data-foco={foco ?? undefined}
       data-disabled={disabled || undefined}
+      data-solo-lectura={soloLectura || undefined}
     >
       <div className="ab-input__etiquetas">
         <label htmlFor={campoId} className="ab-input__nombre outstanding-xs">
           {nombre}
+          {/* Oculta al lector: ya lo dice por `required` y `readonly`, y se oiría dos veces. */}
+          {marca && (
+            <span className="ab-input__marca body-xs" aria-hidden="true">
+              {marca}
+            </span>
+          )}
         </label>
         {conAyuda && (
           <p id={ayudaId} className="ab-input__ayuda body-xs">
@@ -246,6 +269,8 @@ export function Input({
           onFocus={alEnfocar}
           onBlur={alSalir}
           disabled={disabled}
+          required={obligatorio}
+          readOnly={readOnly}
           aria-invalid={conError || undefined}
           aria-describedby={descripcion}
           className="ab-input__campo body-xs"
