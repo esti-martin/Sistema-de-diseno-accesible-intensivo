@@ -35,6 +35,7 @@ Este sistema de diseño lo gobiernan diseñadoras y diseñadores, no personas de
 - **Ninguna componente se da por terminada si no es accesible**: cada tecla del contrato tiene su test, cada anuncio de lector de pantalla tiene su historia `Lector: …`, axe se ejecuta en modo `error` en todas las historias (`.storybook/preview.tsx`) y oxlint revisa `jsx-a11y`.
   - **Lector de pantalla**: la pestaña «Lector de pantalla» de Storybook (`.storybook/lector/`) enseña lo que se anuncia en cada historia. Es un lector simulado y en español traducido por nosotros: **no sustituye a las pruebas manuales con NVDA y VoiceOver**. Si lo que se anuncia no coincide con la ficha, se pregunta antes de cambiar nada.
   - **Se comprueba solo**: la GitHub Action de cada PR (`test-stories`, en `.github/workflows/tokens.yml`) y la que publica la librería (`release.yml`) ejecutan las pruebas de todas las historias y axe con `npx storybook tools test run`.
+  - **La audita otro agente**: quien construye o cambia una componente no da por buena su propia accesibilidad. Al terminar, la revisa el subagente `auditor-accesibilidad` (`.claude/agents/`), con el contexto limpio y sin herramientas para editar ni ejecutar comandos. Se le pasa solo el nombre, la dirección de Storybook y la salida de las pruebas (paso 9 de `/codigo-nuevo-componente`). Un hallazgo no se descarta sin preguntar. No se le añaden herramientas que escriban.
 
 ## Librería publicada
 
