@@ -35,7 +35,9 @@ jobs:
       # Ni sin que todas las historias pasen sus pruebas y axe (en un navegador real).
       - run: npx playwright install --with-deps chromium
       - run: npx storybook tools test run
+      # Incluye la documentación para agentes (dist/docs); si no se puede generar, no se publica.
       - run: npm run build:lib
+      - run: npm run test:docs
       - id: changesets
         uses: changesets/action@v1
         with:

@@ -5,6 +5,7 @@ import {
   DoDont,
   KeyboardTable,
   Note,
+  SoloEquipo,
   TokenTable,
   WcagTable,
   WhenToUse,
@@ -32,7 +33,7 @@ El componente “Skip to content” permite a las personas usuarias de teclado y
 </Note>
 
 ```tsx
-import { SkipToContent } from '../components/SkipToContent';
+import { SkipToContent } from '@esti-martin/autiblog-ds';
 
 <body>
   <SkipToContent />
@@ -259,6 +260,8 @@ Label in Name (WCAG 2.5.3): el nombre accesible es el propio texto visible, así
   ]}
 />
 
+<SoloEquipo>
+
 ### Comprobaciones manuales
 
 - [ ] NVDA + Firefox: el primer Tab anuncia “Enlace, Saltar a contenido principal” y Enter lleva al contenido.
@@ -266,3 +269,5 @@ Label in Name (WCAG 2.5.3): el nombre accesible es el propio texto visible, así
 - [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y la cabecera baja sin solaparse.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se corta.
 - [ ] Colores forzados (alto contraste de Windows): el enlace lleva borde y el anillo usa `Highlight`.
+
+</SoloEquipo>

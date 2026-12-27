@@ -6,6 +6,7 @@ import {
   DoDont,
   KeyboardTable,
   Note,
+  SoloEquipo,
   TokenTable,
   WcagTable,
   WhenToUse,
@@ -23,7 +24,7 @@ El componente PricingCards es un contenedor estructurado para presentar un plan 
 <Canvas of={PricingCardsStories.Rejilla} />
 
 ```tsx
-import { PricingCards } from '../components/PricingCards';
+import { PricingCards } from '@esti-martin/autiblog-ds';
 
 <PricingCards
   type="Popular"
@@ -263,6 +264,8 @@ El enlace mide al menos `sizes/target/min` de alto y de ancho (lo garantiza `Lin
   ]}
 />
 
+<SoloEquipo>
+
 ### Comprobaciones manuales
 
 - [ ] NVDA + Firefox: al entrar, «Club Autiblog, artículo»; el enlace, «Unirme al club, enlace»; la lista, «Características de Club Autiblog».
@@ -271,3 +274,5 @@ El enlace mide al menos `sizes/target/min` de alto y de ancho (lo garantiza `Lin
 - [ ] Zoom al 200 % y 320 px de ancho: las tarjetas crecen en altura y nada se corta.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
 - [ ] Colores forzados (alto contraste de Windows): se ven el borde de la tarjeta, la etiqueta y el foco.
+
+</SoloEquipo>

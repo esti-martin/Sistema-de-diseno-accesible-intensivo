@@ -1,5 +1,5 @@
 import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
-import { ApgLink, KeyboardTable, Note, TokenTable, WcagTable } from '../../docs/blocks';
+import { ApgLink, KeyboardTable, Note, SoloEquipo, TokenTable, WcagTable } from '../../docs/blocks';
 import * as PricingCardsGroupStories from './PricingCardsGroup.stories';
 
 <Meta of={PricingCardsGroupStories} />
@@ -13,8 +13,7 @@ Reparte varias tarjetas `PricingCards` en filas para compararlas. Las tarjetas m
 <Canvas of={PricingCardsGroupStories.Default} />
 
 ```tsx
-import { PricingCards } from '../components/PricingCards';
-import { PricingCardsGroup } from '../components/PricingCardsGroup';
+import { PricingCards, PricingCardsGroup } from '@esti-martin/autiblog-ds';
 
 <section aria-labelledby="titulo-planes">
   <h2 id="titulo-planes">Planes y tarifas</h2>
@@ -118,8 +117,12 @@ El orden visual y el del DOM coinciden siempre: el grupo no reordena las tarjeta
   ]}
 />
 
+<SoloEquipo>
+
 ### Comprobaciones manuales
 
 - [ ] Zoom al 200 % y al 400 % en un escritorio de 1280 px: las tarjetas pasan de fila y, con una sola por fila, ocupan todo el ancho.
 - [ ] 320 px de ancho: no aparece scroll horizontal.
 - [ ] Espaciado de texto (WCAG 1.4.12): las tarjetas crecen en altura y nada se solapa.
+
+</SoloEquipo>

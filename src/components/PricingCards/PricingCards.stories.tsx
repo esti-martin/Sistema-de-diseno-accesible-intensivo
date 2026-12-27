@@ -6,6 +6,9 @@ import { PricingCardsGroup } from '../PricingCardsGroup';
 import { PricingCards } from './PricingCards';
 
 const PUNTOS = ['Contenido semanal', 'Autismo y neurodiversidad', 'Divulgación científica', 'Lo recibes en tu email'];
+const DESCRIPCION = 'Contenido semanal sobre autismo, ciencia y neurodiversidad.';
+// Las historias no navegan: así el lienzo no cambia de página al pulsar.
+const noNavegar = (evento: MouseEvent<HTMLAnchorElement>) => evento.preventDefault();
 
 const meta = preview.meta({
   component: PricingCards,
@@ -13,12 +16,11 @@ const meta = preview.meta({
     heading: 'Newsletter',
     price: '0€',
     period: 'mensual',
-    description: 'Contenido semanal sobre autismo, ciencia y neurodiversidad.',
+    description: DESCRIPCION,
     href: '#newsletter',
     action: 'Apuntarme a la newsletter',
     features: PUNTOS,
-    // Las historias no navegan: así el lienzo no cambia de página al pulsar.
-    onActionClick: fn((evento: MouseEvent<HTMLAnchorElement>) => evento.preventDefault()),
+    onActionClick: fn(noNavegar),
   },
   decorators: [
     // Las tarjetas siempre van en un PricingCardsGroup, que les da su ancho (sizes/card/min o toda la fila).
@@ -76,14 +78,14 @@ const PLANES = [
 export const Rejilla = meta.story({
   name: 'Varias tarjetas',
   parameters: { conGrupoPropio: true },
-  render: (args) => (
+  render: () => (
     <section aria-labelledby="titulo-planes">
       <h2 id="titulo-planes" className="title-m">
         Planes y tarifas
       </h2>
       <PricingCardsGroup>
         {PLANES.map((plan) => (
-          <PricingCards key={plan.href} {...args} {...plan} />
+          <PricingCards key={plan.href} {...plan} description={DESCRIPCION} features={PUNTOS} onActionClick={fn(noNavegar)} />
         ))}
       </PricingCardsGroup>
     </section>

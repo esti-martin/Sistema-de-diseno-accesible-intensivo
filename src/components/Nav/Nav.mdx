@@ -6,6 +6,7 @@ import {
   DoDont,
   KeyboardTable,
   Note,
+  SoloEquipo,
   TokenTable,
   WcagTable,
   WhenToUse,
@@ -23,8 +24,7 @@ El componente «Nav» es la barra de navegación superior del sitio. Reúne la i
 <Canvas of={NavStories.Default} />
 
 ```tsx
-import { Nav } from '../components/Nav';
-import { NavItem } from '../components/NavItem';
+import { Nav, NavItem } from '@esti-martin/autiblog-ds';
 
 <Nav
   showSkipToContent
@@ -93,8 +93,6 @@ import { NavItem } from '../components/NavItem';
 Esto es lo que pinta el Nav por dentro cuando `showSkipToContent` está activo. `skipToContentHref` y `skipToContentText` llegan a `href` y al texto de `SkipToContent`:
 
 ```tsx
-import { SkipToContent } from '../SkipToContent';
-
 <header className="ab-nav">
   {showSkipToContent && <SkipToContent href={skipToContentHref}>{skipToContentText}</SkipToContent>}
   <div className="ab-nav__bar">…</div>
@@ -259,6 +257,8 @@ Todos los elementos pulsables miden al menos `sizes/target/min` (44 × 44): los 
   ]}
 />
 
+<SoloEquipo>
+
 ### Comprobaciones manuales
 
 - [ ] NVDA + Firefox: primer Tab, «Saltar a contenido principal, enlace»; Enter lleva al contenido. «Principal, navegación»; «Tienda, enlace, página actual».
@@ -266,3 +266,5 @@ Todos los elementos pulsables miden al menos `sizes/target/min` (44 × 44): los 
 - [ ] Zoom al 200 %: la cabecera salta de línea y nada se corta.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
 - [ ] Colores forzados (alto contraste de Windows): se ven el enlace de salto, el foco del logo y la página actual.
+
+</SoloEquipo>

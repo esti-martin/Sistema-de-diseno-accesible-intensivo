@@ -23,7 +23,7 @@ jobs:
       # Revisa todo el repo; en los .css pasa también Stylelint (stylelint.config.mjs).
       - run: node scripts/check-tokens.mjs
 
-  # El paquete que se publica en GitHub Packages se construye y empaqueta sin errores.
+  # El paquete que se publica en GitHub Packages se construye, se instala y trae su documentación.
   build-lib:
     runs-on: ubuntu-latest
     steps:
@@ -34,7 +34,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:lib
-      - run: npm pack --dry-run
+      # Con su documentación para agentes: falla si algo de Storybook no se puede convertir a texto,
+      # si `init` no funciona o si un ejemplo no compila en otro proyecto.
+      - run: npm run test:docs
 
   # Pruebas de todas las historias (teclado, foco, estados) y axe en modo "error" (.storybook/preview.tsx).
   test-stories:

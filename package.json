@@ -7,7 +7,11 @@
     "type": "git",
     "url": "git+https://github.com/esti-martin/Sistema-de-diseno-accesible-intensivo.git"
   },
+  "bin": {
+    "autiblog-ds": "bin/autiblog-ds.mjs"
+  },
   "files": [
+    "bin",
     "dist"
   ],
   "sideEffects": [
@@ -21,6 +25,7 @@
     "./tokens.css": "./dist/tokens.css",
     "./styles.css": "./dist/styles.css",
     "./tokens.json": "./dist/tokens.json",
+    "./docs/*": "./dist/docs/*",
     "./package.json": "./package.json"
   },
   "module": "./dist/index.js",
@@ -40,7 +45,9 @@
     "build-storybook": "storybook build",
     "tokens": "node scripts/build-tokens.mjs",
     "prepare": "git config core.hooksPath .githooks || true",
-    "build:lib": "vite build -c vite.lib.config.ts && vite build -c vite.lib.config.ts --mode tokens && tsc -p tsconfig.lib.json && cp src/tokens/tokens.json dist/tokens.json",
+    "build:lib": "vite build -c vite.lib.config.ts && vite build -c vite.lib.config.ts --mode tokens && tsc -p tsconfig.lib.json && cp src/tokens/tokens.json dist/tokens.json && npm run build:docs",
+    "build:docs": "node scripts/docs/build-docs.mjs",
+    "test:docs": "node scripts/docs/probar-paquete.mjs",
     "prepublishOnly": "npm run lint:tokens && npm run build:lib",
     "changeset": "changeset",
     "version-packages": "changeset version",
@@ -56,6 +63,7 @@
     "@fontsource/lato": "^5.3.1",
     "@fontsource/literata": "^5.3.1",
     "@guidepup/virtual-screen-reader": "^0.33.0",
+    "@mdx-js/rollup": "^3.1.1",
     "@storybook/addon-a11y": "^11.0.5",
     "@storybook/addon-docs": "^11.0.5",
     "@storybook/addon-vitest": "^11.0.5",
@@ -73,12 +81,16 @@
     "react": "^19.3.1",
     "react-docgen": "^8.0.2",
     "react-dom": "^19.3.1",
+    "rehype-parse": "^9.0.1",
+    "rehype-remark": "^10.0.1",
     "remark-gfm": "^4.0.1",
+    "remark-stringify": "^11.0.0",
     "storybook": "^11.0.5",
     "stylelint": "^18.2.0",
     "stylelint-declaration-strict-value": "^1.13.0",
     "stylelint-value-no-unknown-custom-properties": "^6.1.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "unified": "^11.0.5",
     "vite": "^8.4.0",
     "vitest": "latest"
   }
