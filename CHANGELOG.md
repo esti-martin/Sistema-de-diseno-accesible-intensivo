@@ -1,5 +1,16 @@
 # @esti-martin/autiblog-ds
 
+## 0.2.0
+
+### Minor Changes
+
+- 5466e4c: `NavItem` sin `href` es un botón, para las opciones de la navegación que abren algo en la misma página (como el buscador), con el mismo aspecto que un enlace. Lo que abre va en la prop nueva `panel`.
+
+### Patch Changes
+
+- 5466e4c: `Input`: al enviar con errores, si el foco va a un campo que ya tenía su error, no se avisa además de los errores de los otros campos.
+- 5466e4c: `PricingCards`: los lectores de pantalla leen el importe y el periodo de una sola vez («4€ mensual»). No cambia nada a la vista.
+
 ## 0.1.3
 
 ### Patch Changes
