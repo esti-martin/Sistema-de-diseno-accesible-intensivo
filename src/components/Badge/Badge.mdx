@@ -6,6 +6,7 @@ import {
   DoDont,
   KeyboardTable,
   Note,
+  SoloEquipo,
   TokenTable,
   WcagTable,
   WhenToUse,
@@ -23,7 +24,7 @@ El componente «Badge» destaca un elemento o comunica su estado con una etiquet
 <Canvas of={BadgeStories.Default} />
 
 ```tsx
-import { Badge } from '../components/Badge';
+import { Badge } from '@esti-martin/autiblog-ds';
 
 <Badge type="Success">Disponible</Badge>
 ```
@@ -263,6 +264,8 @@ El Badge no es un objetivo táctil, así que no se le aplica el criterio 2.5.8. 
   ]}
 />
 
+<SoloEquipo>
+
 ### Comprobaciones manuales
 
 - [ ] NVDA + Firefox: el texto se lee dentro del flujo («Newsletter, El más popular»), sin rol y sin parada de Tab.
@@ -270,3 +273,5 @@ El Badge no es un objetivo táctil, así que no se le aplica el criterio 2.5.8. 
 - [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y la píldora crece.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
 - [ ] Colores forzados (alto contraste de Windows): se ve el borde de la píldora en todas las variantes.
+
+</SoloEquipo>

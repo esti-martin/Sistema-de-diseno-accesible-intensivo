@@ -6,6 +6,7 @@ import {
   DoDont,
   KeyboardTable,
   Note,
+  SoloEquipo,
   TokenTable,
   WcagTable,
   WhenToUse,
@@ -23,7 +24,7 @@ El componente NavItem representa cada opción o enlace individual dentro de las 
 <Canvas of={NavItemStories.TecladoShiftTab} />
 
 ```tsx
-import { NavItem } from '../components/NavItem';
+import { NavItem } from '@esti-martin/autiblog-ds';
 
 <nav aria-label="Principal">
   <ul>
@@ -295,6 +296,8 @@ Todas las variantes miden al menos `sizes/target/min` de alto y de ancho, tambi�
   ]}
 />
 
+<SoloEquipo>
+
 ### Comprobaciones manuales
 
 - [ ] NVDA + Firefox: «Tienda, enlace, página actual»; en Icon, «Carrito, enlace».
@@ -303,3 +306,5 @@ Todas las variantes miden al menos `sizes/target/min` de alto y de ancho, tambi�
 - [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y no se corta.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
 - [ ] Colores forzados (alto contraste de Windows): se ven la barra de la página actual, el borde de CTA y el foco.
+
+</SoloEquipo>

@@ -41,6 +41,10 @@ Este sistema de diseño lo gobiernan diseñadoras y diseñadores, no personas de
 
 - La librería se publica en GitHub Packages como `@esti-martin/autiblog-ds` (ver README, "Publicar una versión"). Su entrada es `src/index.ts`: **toda componente nueva se exporta ahí**.
 - **Todo PR que cambie `src/components` o `src/tokens` lleva un changeset** (`npx changeset`): **patch** = arreglo visual o de accesibilidad sin cambiar props; **minor** = componente, prop o variante nueva; **major** = renombrar o eliminar componentes, props o valores.
+- **La documentación viaja dentro de la librería** (`dist/docs`), para los agentes de los proyectos que la instalan. **No se escribe aparte ni se edita a mano**: `scripts/docs/build-docs.mjs` la genera al construir la librería a partir de las páginas `.mdx`, las historias, el README y el `CHANGELOG.md`.
+  - Lo que solo interesa a quien mantiene el sistema (comprobaciones manuales, pendientes de Figma) va dentro de `<SoloEquipo>`: se ve en Storybook, pero no viaja.
+  - Los ejemplos importan desde `@esti-martin/autiblog-ds`, nunca con rutas de este repositorio: el código tiene que poder copiarse en otro proyecto.
+  - **Se comprueba solo**: `npm run build:lib` falla si algo no se puede convertir a texto, y `npm run test:docs` instala el paquete en un proyecto vacío, prueba `npx @esti-martin/autiblog-ds init` y compila los ejemplos. Lo ejecutan la GitHub Action de cada PR y la que publica.
 - El build de la librería está en `vite.lib.config.ts` y `tsconfig.lib.json` (`npm run build:lib`); el de Storybook sigue en `vite.config.ts`.
 
 <!-- BEGIN:storybook-skills -->

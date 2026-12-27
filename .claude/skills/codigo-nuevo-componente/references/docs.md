@@ -33,7 +33,18 @@ Es la más importante, y es el contrato aprobado pasado a limpio:
 6. **Contraste**: `<ContrastTable>`, calculado con `contrast()` a partir de los tokens. Si algo no llega, se dice tal cual.
 7. **Área táctil**: el token y el criterio 2.5.8.
 8. **Criterios WCAG**: `<WcagTable>` con cada criterio y cómo se comprueba (automático o manual).
-9. **Comprobaciones manuales**: la lista del contrato, para que una persona las haga.
+9. **Comprobaciones manuales**: la lista del contrato, para que una persona las haga. Va dentro de `<SoloEquipo>`.
+
+## La página también la leen agentes
+
+Al construir la librería, cada página se convierte en texto y viaja dentro del paquete (`dist/docs/<Nombre>.md`), para los agentes de los proyectos que la instalan. No hay que escribir nada aparte, pero la página tiene que funcionar sin verla:
+
+- **Los ejemplos importan desde `@esti-martin/autiblog-ds`**, nunca con una ruta de este repositorio.
+- **Cada `<Canvas>` se sustituye por el código de su historia.** Tiene que poder copiarse: si la historia usa `render`, evita que dependa de `args` para lo esencial.
+- **Lo que solo se ve hay que decirlo también con palabras.** Un bloque que solo pinta algo deja su apartado vacío, y la construcción falla.
+- **Lo que solo interesa al equipo va en `<SoloEquipo>`**, con una línea en blanco antes y después de su contenido.
+
+Compruébalo con `npm run build:lib && npm run test:docs` y lee `dist/docs/<Nombre>.md`.
 
 ## Cuidado visual
 
@@ -49,6 +60,7 @@ Ya existen desde el Button (14-12-2026). Si faltaran, créalos que se use la ski
 | Bloque | Props | Qué pinta |
 |---|---|---|
 | `Note` | `children` | Caja "⚠️ Aclaración", con el estilo de las cajas de la ficha |
+| `SoloEquipo` | `children` | Lo mismo que lleva dentro. No viaja en la documentación de la librería |
 | `WhenToUse` | `yes: string[]`, `no: string[]` | Dos columnas: Cuándo usarlo / Cuándo no usarlo |
 | `DoDont` | `dos: string[]`, `donts: string[]` | Dos tarjetas: Do / Don't, con icono y texto, no solo con color |
 | `ApgLink` | `pattern?: string`, `slug?: string`, `reason?: string` | Enlace al patrón, o "Sin patrón APG" con el motivo |

@@ -6,6 +6,7 @@ import {
   DoDont,
   KeyboardTable,
   Note,
+  SoloEquipo,
   TokenTable,
   WcagTable,
   WhenToUse,
@@ -23,7 +24,7 @@ El componente «Button» permite a las personas usuarias desencadenar una acció
 <Canvas of={ButtonStories.Primary} />
 
 ```tsx
-import { Button } from '../components/Button';
+import { Button } from '@esti-martin/autiblog-ds';
 
 <Button onClick={guardar}>Guardar cambios</Button>
 ```
@@ -282,6 +283,8 @@ Todas las variantes miden al menos `sizes/target/min` de alto y de ancho, tambi�
   ]}
 />
 
+<SoloEquipo>
+
 ### Comprobaciones manuales
 
 - [ ] NVDA + Firefox: «Suscríbete, botón»; en Icon, «Ver el carrito, botón»; deshabilitado, «atenuado» o «no disponible».
@@ -289,3 +292,5 @@ Todas las variantes miden al menos `sizes/target/min` de alto y de ancho, tambi�
 - [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y no se corta.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
 - [ ] Colores forzados (alto contraste de Windows): se ven el borde, el foco y el estado deshabilitado.
+
+</SoloEquipo>

@@ -6,6 +6,7 @@ import {
   DoDont,
   KeyboardTable,
   Note,
+  SoloEquipo,
   TokenTable,
   WcagTable,
   WhenToUse,
@@ -23,7 +24,7 @@ El componente «Enlace» permite a las personas usuarias navegar entre páginas,
 <Canvas of={LinkStories.Primary} />
 
 ```tsx
-import { Link } from '../components/Link';
+import { Link } from '@esti-martin/autiblog-ds';
 
 <Link href="/suscripcion">Suscríbete</Link>
 ```
@@ -279,6 +280,8 @@ Primary, Secondary, Ghost e Icon miden al menos `sizes/target/min` de alto y de 
   ]}
 />
 
+<SoloEquipo>
+
 ### Comprobaciones manuales
 
 - [ ] NVDA + Firefox: «Suscríbete, enlace»; en Icon, «Ver el carrito, enlace»; en la página actual, «página actual».
@@ -287,3 +290,5 @@ Primary, Secondary, Ghost e Icon miden al menos `sizes/target/min` de alto y de 
 - [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y no se corta.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
 - [ ] Colores forzados (alto contraste de Windows): se ven el borde y el foco.
+
+</SoloEquipo>

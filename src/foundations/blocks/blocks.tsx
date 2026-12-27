@@ -217,7 +217,7 @@ export const TypeSpecimens = ({ sample = 'La neurodiversidad explicada por una c
             )}
           </dl>
         </div>
-        <p className={cssClass(s.name)} style={{ marginBlockEnd: 0, color: v('Color/text/body/black') }}>
+        <p data-solo-visual="" className={cssClass(s.name)} style={{ marginBlockEnd: 0, color: v('Color/text/body/black') }}>
           {sample}
         </p>
       </section>
@@ -286,6 +286,7 @@ const ScalePreview = ({ kind, token }: { kind: ScaleKind; token: string }) => {
 /** Ejemplo del anillo de foco con los tokens actuales. */
 export const FocusExample = () => (
   <button
+    data-solo-visual=""
     type="button"
     className="button"
     style={{

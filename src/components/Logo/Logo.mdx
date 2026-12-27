@@ -6,6 +6,7 @@ import {
   DoDont,
   KeyboardTable,
   Note,
+  SoloEquipo,
   TokenTable,
   WcagTable,
   WhenToUse,
@@ -23,7 +24,7 @@ El componente «Logo» muestra la marca Autiblog y permite a las personas usuari
 <Canvas of={LogoStories.Default} />
 
 ```tsx
-import { Logo } from '../components/Logo';
+import { Logo } from '@esti-martin/autiblog-ds';
 
 <Logo href="/" aria-label="Autiblog - Ir a la página de inicio" />
 ```
@@ -184,6 +185,8 @@ El enlace mide al menos `sizes/target/min` (44 × 44) y la imagen, `sizes/target
   ]}
 />
 
+<SoloEquipo>
+
 ### Comprobaciones manuales
 
 - [ ] NVDA + Firefox: «Autiblog - Ir a la página de inicio, enlace», sin leer la imagen.
@@ -191,3 +194,5 @@ El enlace mide al menos `sizes/target/min` (44 × 44) y la imagen, `sizes/target
 - [ ] Control por voz: «pulsa Autiblog» sigue el enlace.
 - [ ] Zoom al 200 % y 320 px de ancho: la imagen no se corta ni se deforma.
 - [ ] Colores forzados (alto contraste de Windows): el anillo de foco se ve.
+
+</SoloEquipo>

@@ -58,6 +58,12 @@ export const Note = ({ children }: { children: ReactNode }) => (
   </aside>
 );
 
+/**
+ * Contenido solo para quien mantiene el sistema de diseño. En Storybook se ve igual; en la documentación
+ * que viaja dentro de la librería (scripts/docs/) no aparece.
+ */
+export const SoloEquipo = ({ children }: { children: ReactNode }) => <div data-solo-equipo="">{children}</div>;
+
 const TwoColumns = ({ children }: { children: ReactNode }) => (
   <div
     style={{

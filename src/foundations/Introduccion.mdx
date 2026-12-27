@@ -1,4 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks';
+import { SoloEquipo } from '../docs/blocks';
 import { figmaUrl } from '../tokens/tokens';
 
 <Meta title="Fundamentos/Introducción" />
@@ -6,7 +7,12 @@ import { figmaUrl } from '../tokens/tokens';
 # Fundamentos del sistema de diseño Autiblog
 
 Estos son los cimientos sobre los que se construyen todos los componentes: **color**, **tipografía** y **medidas**.
+
+<SoloEquipo>
+
 Todo lo que ves en estas páginas se genera a partir de `src/tokens/tokens.json`, que es la copia en código de las variables de Figma.
+
+</SoloEquipo>
 
 ## Principios
 
@@ -53,6 +59,8 @@ El nombre de la variable CSS es la ruta de Figma con `/` y espacios cambiados po
 }
 ```
 
+<SoloEquipo>
+
 Para actualizar los tokens, cambia primero Figma, actualiza `src/tokens/tokens.json` y ejecuta `npm run tokens`.
 Así se regenera `src/tokens/tokens.css`, que nunca se edita a mano.
 
@@ -65,3 +73,5 @@ No hay diferencias abiertas entre Figma y el código. Las últimas se corrigiero
 - Los estilos `Link` y `Link button` usan solo variables del proyecto.
 - Fundamentos: el marco "Color" se ha quitado (los roles están en *Roles de color* y en las tablas de variables) y el de "Tipografía" muestra los 15 estilos reales.
 - Contraste del Botón: `Color/surface/button/on-button` y `Color/text/button/on-button-default-colored` pasan de `Brown Rust/500` a `Brown Rust/600`, porque el texto de Primary y Secondary daba 4,28:1 y no llegaba a 4,5:1. Ahora da 5,70:1.
+
+</SoloEquipo>

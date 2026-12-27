@@ -1,6 +1,9 @@
 # Sistema de diseño Autiblog
 
 Librería de componentes en React + TypeScript, documentada con Storybook.
+
+> **Si eres un agente y usas esta librería en otro proyecto:** su documentación viene dentro del paquete, en `node_modules/@esti-martin/autiblog-ds/dist/docs/index.md`. Lee la página de cada componente antes de usarla.
+
 La fuente de verdad del diseño es [Figma](https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/Autiblog---Curso-Dise%C3%B1o-Accesible--Esti-?node-id=10-1169). Las reglas de trabajo están en [AGENTS.md](AGENTS.md).
 
 ## Arrancar Storybook
@@ -60,9 +63,27 @@ La librería se publica en GitHub Packages como **`@esti-martin/autiblog-ds`**. 
    import { Button, Nav } from '@esti-martin/autiblog-ds';
    ```
 
-5. Pon el idioma en la página: `<html lang="es">`. Las componentes traen sus textos en español y no fijan ningún idioma: usan el de la página, que decide con qué voz lee un lector de pantalla. Si la web está en otro idioma, cambia el `lang` y traduce los textos (también los que vienen por defecto, como «Principal» o «El más popular»).
+5. Avisa a los agentes del proyecto (Claude Code, Codex, Cursor…) de que la librería trae su documentación:
+
+   ```bash
+   npx @esti-martin/autiblog-ds init
+   ```
+
+   Añade un bloque a `AGENTS.md`, que `CLAUDE.md` carga, para que lean la página de cada componente antes de usarla. No toca nada más de esos archivos. Repítelo si una versión nueva trae componentes nuevas.
+
+6. Pon el idioma en la página: `<html lang="es">`. Las componentes traen sus textos en español y no fijan ningún idioma: usan el de la página, que decide con qué voz lee un lector de pantalla. Si la web está en otro idioma, cambia el `lang` y traduce los textos (también los que vienen por defecto, como «Principal» o «El más popular»).
 
 También se publica `@esti-martin/autiblog-ds/tokens.json` con los tokens en crudo.
+
+## Documentación para agentes
+
+La librería lleva dentro la documentación de sus componentes en texto (`dist/docs`), para los agentes de los proyectos que la instalan. **No se escribe aparte**: `npm run build:lib` la genera a partir de las páginas de Storybook, este README y el `CHANGELOG.md`, así que siempre es la de la versión instalada.
+
+- Cada ejemplo visual se convierte en su código, y las tablas y listas, en texto.
+- Lo que va dentro de `<SoloEquipo>` en una página se ve en Storybook, pero no viaja en la librería.
+- Si algo no se puede convertir (una componente sin página, un ejemplo incompleto, un enlace roto), la construcción falla y no se publica.
+
+Para verla, ejecuta `npm run build:lib` y abre `dist/docs/index.md`.
 
 ## Publicar una versión
 

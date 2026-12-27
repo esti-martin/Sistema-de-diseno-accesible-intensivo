@@ -96,6 +96,7 @@ No des la componente por terminada hasta que pase todo esto:
 npx storybook tools test run src/components/<Nombre>   # historias, teclado, lector de pantalla y axe
 npx oxlint --deny-warnings src/components src/docs     # incluye jsx-a11y; un aviso también falla
 npx tsc -b
+npm run build:lib && npm run test:docs                 # la documentación que viaja en la librería, y sus ejemplos
 bash .claude/skills/codigo-nuevo-componente/scripts/comprobar-tokens.sh src/components/<Nombre>
 ```
 
