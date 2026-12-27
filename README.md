@@ -60,6 +60,8 @@ La librería se publica en GitHub Packages como **`@esti-martin/autiblog-ds`**. 
    import { Button, Nav } from '@esti-martin/autiblog-ds';
    ```
 
+5. Pon el idioma en la página: `<html lang="es">`. Las componentes traen sus textos en español y no fijan ningún idioma: usan el de la página, que decide con qué voz lee un lector de pantalla. Si la web está en otro idioma, cambia el `lang` y traduce los textos (también los que vienen por defecto, como «Principal» o «El más popular»).
+
 También se publica `@esti-martin/autiblog-ds/tokens.json` con los tokens en crudo.
 
 ## Publicar una versión

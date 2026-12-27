@@ -105,7 +105,7 @@ Cuando hay más de una tarjeta, se ponen dentro de un [`PricingCardsGroup`](?pat
 
 1. **Etiqueta** (solo en Popular): una o dos palabras, como «El más popular». Prop `label`.
 2. **Título:** nombre del plan. Es un encabezado (`<h3>` por defecto) y da nombre a la tarjeta. Prop `heading`.
-3. **Precio:** importe con su moneda (`price`) y periodicidad del cobro (`period`). La barra «/» es decorativa y no se lee.
+3. **Precio:** importe con su moneda (`price`) y periodicidad del cobro (`period`). Un lector de pantalla los lee juntos, de una vez y sin la barra «/»: «4€ mensual».
 4. **Descripción:** resumen breve del propósito del plan. Prop `description`.
 5. **Enlace:** un `Link` Primary que ocupa todo el ancho. Props `href` y `action`.
 6. **Puntos clave:** lista de características, cada una con un icono decorativo. Prop `features`.
@@ -210,7 +210,7 @@ Cuando hay más de una tarjeta, se ponen dentro de un [`PricingCardsGroup`](?pat
     { attribute: 'role="heading"', element: '<h3>', value: 'Nativo, nivel con headingLevel', note: 'Por defecto 3, dentro de una sección con <h2>.' },
     { attribute: 'role="link"', element: '<a href>', value: 'Nativo', note: 'El Link Primary. Su texto (action) es el nombre accesible.' },
     { attribute: 'aria-label', element: '<ul>', value: '«Características de [título]»', note: 'Da contexto a la lista al llegar a ella desde fuera de la tarjeta.' },
-    { attribute: 'aria-hidden="true"', element: 'iconos y «/»', value: 'Siempre', note: 'Son decorativos: el texto ya lo dice todo.' },
+    { attribute: 'aria-hidden="true"', element: 'iconos y precio que se ve', value: 'Siempre', note: 'Los iconos son decorativos. El precio que se ve está en dos textos: se lee otro, oculto a la vista, que los une.' },
   ]}
 />
 
@@ -222,7 +222,7 @@ La tarjeta no recibe el foco ni cambia al pasar el puntero, para no dar a entend
 
 - **Tarjeta:** «Club Autiblog, artículo».
 - **Enlace:** su texto visible, distinto en cada tarjeta: «Unirme al club, enlace». No hace falta texto oculto, porque el texto ya dice qué se contrata y se entiende también en la lista de enlaces de NVDA o en el rotor de VoiceOver.
-- **Precio:** «4€ mensual»; la barra no se lee.
+- **Precio:** «4€ mensual», en una sola lectura; la barra no se lee.
 - **Puntos clave:** «Características de Club Autiblog, lista, 4 elementos». Todos los puntos son ventajas incluidas; Figma no tiene un estilo para «no incluido».
 
 ### Contraste
@@ -266,7 +266,7 @@ El enlace mide al menos `sizes/target/min` de alto y de ancho (lo garantiza `Lin
 ### Comprobaciones manuales
 
 - [ ] NVDA + Firefox: al entrar, «Club Autiblog, artículo»; el enlace, «Unirme al club, enlace»; la lista, «Características de Club Autiblog».
-- [ ] VoiceOver + Safari: lo mismo, y que el precio se lee «4€ mensual», sin «barra».
+- [ ] VoiceOver + Safari: lo mismo, y que el precio se lee «4€ mensual» de una sola vez, sin «barra».
 - [ ] Lista de enlaces de NVDA o rotor de VoiceOver: los enlaces de las tarjetas se distinguen sin contexto.
 - [ ] Zoom al 200 % y 320 px de ancho: las tarjetas crecen en altura y nada se corta.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.

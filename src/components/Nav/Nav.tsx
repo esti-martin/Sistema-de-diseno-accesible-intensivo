@@ -25,8 +25,8 @@ export type NavProps = Omit<ComponentPropsWithoutRef<'header'>, 'children'> & {
   /** Navegación principal (2.1 en la anatomía de Figma): `NavItem` de tipo `Text`. */
   principal: ReactNode;
   /**
-   * Navegación secundaria (2.2): `NavItem` de tipo `Icon` y, para lo que no navega (Buscar),
-   * un `Button` de tipo `Icon` dentro de un `<li>`.
+   * Navegación secundaria (2.2): `NavItem` de tipo `Icon`. Para lo que no navega (Buscar), el `NavItem`
+   * va sin `href` y es un botón.
    */
   secundaria?: ReactNode;
   /** La llamada a la acción (2.3): un `NavItem` de tipo `CTA`. */
