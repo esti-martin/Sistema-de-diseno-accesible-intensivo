@@ -44,7 +44,7 @@ function BotonBuscar() {
       <Button
         type="Icon"
         icon={<Buscar />}
-        aria-label="Abrir buscador"
+        aria-label="Buscador"
         aria-expanded={abierto}
         aria-controls="panel-buscador"
         onClick={() => setAbierto((valor) => !valor)}
@@ -180,7 +180,7 @@ const ORDEN = [
   ['link', 'Tienda'],
   ['link', 'Dudas'],
   ['link', 'Carrito de compras (0 productos)'],
-  ['button', 'Abrir buscador'],
+  ['button', 'Buscador'],
   ['link', 'Suscríbete'],
 ] as const;
 
@@ -225,7 +225,7 @@ export const TecladoSalto = meta.story({
 export const TecladoBuscar = meta.story({
   name: 'Teclado: Enter y Espacio en Buscar',
   play: async ({ canvas, userEvent }) => {
-    const buscar = canvas.getByRole('button', { name: 'Abrir buscador' });
+    const buscar = canvas.getByRole('button', { name: 'Buscador' });
     await expect(buscar).toHaveAttribute('aria-expanded', 'false');
     // Logo, Inicio, Tienda, Dudas, Carrito y Buscar.
     for (let i = 0; i < 6; i++) await userEvent.tab();
@@ -291,7 +291,7 @@ export const LectorLectura = meta.story({
       'elemento de lista, 1 de 3',
       'Carrito de compras (0 productos), enlace',
       'elemento de lista, 2 de 3',
-      'Abrir buscador, botón, contraído',
+      'Buscador, botón, contraído',
       'elemento de lista, 3 de 3',
       'Suscríbete, enlace',
       'fin de lista',
@@ -320,16 +320,16 @@ export const LectorBuscar = meta.story({
   name: 'Lector: abrir y cerrar el buscador',
   play: async ({ canvas, userEvent }) => {
     const lector = await iniciarLector();
-    const buscar = canvas.getByRole('button', { name: 'Abrir buscador' });
+    const buscar = canvas.getByRole('button', { name: 'Buscador' });
     while (document.activeElement !== buscar) await lector.paso('Tab', () => userEvent.tab());
-    await lector.esperarAnuncio('Abrir buscador, botón, contraído');
+    await lector.esperarAnuncio('Buscador, botón, contraído');
     await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
-    await lector.esperarAnuncio('Abrir buscador, botón, expandido');
+    await lector.esperarAnuncio('Buscador, botón, expandido');
     // El panel se lee justo después del botón que lo abre.
     await lector.leerSiguiente();
     await lector.esperarAnuncio('Panel de búsqueda');
     await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
-    await lector.esperarAnuncio('Abrir buscador, botón, contraído');
+    await lector.esperarAnuncio('Buscador, botón, contraído');
   },
 });
 
@@ -349,7 +349,7 @@ export const LectorHaciaAtras = meta.story({
     const lector = await iniciarLector();
     for (const anuncio of [
       'Suscríbete, enlace',
-      'Abrir buscador, botón, contraído',
+      'Buscador, botón, contraído',
       'Carrito de compras (0 productos), enlace',
       'Dudas, enlace',
       'Tienda, enlace',
