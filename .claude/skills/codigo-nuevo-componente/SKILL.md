@@ -7,7 +7,7 @@ description: Pasa una componente del Figma de Autiblog a código React + TypeScr
 
 Esta skill es la pareja de `/figma-nuevo-componente`. Aquella deja en Figma el set y su ficha de 3 láminas. Esta lo lleva a React, con historias y una página de especificación en Storybook.
 
-En este proyecto la accesibilidad no es un extra. Una componente que no se maneja bien con teclado, o que un lector de pantalla anuncia mal, no se da por buena aunque se vea perfecta. Por eso el flujo tiene **dos puntos de control**: no se escribe código sin un contrato de accesibilidad aprobado, y no se da nada por terminado sin pruebas que demuestren que se cumple.
+En este proyecto la accesibilidad no es un extra. Una componente que no se maneja bien con teclado, o que un lector de pantalla anuncia mal, no se da por buena aunque se vea perfecta. Por eso el flujo tiene **tres puntos de control**: no se escribe código sin un contrato de accesibilidad aprobado, no se da nada por terminado sin pruebas que demuestren que se cumple, y esas pruebas las revisa un auditor independiente que no ha construido la componente.
 
 ## Reglas que no se negocian
 
@@ -112,11 +112,33 @@ Si algo falla, arréglalo en el código. Si para arreglarlo hay que cambiar el d
 
 Opcional: `figma-console:accessibility-review` para comparar la accesibilidad del diseño con la del código.
 
-### 9. Informar
+### 9. 🔒 Punto de control 3: auditoría independiente
+
+Quien construye no se audita a sí mismo. Con el paso 8 superado, encarga la revisión al subagente `auditor-accesibilidad` (`.claude/agents/auditor-accesibilidad.md`), que empieza con el contexto limpio y solo puede leer.
+
+1. Guarda la salida íntegra de las pruebas, sin recortarla:
+   ```sh
+   mkdir -p node_modules/.cache/auditoria
+   npx storybook tools test run src/components/<Nombre> > node_modules/.cache/auditoria/<Nombre>.txt 2>&1
+   ```
+2. Ten abierto un Storybook **de esta misma copia del proyecto**. Si el puerto 6006 lo ocupa otra copia, arranca el tuyo en otro puerto y no cierres el ajeno: si no, se auditaría otra versión.
+3. Lánzalo con la herramienta Agent, `subagent_type: auditor-accesibilidad`, y **solo este encargo**:
+   > Audita la componente `<Nombre>`. Storybook: `<dirección>`. Salida de las pruebas: `<ruta absoluta del archivo>`.
+
+   No añadas qué has hecho, qué dudas tienes ni qué esperas que salga: eso lo condiciona. No uses un `fork`, que hereda esta conversación.
+4. Con el informe:
+   - **Bloqueante o Importante:** arréglalo en el código. Si para arreglarlo hay que cambiar el diseño o el contrato, o si no estás de acuerdo con el hallazgo, enséñaselo a la persona y que decida. No lo descartes por tu cuenta.
+   - **Mejora:** se le cuenta a la persona.
+5. Si has cambiado algo, repite el paso 8 y lanza un **auditor nuevo** (no sigas la conversación con el anterior, que ya no tiene el contexto limpio). Si tras dos auditorías quedan hallazgos bloqueantes, para y pregunta.
+
+La auditoría no sustituye a la escucha con NVDA y VoiceOver.
+
+### 10. Informar
 
 - Archivos creados y enlace a la página en Storybook.
 - Patrón APG aplicado (con enlace) y si la página se leyó en directo o desde el resumen local.
 - Resultado de cada comprobación del paso 8.
+- Informe del auditor: su resultado y sus hallazgos tal como los escribió, y qué se ha hecho con cada uno.
 - Diferencias con Figma y lo que se decidió.
 - Plan de lector: qué filas pasan, cuáles quedan para escuchar a mano y qué soporte real tiene el patrón.
 - **Lo que no se puede automatizar**: la lista de comprobaciones manuales del contrato, con el guion de escucha de `lector-pantalla.md` (NVDA, VoiceOver, zoom al 200 %, espaciado de texto).
