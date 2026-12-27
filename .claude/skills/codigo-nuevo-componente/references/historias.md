@@ -69,9 +69,9 @@ import { iniciarLector } from '../../../.storybook/lector/lector';
 play: async ({ userEvent }) => {
   const lector = await iniciarLector();
   await lector.paso('Tab', () => userEvent.tab());
-  await lector.esperarAnuncio('Abrir buscador, botón, contraído');
+  await lector.esperarAnuncio('Buscador, botón, contraído');
   await lector.paso('Enter', () => userEvent.keyboard('{Enter}'));
-  await lector.esperarAnuncio('Abrir buscador, botón, expandido');
+  await lector.esperarAnuncio('Buscador, botón, expandido');
 },
 ```
 
