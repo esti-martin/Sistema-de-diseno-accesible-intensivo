@@ -14,9 +14,9 @@ import * as ButtonStories from './Button.stories';
 
 <Meta of={ButtonStories} />
 
-# Botones
+# Button
 
-El componente «Botón» permite a las personas usuarias desencadenar una acción inmediata dentro de la interfaz: enviar un formulario, abrir un diálogo, confirmar una operación o eliminar un elemento.
+El componente «Button» permite a las personas usuarias desencadenar una acción inmediata dentro de la interfaz: enviar un formulario, abrir un diálogo, confirmar una operación o eliminar un elemento.
 
 <a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=4-1040">Ver el set Button en Figma</a> · <ApgLink pattern="Button" slug="button" />
 
@@ -51,7 +51,7 @@ import { Button } from '../components/Button';
 
 ## Variantes
 
-Se eligen con la prop `type`, que es la propiedad `Type` de Figma.
+Se eligen con la propiedad `Type` de Figma (en código, `type`).
 
 ### Primary
 
@@ -73,13 +73,13 @@ Acciones terciarias o de poco peso, como «Cancelar».
 
 ### Icon
 
-Solo icono, para acciones muy reconocibles. **Obligatorio `aria-label`**: TypeScript da un error si falta.
+Solo icono, para acciones muy reconocibles. **Necesita siempre un nombre** que diga qué hace (`aria-label`); sin él, el código da error.
 
 <Canvas of={ButtonStories.Icon} />
 
 ### Con icono
 
-La propiedad `Show icon` de Figma es la prop `icon`: un icono decorativo delante del texto. No cambia el nombre accesible.
+La propiedad `Show icon` de Figma (en código, `icon`) añade un icono decorativo delante del texto. No cambia el nombre accesible.
 
 <Canvas of={ButtonStories.ConIcono} />
 
@@ -96,7 +96,7 @@ La propiedad `Show icon` de Figma es la prop `icon`: un icono decorativo delante
     'Usar <div> o <span> con un onClick.',
     'Dejar un botón de solo icono sin nombre accesible.',
     'Poner un aria-label que contradiga o cambie el texto visible.',
-    'Reducir la zona de pulsación por debajo de sizes/target/min.',
+    'Reducir el área táctil por debajo de sizes/target/min.',
     'Quitar el anillo de foco.',
   ]}
 />
@@ -119,11 +119,11 @@ La propiedad `Show icon` de Figma es la prop `icon`: un icono decorativo delante
 | Estado | Cuándo | Cómo se ve |
 | --- | --- | --- |
 | Default | En reposo | El de cada variante |
-| Hover | El puntero está encima | Primary: fondo más oscuro y sombra `Shadow S hover`. Secondary: borde de 2. Ghost e Icon: línea inferior de 4 |
-| Focus | Foco de teclado | Anillo de 2, separado 2 del botón |
-| Disabled | La acción no está disponible | Fondo gris en todas las variantes, con borde claro solo en Secondary; sale del orden de tabulación |
+| Hover | El puntero está encima | Primary: fondo más oscuro y sombra `Shadow S hover`. Secondary: borde más grueso. Ghost e Icon: línea gruesa debajo |
+| Focus | Foco de teclado | Anillo fino, un poco separado del botón |
+| Disabled | La acción no está disponible | Fondo gris en todas las variantes, con borde claro solo en Secondary; no se puede llegar a él con la tecla Tab |
 
-Hover no tiene historia, porque Storybook no lo puede forzar sin un addon. Pasa el puntero por encima de cualquier ejemplo para verlo. El set de Figma no tiene estado Active, así que el botón no cambia al pulsarlo.
+No hay un ejemplo fijo de Hover: pasa el puntero por encima de cualquier ejemplo para verlo. El set de Figma no tiene estado Active, así que el botón no cambia al pulsarlo.
 
 <Canvas of={ButtonStories.Focus} />
 
@@ -240,7 +240,7 @@ El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` e
 
 ### Nombre accesible y lectores de pantalla
 
-- **Primary, Secondary y Ghost:** el nombre es el texto visible. Si el botón se repite en una lista, añade el objeto: «Suscríbete: Newsletter».
+- **Primary, Secondary y Ghost:** el nombre es el texto visible. Si el botón se repite en una lista, di en su texto a qué se refiere: «Suscríbete a la newsletter».
 - **Icon:** el nombre es el `aria-label`, en el idioma de la página.
 - Al recibir el foco, NVDA, VoiceOver y TalkBack anuncian «Nombre, botón» y su estado: «Suscríbete, botón» o «Suscríbete, botón, atenuado».
 

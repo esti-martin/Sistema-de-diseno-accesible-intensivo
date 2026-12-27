@@ -38,7 +38,7 @@ export const Secondary = meta.story({
 });
 
 export const Ghost = meta.story({
-  args: { type: 'Ghost', children: 'Suscríbete' },
+  args: { type: 'Ghost', children: 'Cancelar' },
 });
 
 export const Icon = meta.story({
@@ -117,7 +117,7 @@ export const TecladoEspacio = meta.story({
 // ── Área táctil (WCAG 2.5.8): la variante más pequeña, medida contra el token ──
 
 export const AreaTactil = meta.story({
-  name: 'Area tactil',
+  name: 'Área táctil',
   args: { type: 'Icon', icon: <Carrito />, 'aria-label': 'Ver el carrito' },
   play: async ({ canvas }) => {
     const boton = canvas.getByRole('button', { name: 'Ver el carrito' });
