@@ -34,7 +34,7 @@ El componente `Input` permite a las personas usuarias introducir y editar un dat
   no={[
     'Para textos largos de varias líneas: usa un área de texto.',
     'Para elegir entre opciones fijas: usa botones de opción, casillas o una lista de selección.',
-    'Para mostrar un dato que no se puede editar: usa texto normal.',
+    'Para mostrar un dato suelto que no se puede editar: usa texto normal. Si el dato forma parte de un formulario y se envía con él, usa ReadOnly.',
     'Como sustituto de un Botón o de un Enlace.',
   ]}
 />
@@ -74,15 +74,27 @@ El componente `Input` permite a las personas usuarias introducir y editar un dat
 
 ## Anatomía
 
-1. **Etiqueta (`nombre`):** nombre visible del campo. Es el `<label for>` y siempre está presente.
+1. **Etiqueta (`nombre`):** nombre visible del campo. Es el `<label for>` y siempre está presente. Puede llevar «(obligatorio)» o «(solo lectura)» al lado.
 2. **Texto de ayuda (`textoDeAyuda`):** indicaciones de formato o ejemplo. Opcional; se enlaza con `aria-describedby`.
 3. **Campo:** el `<input>` donde se escribe el valor. Cambia de borde según el estado.
 4. **Marcador de texto:** barra que parpadea e indica dónde se escribe. Aparece solo cuando el campo tiene el foco (Focus, Active, ErrorActive y ErrorFocus). Es el cursor nativo del navegador; en Figma se dibuja con el símbolo «|».
 5. **Mensaje de error (`textoDeError`):** icono de alerta y texto que explica cómo corregir el dato. Solo en Error, ErrorActive y ErrorFocus.
 
+## Obligatorio
+
+Con `required`, la etiqueta muestra «(obligatorio)» (`Show Obligatorio` en Figma). No lo escribas en `nombre`: saldría dos veces. Si la marca no cabe junto al nombre, baja a la línea siguiente. Con `readOnly` no se aplica: un dato que no se puede cambiar no se puede exigir.
+
+<Canvas of={InputStories.Obligatorio} />
+
+## Solo lectura
+
+Con `readOnly`, el valor se puede leer, seleccionar y copiar, pero no cambiar. Úsalo cuando el dato forma parte del formulario y se envía con él; un campo `disabled` no se envía ni recibe el foco. No le pongas un error: la persona no podría corregirlo.
+
+<Canvas of={InputStories.ReadOnly} />
+
 ## Propiedades
 
-Los booleanos `Show Texto de ayuda`, `Show Value` y `Show Mensaje error` de Figma no son props: cada texto se muestra cuando se pasa. Todos los atributos nativos (`type`, `autoComplete`, `required`, `readOnly`, `name`, `onChange`…) van al `<input>`; `className` va al contenedor.
+Los booleanos `Show Texto de ayuda`, `Show Value` y `Show Mensaje error` de Figma no son props: cada texto se muestra cuando se pasa. `Show Obligatorio` es `required`, y `Status=ReadOnly`, `readOnly`. Todos los atributos nativos (`type`, `autoComplete`, `required`, `readOnly`, `name`, `onChange`…) van al `<input>`; `className` va al contenedor.
 
 <ArgTypes of={InputStories} />
 
@@ -98,8 +110,10 @@ Los booleanos `Show Texto de ayuda`, `Show Value` y `Show Mensaje error` de Figm
 | ErrorActive | Error y pulsado con el puntero | Borde rojo de 2, sombra y marcador de texto, sin anillo | `Color/borders/states/error/default`, `Shadow S` |
 | ErrorFocus | Error y con el foco del teclado | Borde rojo de 2, sombra, marcador de texto y anillo | `Color/borders/states/error/default`, `Color/borders/button/on-button-focus`, `Shadow S` |
 | Disabled | `disabled` | Fondo gris, borde claro y texto atenuado; no recibe el foco | `Color/surface/input/disabled`, `Color/borders/input/disabled`, `Color/text/input/disabled` |
+| ReadOnly | `readOnly` | Fondo blanco, borde de 1 y «(solo lectura)» en la etiqueta; no cambia al pasar el puntero | `Color/surface/background/neutral`, `Color/borders/default/light black` |
+| ReadOnlyFocus | `readOnly` y con el foco, del teclado o del puntero | Se añade el anillo, sin sombra ni marcador de texto | `Color/borders/button/on-button-focus` |
 
-El estado no se elige con una prop: la componente lo calcula según de dónde viene el foco. Al salir del campo vuelve a Default (o a Error), aunque tenga un valor. Hover no tiene historia porque Storybook no puede forzar `:hover`.
+Hover, Focus y Active no se eligen con una prop: la componente los calcula según de dónde viene el foco. Al salir del campo vuelve a Default (o a Error), aunque tenga un valor. Hover no tiene historia porque Storybook no puede forzar `:hover`.
 
 <Canvas of={InputStories.Default} />
 <Canvas of={InputStories.ConValor} />
@@ -109,6 +123,7 @@ El estado no se elige con una prop: la componente lo calcula según de dónde vi
 <Canvas of={InputStories.ErrorActive} />
 <Canvas of={InputStories.ErrorFocus} />
 <Canvas of={InputStories.Disabled} />
+<Canvas of={InputStories.ReadOnlyFocus} />
 
 ## Tokens
 
@@ -124,6 +139,15 @@ El estado no se elige con una prop: la componente lo calcula según de dónde vi
   part="Etiqueta (Nombre)"
   rows={[
     { property: 'Color', token: 'Color/text/title/black' },
+    { property: 'Color (Disabled)', token: 'Color/text/input/disabled' },
+  ]}
+/>
+
+<TokenTable
+  part="Marca: (obligatorio) o (solo lectura)"
+  rows={[
+    { property: 'Separación con el nombre', token: 'sizes/spacing/4' },
+    { property: 'Color', token: 'Color/text/body/light black' },
     { property: 'Color (Disabled)', token: 'Color/text/input/disabled' },
   ]}
 />
@@ -148,13 +172,15 @@ El estado no se elige con una prop: la componente lo calcula según de dónde vi
     { property: 'Color del borde', token: 'Color/borders/default/light black' },
     { property: 'Color del borde (Hover)', token: 'Color/borders/input/hover' },
     { property: 'Color del borde (Focus)', token: 'Color/borders/button/on-button-primary-active' },
-    { property: 'Borde (todos menos Default y Disabled)', token: 'sizes/borders/2' },
+    { property: 'Borde (todos menos Default, Disabled, ReadOnly y ReadOnlyFocus)', token: 'sizes/borders/2' },
     { property: 'Color del borde (Active)', token: 'Color/borders/input/active' },
     { property: 'Color del borde (Error)', token: 'Color/borders/states/error/default' },
     { property: 'Alto y ancho mínimos', token: 'sizes/target/min' },
     { property: 'Fondo (Disabled)', token: 'Color/surface/input/disabled' },
     { property: 'Color del borde (Disabled)', token: 'Color/borders/input/disabled' },
     { property: 'Color del valor (Disabled)', token: 'Color/text/input/disabled' },
+    { property: 'Fondo (ReadOnly)', token: 'Color/surface/background/neutral' },
+    { property: 'Color del borde (ReadOnly)', token: 'Color/borders/default/light black' },
   ]}
 />
 
@@ -178,7 +204,7 @@ El estado no se elige con una prop: la componente lo calcula según de dónde vi
   ]}
 />
 
-Las etiquetas y el error usan el estilo de texto `Outstanding XS`; la ayuda y el valor, `Body XS`. Focus, Active, ErrorActive y ErrorFocus llevan la sombra `Shadow S`.
+Las etiquetas y el error usan el estilo de texto `Outstanding XS`; la marca, la ayuda y el valor, `Body XS`. Focus, Active, ErrorActive y ErrorFocus llevan la sombra `Shadow S`.
 
 ## Accesibilidad
 
@@ -188,8 +214,8 @@ Las etiquetas y el error usan el estilo de texto `Outstanding XS`; la ayuda y el
 
 <KeyboardTable
   rows={[
-    { keys: ['Tab', 'Shift + Tab'], action: 'El foco entra y sale del campo siguiendo el orden de la página. Un campo deshabilitado se salta.' },
-    { keys: ['Teclas de texto'], action: 'Escriben el valor donde está el marcador de texto.' },
+    { keys: ['Tab', 'Shift + Tab'], action: 'El foco entra y sale del campo siguiendo el orden de la página. Un campo deshabilitado se salta; uno de solo lectura, no.' },
+    { keys: ['Teclas de texto'], action: 'Escriben el valor donde está el marcador de texto. En solo lectura no hacen nada.' },
     { keys: ['←', '→', 'Inicio', 'Fin'], action: 'Mueven el marcador de texto dentro del campo (nativo).' },
     { keys: ['Enter'], action: 'Envía el formulario (nativo). Nunca se bloquea.' },
   ]}
@@ -216,7 +242,8 @@ Las etiquetas y el error usan el estilo de texto `Outstanding XS`; la ayuda y el
     { attribute: 'aria-describedby', element: '<input>', value: 'id de la ayuda y del error', note: 'Solo los que se muestran.' },
     { attribute: 'aria-invalid', element: '<input>', value: 'true cuando hay textoDeError', note: 'Sin el atributo en los demás casos.' },
     { attribute: 'aria-live', element: 'aviso oculto', value: 'polite', note: 'Siempre en la página, vacío. Dice el nombre del campo y el error, y se vacía a los 5 segundos, al volver al campo o al corregir el error.' },
-    { attribute: 'disabled, required, readonly', element: '<input>', value: 'nativos', note: 'Props nativas del input.' },
+    { attribute: 'disabled, required, readonly', element: '<input>', value: 'nativos', note: 'Props nativas del input. Con readOnly no se pone required.' },
+    { attribute: 'aria-hidden', element: '«(obligatorio)» y «(solo lectura)»', value: 'true', note: 'El lector ya lo dice por required y readonly: así no se oye dos veces ni cambia el nombre.' },
     { attribute: 'aria-hidden', element: 'icono de error', value: 'true', note: 'Decorativo: el mensaje lo dice en texto.' },
   ]}
 />
@@ -225,7 +252,7 @@ Las etiquetas y el error usan el estilo de texto `Outstanding XS`; la ayuda y el
 
 Con teclado, el foco siempre se ve: un anillo de `sizes/borders/2` con `Color/borders/button/on-button-focus` alrededor del campo, separado `sizes/spacing/2` de su borde, más el borde oscuro de 2 (rojo si hay un error), la sombra y el marcador de texto. Alrededor del campo siempre hay `sizes/spacing/4` reservados para el anillo: al aparecer, el campo no cambia de tamaño ni de sitio.
 
-Al pulsar el campo o su etiqueta con el puntero no hay anillo: el campo pasa a Active, o a ErrorActive si hay un error (borde de 2, sombra y marcador de texto), así que el cambio también se ve. Los navegadores activan `:focus-visible` en los campos de texto también con el clic, por eso la componente decide el anillo ella misma (`data-foco="teclado"` o `"puntero"`). La componente mira la última interacción con la página: si el formulario lleva el foco al primer error después de usar el teclado, se ve con anillo (ErrorFocus); si fue después de un clic en «Enviar», se ve como ErrorActive, que se distingue de Error por la sombra y el marcador de texto.
+Al pulsar el campo o su etiqueta con el puntero no hay anillo: el campo pasa a Active, o a ErrorActive si hay un error (borde de 2, sombra y marcador de texto), así que el cambio también se ve. En solo lectura el anillo sale también con el puntero, porque ahí no hay borde de 2 ni sombra que señalen el foco. Los navegadores activan `:focus-visible` en los campos de texto también con el clic, por eso la componente decide el anillo ella misma (`data-foco="teclado"` o `"puntero"`). La componente mira la última interacción con la página: si el formulario lleva el foco al primer error después de usar el teclado, se ve con anillo (ErrorFocus); si fue después de un clic en «Enviar», se ve como ErrorActive, que se distingue de Error por la sombra y el marcador de texto.
 
 ### Nombre accesible y lectores de pantalla
 
@@ -233,6 +260,8 @@ El nombre sale siempre de la etiqueta visible. El texto de ayuda y el error se a
 
 - NVDA: «Correo electrónico, editar, Ejemplo: nombre@dominio.es».
 - VoiceOver: «Correo electrónico, campo de texto, Ejemplo: nombre@dominio.es».
+- Obligatorio: «Correo electrónico, campo de texto, obligatorio».
+- Solo lectura: «Nombre, campo de texto, Ana, solo lectura».
 - Con error se añade «no válido» y el mensaje: «… no válido, Falta la @ en el correo».
 
 Un error que aparece y que el lector no va a leer por su cuenta se avisa una vez, sin interrumpir:
@@ -252,6 +281,8 @@ Si dos campos tienen la misma etiqueta (el «Nombre» del titular y del destinat
   rows={[
     { label: 'Etiqueta sobre la página', fg: 'Color/text/title/black', bg: 'Color/surface/background/neutral', min: 4.5 },
     { label: 'Texto de ayuda sobre la página', fg: 'Color/text/body/light black', bg: 'Color/surface/background/neutral', min: 4.5 },
+    { label: '«(obligatorio)» y «(solo lectura)» sobre la página', fg: 'Color/text/body/light black', bg: 'Color/surface/background/neutral', min: 4.5 },
+    { label: 'Valor sobre el campo (ReadOnly)', fg: 'Color/text/body/black', bg: 'Color/surface/background/neutral', min: 4.5 },
     { label: 'Valor sobre el campo', fg: 'Color/text/body/black', bg: 'Color/surface/background/primary light', min: 4.5 },
     { label: 'Marcador de texto sobre el campo', fg: 'Color/text/body/black', bg: 'Color/surface/background/primary light', min: 3 },
     { label: 'Borde Default sobre la página', fg: 'Color/borders/default/light black', bg: 'Color/surface/background/neutral', min: 3 },
@@ -276,7 +307,7 @@ El área de pulsación es todo el campo, con alto y ancho mínimos de `sizes/tar
   rows={[
     { id: '1.3.1', slug: 'info-and-relationships', name: 'Info y relaciones', how: '<label for> y descripciones con aria-describedby.', check: 'auto' },
     { id: '1.3.5', slug: 'identify-input-purpose', name: 'Identificar el propósito', how: 'autoComplete llega al <input>.', check: 'manual' },
-    { id: '1.4.1', slug: 'use-of-color', name: 'Uso del color', how: 'El error lleva icono, texto y borde de 2.', check: 'manual' },
+    { id: '1.4.1', slug: 'use-of-color', name: 'Uso del color', how: 'El error lleva icono, texto y borde de 2; solo lectura lo dice en la etiqueta.', check: 'manual' },
     { id: '1.4.3', slug: 'contrast-minimum', name: 'Contraste mínimo', how: 'Tokens de Figma; tabla de contraste.', check: 'auto' },
     { id: '1.4.11', slug: 'non-text-contrast', name: 'Contraste no textual', how: 'Bordes y anillo ≥ 3:1.', check: 'auto' },
     { id: '1.4.10', slug: 'reflow', name: 'Reflujo', how: 'Los textos saltan de línea; sin alturas fijas.', check: 'manual' },
@@ -288,7 +319,7 @@ El área de pulsación es todo el campo, con alto y ancho mínimos de `sizes/tar
     { id: '2.5.8', slug: 'target-size-minimum', name: 'Tamaño del objetivo', how: 'Mínimo sizes/target/min.', check: 'auto' },
     { id: '3.2.2', slug: 'on-input', name: 'Al introducir datos', how: 'Escribir no envía ni navega.', check: 'auto' },
     { id: '3.3.1', slug: 'error-identification', name: 'Identificación de errores', how: 'aria-invalid y mensaje de texto enlazado.', check: 'auto' },
-    { id: '3.3.2', slug: 'labels-or-instructions', name: 'Etiquetas o instrucciones', how: 'Etiqueta visible y texto de ayuda.', check: 'auto' },
+    { id: '3.3.2', slug: 'labels-or-instructions', name: 'Etiquetas o instrucciones', how: 'Etiqueta visible, «(obligatorio)» en texto y texto de ayuda.', check: 'auto' },
     { id: '4.1.2', slug: 'name-role-value', name: 'Nombre, rol y valor', how: 'textbox nativo con nombre, valor y estado.', check: 'auto' },
     { id: '4.1.3', slug: 'status-messages', name: 'Mensajes de estado', how: 'El error se avisa con aria-live, salvo cuando el foco acaba de llegar al campo y ya se lee.', check: 'auto' },
   ]}
@@ -300,6 +331,7 @@ El área de pulsación es todo el campo, con alto y ancho mínimos de `sizes/tar
 - [ ] VoiceOver + Safari: lo mismo.
 - [ ] NVDA + Firefox y VoiceOver + Safari: al salir de un campo con error se oye el campo siguiente entero y después el aviso, una sola vez.
 - [ ] NVDA + Firefox y VoiceOver + Safari: al enviar con Enter desde el campo con error se oye el error, una sola vez.
+- [ ] NVDA + Firefox y VoiceOver + Safari: «obligatorio» y «solo lectura» se oyen una sola vez cada uno.
 - [ ] Zoom al 200 % y 320 px de ancho: la etiqueta, la ayuda y el error saltan de línea.
 - [ ] Espaciado de texto (WCAG 1.4.12).
 - [ ] Colores forzados (alto contraste de Windows): el borde y el anillo se ven.
