@@ -68,27 +68,39 @@ Enlaces secundarios con aspecto de botón.
 
 ### Ghost
 
-Enlaces de poco peso, como los de un menú.
+Enlaces de poco peso.
 
 <Canvas of={LinkStories.Ghost} />
 
 ### Icon
 
-Solo icono. **Obligatorio `aria-label`**: TypeScript da un error si falta.
+Solo icono. **Obligatorio `aria-label`**: TypeScript da un error si falta. **No abre una pestaña nueva**: un enlace externo lleva siempre texto e icono, y TypeScript da un error si se usa `target="_blank"`.
 
 <Canvas of={LinkStories.Icon} />
 
 ### En línea
 
-Dentro de un párrafo. Va en negrita (estilo de texto `Link button`) y con una línea inferior de `sizes/borders/2`, para no depender solo del color, y está exento del área táctil mínima.
+Dentro de un párrafo. Toma la letra, el tamaño y el interlineado del párrafo en el que está. Va en negrita y con una línea inferior de `sizes/borders/2`, para no depender solo del color, y está exento del área táctil mínima.
 
 <Canvas of={LinkStories.EnLinea} />
 
-### Con icono y pestaña nueva
+El icono de enlace externo mide siempre `Size/24`, sea cual sea el tamaño del texto.
 
-La propiedad `Show icon` de Figma es la prop `icon`: un icono decorativo detrás del texto, por ejemplo para un enlace externo. Con `target="_blank"` la componente añade sola `rel="noopener noreferrer"` y el texto oculto «(se abre en una pestaña nueva)».
+<Canvas of={LinkStories.EnLineaTamanos} />
+
+### Enlace externo (pestaña nueva)
+
+Un enlace externo lleva siempre tres cosas: texto, el icono `External-link` y el aviso «(se abre en una pestaña nueva)», que solo oyen los lectores de pantalla. Para abrir otra pestaña usa siempre `target="_blank"`, no una ventana con nombre propio: así la componente pone sola el icono, el aviso y `rel="noopener noreferrer"`.
 
 <Canvas of={LinkStories.PestanaNueva} />
+
+<Canvas of={LinkStories.PestanaNuevaEnLinea} />
+
+### Con icono
+
+La propiedad `Show icon` de Figma es la prop `icon`: un icono decorativo detrás del texto, en un enlace que no es externo.
+
+<Canvas of={LinkStories.ConIcono} />
 
 ## Do and don't
 
@@ -96,13 +108,14 @@ La propiedad `Show icon` de Figma es la prop `icon`: un icono decorativo detrás
   dos={[
     'Usar el elemento nativo <a href> con una URL de destino válida.',
     'Textos que digan adónde lleva el enlace: «Ver catálogo de productos».',
-    'Avisar visualmente y en el código si abre una pestaña nueva o descarga un archivo.',
-    'Marcar la página actual de un menú con aria-current="page".',
+    'En los enlaces externos, usar siempre texto, el icono External-link y el aviso de pestaña nueva: target="_blank" los pone.',
+    'Avisar visualmente y en el código si descarga un archivo.',
     'Mantener un indicador de foco con un contraste de al menos 3:1.',
   ]}
   donts={[
     'Usar <button>, <div> o <span> para navegar con JavaScript.',
     'Frases genéricas como «Haz clic aquí», «Más información» o «Enlace».',
+    'Usar un enlace de solo icono para abrir una pestaña nueva.',
     'Ocultar que se abre una pestaña nueva o que se descarga un archivo pesado.',
     'Diferenciar un enlace en reposo o en Hover solo por el color.',
     'Quitar el anillo de foco.',
@@ -112,7 +125,7 @@ La propiedad `Show icon` de Figma es la prop `icon`: un icono decorativo detrás
 ## Anatomía
 
 1. **Texto:** dice adónde lleva el enlace. Es el nombre accesible.
-2. **Icono** (opcional): decorativo, con `aria-hidden="true"`. Por ejemplo, para señalar un enlace externo. En la variante Icon es el único contenido visible.
+2. **Icono** (opcional): decorativo, con `aria-hidden="true"`. En un enlace externo es siempre `External-link`. En la variante Icon es el único contenido visible.
 3. **Contenedor o área de interacción:** el `<a>`. Con aspecto de botón lleva el fondo, el borde, el radio y el área táctil mínima. En línea, su tamaño lo marca la línea de texto.
 4. **Anillo de foco:** solo con el foco de teclado.
 
@@ -120,7 +133,7 @@ La propiedad `Show icon` de Figma es la prop `icon`: un icono decorativo detrás
 
 <ArgTypes of={LinkStories} />
 
-`target`, `download`, `aria-current`, `aria-describedby`, `onClick` y el resto de atributos del `<a>` también se aceptan y llegan tal cual al DOM.
+`target`, `download`, `aria-describedby`, `onClick` y el resto de atributos del `<a>` también se aceptan y llegan tal cual al DOM.
 
 ## Estados
 
@@ -129,6 +142,7 @@ La propiedad `Show icon` de Figma es la prop `icon`: un icono decorativo detrás
 | Default | En reposo | El de cada variante. En línea, negrita y línea inferior de 2 |
 | Hover | El puntero está encima | Primary: fondo más oscuro y sombra `Shadow S hover`. Secondary: borde de 2. Ghost, Icon y En línea: línea inferior de 4 |
 | Focus | Foco de teclado | Anillo de 2, separado 2 del enlace |
+| Visited | Solo En línea: la persona ya ha visitado el destino | Texto, línea inferior e icono en azul. La línea se mantiene en 2 |
 
 Ni el tamaño del enlace ni sus separaciones cambian de un estado a otro: el borde y la línea de Hover se dibujan por encima, sin ocupar sitio. En línea, la línea engorda hacia abajo sin mover el texto ni el párrafo.
 
@@ -137,6 +151,10 @@ No hay un ejemplo fijo de Hover: pasa el puntero por encima de cualquier ejemplo
 <Canvas of={LinkStories.Focus} />
 
 <Canvas of={LinkStories.FocusEnLinea} />
+
+En Visited, con el puntero encima se ve el Hover de siempre. Las demás variantes no cambian al visitar su destino.
+
+<Canvas of={LinkStories.Visited} />
 
 ## Tokens
 
@@ -155,7 +173,8 @@ No hay un ejemplo fijo de Hover: pasa el puntero por encima de cualquier ejemplo
 <TokenTable
   part="Texto"
   rows={[
-    { property: 'Estilo de texto (todas)', token: 'Link button' },
+    { property: 'Estilo de texto (todas menos En línea)', token: 'Link button' },
+    { property: 'Grosor de letra de En línea (el resto lo hereda del párrafo)', token: 'Type/font-weight/bold' },
   ]}
 />
 
@@ -179,6 +198,8 @@ No hay un ejemplo fijo de Hover: pasa el puntero por encima de cualquier ejemplo
     { property: 'Borde en Hover (grosor sizes/borders/2)', token: 'Color/borders/button/on-button-secondary-hover' },
     { property: 'Texto', token: 'Color/text/button/on-button-default-colored' },
     { property: 'Texto en Hover', token: 'Color/text/button/on-button-hover-colored' },
+    { property: 'Icono', token: 'Color/icons/button/on-button-secondary-default' },
+    { property: 'Icono en Hover', token: 'Color/icons/button/on-button-secondary-hover' },
   ]}
 />
 
@@ -192,6 +213,9 @@ No hay un ejemplo fijo de Hover: pasa el puntero por encima de cualquier ejemplo
     { property: 'Línea inferior de En línea (grosor sizes/borders/2)', token: 'Color/borders/button/on-button-secondary-default' },
     { property: 'Línea inferior en Hover', token: 'Color/borders/button/on-button-secondary-hover' },
     { property: 'Grosor de la línea en Hover', token: 'sizes/borders/4' },
+    { property: 'Texto de En línea en Visited', token: 'Color/text/link/visited' },
+    { property: 'Línea inferior de En línea en Visited', token: 'Color/borders/default/secondary' },
+    { property: 'Icono de En línea en Visited', token: 'Color/icons/default/secondary' },
   ]}
 />
 
@@ -226,25 +250,29 @@ No hay un ejemplo fijo de Hover: pasa el puntero por encima de cualquier ejemplo
 <AriaTable
   rows={[
     { attribute: 'role="link"', element: '<a href>', value: 'Nativo', note: 'Solo con href. Sin href no es un enlace ni recibe el foco; por eso href es obligatorio.' },
-    { attribute: 'aria-label', element: '<a>', value: 'Texto descriptivo', note: 'Obligatorio en la variante Icon. En las demás, solo si tiene que empezar por el texto visible.' },
-    { attribute: 'aria-current', element: '<a>', value: 'page', note: 'En el enlace de la página actual de un menú.' },
-    { attribute: 'target / rel', element: '<a>', value: '_blank / noopener noreferrer', note: 'La componente añade rel y el aviso oculto.' },
+    { attribute: 'aria-label', element: '<a>', value: 'Texto descriptivo', note: 'Obligatorio en la variante Icon. En las demás casi nunca hace falta. Si lo pones, tiene que empezar por el mismo texto que se ve.' },
+    { attribute: 'target / rel', element: '<a>', value: '_blank / noopener noreferrer', note: 'Solo en enlaces con texto. La componente añade rel, el icono External-link y el aviso oculto.' },
     { attribute: 'aria-hidden="true"', element: 'icono', value: 'Siempre', note: 'El icono es decorativo.' },
   ]}
 />
 
 ### Foco
 
-El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2` del enlace (también con el puntero encima), con radio `sizes/radius/8`. En línea, el anillo es un `outline` que sigue al texto aunque salte de línea. Con el ratón no aparece (`:focus-visible`). Al seguir el enlace, el foco pasa al destino.
+El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2` del enlace (también con el puntero encima), con radio `sizes/radius/8`. En línea, el anillo es un `outline` que sigue al texto aunque salte de línea. Con el ratón no aparece (`:focus-visible`). Al seguir el enlace, el foco pasa al destino. Si es una sección de la misma página, ponle `tabIndex={-1}` para que pueda recibirlo.
 
 ### Nombre accesible y lectores de pantalla
 
 - **Primary, Secondary, Ghost y En línea:** el nombre es el texto visible. Si el enlace se repite en una lista, añade el objeto: «Suscríbete: Newsletter».
 - **Icon:** el nombre es el `aria-label`, en el idioma de la página.
-- **Pestaña nueva:** el nombre termina en «(se abre en una pestaña nueva)».
-- Al recibir el foco, NVDA, VoiceOver y TalkBack anuncian «Nombre, enlace»: «Suscríbete, enlace». En la página actual, «Tienda, enlace, página actual».
+- **Pestaña nueva:** el nombre termina en «(se abre en una pestaña nueva)», también si el enlace lleva `aria-label`. El aviso está en español y no se oye si el nombre se pone con `aria-labelledby`: no lo uses en enlaces externos.
+- Al recibir el foco, se espera que NVDA, VoiceOver y TalkBack anuncien «Nombre, enlace»: «Suscríbete, enlace».
 
 ### Contraste
+
+Ghost y En línea no tienen fondo propio, así que su contraste depende de dónde se pongan:
+
+- **Se pueden usar** sobre la página (`background/neutral`), `background/primary light`, `background/secondary light`, `states/success/light` y `states/warning/light`. Visited y Hover contrastan más que el estado en reposo, que es el que se mide.
+- **No se pueden usar** sobre `states/error/light` ni `states/information/light`: el texto se queda en 3,5:1 y 3,8:1, por debajo de 4,5:1. Tampoco sobre los fondos oscuros ni los de estado `default`, donde el anillo de foco tampoco se ve bien.
 
 <ContrastTable rows={contraste} />
 
@@ -256,19 +284,24 @@ Primary, Secondary, Ghost e Icon miden al menos `sizes/target/min` de alto y de 
 
 <WcagTable
   rows={[
+    { id: '1.1.1', name: 'Contenido no textual', slug: 'non-text-content', how: 'El icono se oculta a los lectores; en Icon, aria-label es obligatorio.', check: 'auto' },
     { id: '1.3.1', name: 'Información y relaciones', slug: 'info-and-relationships', how: 'Elemento <a href> nativo.', check: 'auto' },
-    { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'En línea va en negrita y con línea inferior; Hover añade borde o línea, no solo color.', check: 'auto' },
+    { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'En línea va en negrita y con línea inferior; Hover añade borde, línea o sombra, nunca solo color. Visited solo cambia de color: WCAG lo permite, porque la línea sigue distinguiendo el enlace del texto.', check: 'auto' },
     { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 4,5:1 o más en todas las variantes: historia Contraste.', check: 'auto' },
-    { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea; nunca se trunca.', check: 'manual' },
+    { id: '1.4.4', name: 'Cambio de tamaño del texto', slug: 'resize-text', how: 'Al 200 % el texto crece y salta de línea, sin cortarse.', check: 'manual' },
+    { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea, las palabras que no caben se parten y el aviso oculto no ensancha la página: historias Texto largo y Reflujo.', check: 'auto' },
     { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Bordes, iconos y anillo de foco a 3:1 o más: historia Contraste.', check: 'auto' },
     { id: '1.4.12', name: 'Espaciado del texto', slug: 'text-spacing', how: 'Sin alturas fijas en el texto.', check: 'manual' },
     { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Enter sigue el enlace.', check: 'auto' },
+    { id: '2.1.2', name: 'Sin trampas para el foco del teclado', slug: 'no-keyboard-trap', how: 'Con Tab se sale del enlace: es un elemento nativo.', check: 'auto' },
+    { id: '2.4.3', name: 'Orden del foco', slug: 'focus-order', how: 'Sigue el orden del DOM, sin tabindex.', check: 'auto' },
     { id: '2.4.4', name: 'Propósito de los enlaces', slug: 'link-purpose-in-context', how: 'El texto dice adónde lleva; depende del contenido.', check: 'manual' },
     { id: '2.4.7', name: 'Foco visible', slug: 'focus-visible', how: 'Anillo :focus-visible con tokens.', check: 'auto' },
     { id: '2.4.11', name: 'Foco no tapado', slug: 'focus-not-obscured-minimum', how: 'Depende de la página: nada fijo encima del enlace.', check: 'manual' },
-    { id: '2.5.3', name: 'Etiqueta en el nombre', slug: 'label-in-name', how: 'El nombre empieza por el texto visible; aria-label solo en Icon.', check: 'auto' },
+    { id: '2.5.3', name: 'Etiqueta en el nombre', slug: 'label-in-name', how: 'El nombre es el texto visible. Si se añade aria-label, quien lo escribe tiene que empezarlo por ese mismo texto.', check: 'manual' },
     { id: '2.5.8', name: 'Tamaño del objetivo', slug: 'target-size-minimum', how: 'Mínimo sizes/target/min; En línea, exento.', check: 'auto' },
-    { id: '4.1.2', name: 'Nombre, función y valor', slug: 'name-role-value', how: 'Rol, nombre y aria-current nativos.', check: 'auto' },
+    { id: '3.2.1', name: 'Al recibir el foco', slug: 'on-focus', how: 'Recibir el foco no navega ni abre nada; hace falta activarlo.', check: 'auto' },
+    { id: '4.1.2', name: 'Nombre, función y valor', slug: 'name-role-value', how: 'Rol y nombre nativos.', check: 'auto' },
   ]}
 />
 
@@ -276,9 +309,15 @@ Primary, Secondary, Ghost e Icon miden al menos `sizes/target/min` de alto y de 
 
 ### Comprobaciones manuales
 
-- [ ] NVDA + Firefox: «Suscríbete, enlace»; en Icon, «Ver el carrito, enlace»; en la página actual, «página actual».
+- [ ] NVDA + Firefox: «Suscríbete, enlace»; en Icon, «Ver el carrito, enlace»; y qué se oye en un enlace ya visitado.
 - [ ] VoiceOver + Safari: lo mismo, y que el aviso «(se abre en una pestaña nueva)» se lee.
 - [ ] Rotor de VoiceOver o lista de enlaces de NVDA: cada enlace se entiende fuera de contexto.
+- [ ] TalkBack + Chrome: «Suscríbete, enlace».
+- [ ] Con Enter en un enlace a una sección de la página (con `tabIndex={-1}`), el foco pasa a esa sección.
+- [ ] `Shift + F10` con el foco en el enlace abre su menú contextual.
+- [ ] Espacio con el foco en el enlace desplaza la página y no sigue el enlace.
+- [ ] En una página con cabecera fija, el enlace con foco no queda tapado.
+- [ ] Un enlace En línea ya visitado se ve en azul y, con el puntero encima, en marrón.
 - [ ] Con el ratón, al pulsar el enlace no aparece el anillo de foco.
 - [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y no se corta.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.

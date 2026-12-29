@@ -5,7 +5,7 @@ export const medida = (token: string) =>
   parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token));
 
 /** El color de un token, tal como lo calcula el navegador para poder compararlo. */
-const color = (token: string) => {
+export const color = (token: string) => {
   const muestra = document.createElement('span');
   muestra.style.color = `var(${token})`;
   document.body.append(muestra);
