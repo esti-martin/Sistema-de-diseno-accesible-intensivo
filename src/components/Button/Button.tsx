@@ -45,12 +45,18 @@ export function Button({
   icon,
   children,
   className,
+  disabled,
+  'aria-disabled': ariaDisabled,
   ...rest
 }: ButtonProps) {
+  // Un botón deshabilitado nunca recibe el foco ni responde: `aria-disabled` cuenta como `disabled`.
+  const deshabilitado = disabled || ariaDisabled === true || ariaDisabled === 'true';
+
   return (
     <button
       {...rest}
       type={htmlType}
+      disabled={deshabilitado}
       data-type={type}
       className={['ab-button', className].filter(Boolean).join(' ')}
     >

@@ -1,8 +1,10 @@
+import type { MouseEventHandler } from 'react';
 import { expect, fn } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
-import { comprobarAnillo } from '../../docs/anillo';
+import { comprobarAnillo, medida } from '../../docs/anillo';
 import { comprobarContraste } from '../../docs/contraste';
+import { cajas, simularHover } from '../../docs/hover';
 import { Button } from './Button';
 import { contraste } from './Button.contraste';
 
@@ -17,6 +19,22 @@ const Carrito = () => (
       strokeLinejoin="round"
     />
   </svg>
+);
+
+/** Las cuatro variantes juntas, para comprobar lo que todas tienen que cumplir. */
+const Variantes = (props: { disabled?: boolean; onClick?: MouseEventHandler<HTMLButtonElement> }) => (
+  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sizes-spacing-24)' }}>
+    <Button {...props} type="Primary" icon={<Carrito />}>
+      Añadir al carrito
+    </Button>
+    <Button {...props} type="Secondary" icon={<Carrito />}>
+      Guardar para luego
+    </Button>
+    <Button {...props} type="Ghost" icon={<Carrito />}>
+      Vaciar el carrito
+    </Button>
+    <Button {...props} type="Icon" icon={<Carrito />} aria-label="Ver el carrito" />
+  </div>
 );
 
 const meta = preview.meta({
@@ -71,7 +89,99 @@ export const Disabled = meta.story({
     // Sale del orden de tabulación y no responde.
     await userEvent.tab();
     await expect(boton).not.toHaveFocus();
+    boton.click();
     await expect(args.onClick).not.toHaveBeenCalled();
+  },
+});
+
+/** En ninguna variante recibe el foco, ni con el teclado ni al pulsarlo, y pulsarlo no hace nada. */
+export const DisabledVariantes = meta.story({
+  name: 'Disabled: todas las variantes',
+  args: { children: 'Añadir al carrito' },
+  render: ({ onClick }) => <Variantes disabled onClick={onClick} />,
+  play: async ({ canvas, userEvent, args }) => {
+    const botones = canvas.getAllByRole('button');
+    await expect(botones).toHaveLength(4);
+    for (const boton of botones) {
+      await expect(boton).toBeDisabled();
+      await userEvent.tab();
+      await expect(boton).not.toHaveFocus();
+      boton.focus();
+      await expect(boton).not.toHaveFocus();
+      boton.click();
+    }
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+});
+
+/** `aria-disabled` cuenta como `disabled`: no hay botones deshabilitados que reciban el foco. */
+export const AriaDisabled = meta.story({
+  name: 'Disabled: con aria-disabled',
+  args: { children: 'Suscríbete', 'aria-disabled': 'true' },
+  play: async ({ canvas, userEvent, args }) => {
+    const boton = canvas.getByRole('button', { name: 'Suscríbete' });
+    await expect(boton).toBeDisabled();
+    await userEvent.tab();
+    await expect(boton).not.toHaveFocus();
+    boton.click();
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+});
+
+// ── Hover: ni el tamaño ni las separaciones cambian, tampoco con el foco a la vez ──
+
+export const HoverSinSaltos = meta.story({
+  name: 'Hover: sin cambios de tamaño',
+  render: () => <Variantes />,
+  play: async ({ canvas, userEvent }) => {
+    const [primary, ...conLinea] = canvas.getAllByRole('button');
+    for (const boton of [primary, ...conLinea]) {
+      await userEvent.tab();
+      await expect(boton).toHaveFocus();
+      await comprobarAnillo(boton, '::after');
+      await expect(parseFloat(getComputedStyle(boton, '::after').borderTopLeftRadius)).toBe(
+        medida('--sizes-radius-8'),
+      );
+      const antes = cajas(boton);
+      const { backgroundColor: fondo, boxShadow: sombra } = getComputedStyle(boton);
+
+      const quitarHover = simularHover(boton);
+      const linea = getComputedStyle(boton, '::before');
+      // El Hover se ve de verdad: sin esto, la prueba pasaría aunque no se aplicara.
+      if (boton === primary) {
+        await expect(getComputedStyle(boton).backgroundColor).not.toBe(fondo);
+        await expect(getComputedStyle(boton).boxShadow).not.toBe(sombra);
+        await expect(linea.display).toBe('none');
+      } else {
+        await expect(linea.display).toBe('block');
+        await expect(parseFloat(linea.borderBottomWidth)).toBe(
+          medida(boton.dataset.type === 'Secondary' ? '--sizes-borders-2' : '--sizes-borders-4'),
+        );
+      }
+      await expect(cajas(boton)).toEqual(antes);
+      await comprobarAnillo(boton, '::after');
+      quitarHover();
+    }
+  },
+});
+
+// ── Atributo `type` nativo: no envía formularios sin querer ──
+
+export const TipoNativo = meta.story({
+  name: 'Tipo nativo',
+  render: () => (
+    <div style={{ display: 'flex', gap: 'var(--sizes-spacing-24)' }}>
+      <Button>Guardar borrador</Button>
+      <Button htmlType="submit">Publicar</Button>
+      <Button htmlType="reset" type="Ghost">
+        Vaciar el formulario
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Guardar borrador' })).toHaveAttribute('type', 'button');
+    await expect(canvas.getByRole('button', { name: 'Publicar' })).toHaveAttribute('type', 'submit');
+    await expect(canvas.getByRole('button', { name: 'Vaciar el formulario' })).toHaveAttribute('type', 'reset');
   },
 });
 
@@ -125,19 +235,18 @@ export const Contraste = meta.story({
   },
 });
 
-// ── Área táctil (WCAG 2.5.8): la variante más pequeña, medida contra el token ──
+// ── Área táctil (WCAG 2.5.8): todas las variantes, medidas contra el token ──
 
 export const AreaTactil = meta.story({
   name: 'Área táctil',
-  args: { type: 'Icon', icon: <Carrito />, 'aria-label': 'Ver el carrito' },
+  render: () => <Variantes />,
   play: async ({ canvas }) => {
-    const boton = canvas.getByRole('button', { name: 'Ver el carrito' });
-    const minimo = parseFloat(
-      getComputedStyle(document.documentElement).getPropertyValue('--sizes-target-min'),
-    );
-    const caja = boton.getBoundingClientRect();
-    await expect(caja.height).toBeGreaterThanOrEqual(minimo);
-    await expect(caja.width).toBeGreaterThanOrEqual(minimo);
+    const minimo = medida('--sizes-target-min');
+    for (const boton of canvas.getAllByRole('button')) {
+      const caja = boton.getBoundingClientRect();
+      await expect(caja.height).toBeGreaterThanOrEqual(minimo);
+      await expect(caja.width).toBeGreaterThanOrEqual(minimo);
+    }
   },
 });
 
@@ -157,7 +266,13 @@ export const TextoLargo = meta.story({
     const boton = canvas.getByRole('button', {
       name: 'Suscríbete al boletín mensual de Autiblog sobre diseño accesible',
     });
+    // Cabe en su hueco y ocupa varias líneas.
+    await expect(boton.offsetWidth).toBeLessThanOrEqual(boton.parentElement!.clientWidth);
     await expect(boton.scrollWidth).toBeLessThanOrEqual(boton.clientWidth);
+    const texto = boton.querySelector('.ab-button__text')!;
+    await expect(texto.getBoundingClientRect().height).toBeGreaterThan(
+      parseFloat(getComputedStyle(texto).lineHeight),
+    );
   },
 });
 
@@ -192,6 +307,23 @@ export const LectorAtenuado = meta.story({
     // No recibe el foco, pero se encuentra al leer la página.
     await lector.leerTodo();
     await lector.esperarAnuncio('Suscríbete, botón, atenuado');
+  },
+});
+
+export const LectorDescripcion = meta.story({
+  name: 'Lector: descripción',
+  render: () => (
+    <div>
+      <Button aria-describedby="aviso-borrar">Borrar la cuenta</Button>
+      <p id="aviso-borrar" className="body-s">
+        Esta acción no se puede deshacer
+      </p>
+    </div>
+  ),
+  play: async ({ userEvent }) => {
+    const lector = await iniciarLector();
+    await lector.paso('Tab', () => userEvent.tab());
+    await lector.esperarAnuncio('Borrar la cuenta, botón, Esta acción no se puede deshacer');
   },
 });
 

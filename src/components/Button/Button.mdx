@@ -100,6 +100,7 @@ La propiedad `Show icon` de Figma (en código, `icon`) añade un icono decorativ
     'Poner un aria-label que contradiga o cambie el texto visible.',
     'Reducir el área táctil por debajo de sizes/target/min.',
     'Quitar el anillo de foco.',
+    'Deshabilitar el botón que se acaba de pulsar sin llevar el foco a otro sitio.',
   ]}
 />
 
@@ -114,7 +115,7 @@ La propiedad `Show icon` de Figma (en código, `icon`) añade un icono decorativ
 
 <ArgTypes of={ButtonStories} />
 
-`disabled`, `onClick`, `aria-describedby` y el resto de atributos del `<button>` también se aceptan y llegan tal cual al DOM.
+`disabled`, `onClick`, `aria-describedby` y el resto de atributos del `<button>` también se aceptan y llegan tal cual al DOM, salvo `aria-disabled`, que se convierte en `disabled`.
 
 ## Estados
 
@@ -123,7 +124,9 @@ La propiedad `Show icon` de Figma (en código, `icon`) añade un icono decorativ
 | Default | En reposo | El de cada variante |
 | Hover | El puntero está encima | Primary: fondo más oscuro y sombra `Shadow S hover`. Secondary: borde más grueso. Ghost e Icon: línea gruesa debajo |
 | Focus | Foco de teclado | Anillo fino, un poco separado del botón |
-| Disabled | La acción no está disponible | Fondo gris en todas las variantes, con borde claro solo en Secondary; no se puede llegar a él con la tecla Tab |
+| Disabled | La acción no está disponible | Fondo gris en todas las variantes, con borde claro solo en Secondary; no recibe el foco y, si se pulsa, no hace nada |
+
+Ni el tamaño del botón ni sus separaciones cambian de un estado a otro: el borde y la línea de Hover se dibujan por encima, sin ocupar sitio.
 
 No hay un ejemplo fijo de Hover: pasa el puntero por encima de cualquier ejemplo para verlo. El set de Figma no tiene estado Active, así que el botón no cambia al pulsarlo.
 
@@ -218,9 +221,8 @@ No hay un ejemplo fijo de Hover: pasa el puntero por encima de cualquier ejemplo
 />
 
 <Note>
-  Un botón con `disabled` sale del orden de tabulación y no responde. Si tiene que seguir siendo enfocable (por
-  ejemplo, para leer por qué no está disponible), usa `aria-disabled="true"` e impide la acción en el manejador:
-  `aria-disabled` no bloquea nada por sí solo.
+  Un botón deshabilitado nunca recibe el foco y, si se pulsa, no hace nada. `aria-disabled` tiene el mismo efecto que
+  `disabled`. Si hace falta explicar por qué no está disponible, ponlo en un texto visible junto al botón.
 </Note>
 
 ### Roles, estados y propiedades
@@ -231,20 +233,27 @@ No hay un ejemplo fijo de Hover: pasa el puntero por encima de cualquier ejemplo
     { attribute: 'type', element: '<button>', value: 'button (por defecto), submit o reset', note: 'Prop htmlType.' },
     { attribute: 'aria-label', element: '<button>', value: 'Texto descriptivo', note: 'Obligatorio en la variante Icon. En las demás, no se usa.' },
     { attribute: 'aria-describedby', element: '<button>', value: 'id de una descripción', note: 'Opcional, si la acción necesita explicación.' },
-    { attribute: 'disabled', element: '<button>', value: 'true', note: 'Saca el botón del orden de tabulación.' },
+    { attribute: 'disabled', element: '<button>', value: 'true', note: 'Saca el botón del orden de tabulación. aria-disabled cuenta como disabled.' },
     { attribute: 'aria-hidden="true"', element: 'icono', value: 'Siempre', note: 'El icono es decorativo.' },
   ]}
 />
 
 ### Foco
 
-El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2` del botón, con radio `sizes/radius/8`. Con el ratón no aparece (`:focus-visible`). El anillo no se quita nunca.
+El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2` del botón (también con el puntero encima), con radio `sizes/radius/8`. Con el ratón no aparece (`:focus-visible`). El anillo no se quita nunca.
+
+#### Si el botón se deshabilita al pulsarlo
+
+Un botón deshabilitado no puede tener el foco. Si se deshabilita justo después de pulsarlo, quien usa teclado o lector de pantalla pierde su sitio en la página.
+
+- **Mientras se envía o se guarda, no lo deshabilites.** Déjalo disponible, ignora las pulsaciones repetidas y avisa con un mensaje que el lector también anuncie: «Enviando…».
+- **Si la acción ya no se puede repetir,** lleva el foco al resultado, por ejemplo al mensaje «Te has suscrito», antes de deshabilitar o quitar el botón.
 
 ### Nombre accesible y lectores de pantalla
 
 - **Primary, Secondary y Ghost:** el nombre es el texto visible. Si el botón se repite en una lista, di en su texto a qué se refiere: «Suscríbete a la newsletter».
 - **Icon:** el nombre es el `aria-label`, en el idioma de la página.
-- Al recibir el foco, NVDA, VoiceOver y TalkBack anuncian «Nombre, botón» y su estado: «Suscríbete, botón» o «Suscríbete, botón, atenuado».
+- Al recibir el foco, se espera que se anuncie «Nombre, botón»: «Suscríbete, botón». El deshabilitado no recibe el foco, pero se encuentra al leer la página: «Suscríbete, botón, atenuado».
 
 ### Contraste
 
@@ -259,7 +268,7 @@ Todas las variantes miden al menos `sizes/target/min` de alto y de ancho, tambi�
 <WcagTable
   rows={[
     { id: '1.3.1', name: 'Información y relaciones', slug: 'info-and-relationships', how: 'Elemento <button> nativo.', check: 'auto' },
-    { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'Hover cambia también la sombra, el borde o la línea, no solo el color.', check: 'manual' },
+    { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'Hover cambia también la sombra, el borde o la línea, no solo el color. Primary deshabilitado, además de cambiar de color, pierde la sombra.', check: 'manual' },
     { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 4,5:1 o más en todas las variantes: historia Contraste.', check: 'auto' },
     { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea y el botón crece; nunca se trunca.', check: 'manual' },
     { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Bordes, iconos y anillo de foco a 3:1 o más: historia Contraste.', check: 'auto' },
@@ -279,6 +288,7 @@ Todas las variantes miden al menos `sizes/target/min` de alto y de ancho, tambi�
 
 - [ ] NVDA + Firefox: «Suscríbete, botón»; en Icon, «Ver el carrito, botón»; deshabilitado, «atenuado» o «no disponible».
 - [ ] VoiceOver + Safari: lo mismo, y que <kbd>Control</kbd> + <kbd>Opción</kbd> + <kbd>Espacio</kbd> lo activa.
+- [ ] Con el ratón, al pulsar el botón no aparece el anillo de foco.
 - [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y no se corta.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
 - [ ] Colores forzados (alto contraste de Windows): se ven el borde, el foco y el estado deshabilitado.

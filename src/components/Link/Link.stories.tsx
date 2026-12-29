@@ -2,8 +2,9 @@ import type { MouseEvent } from 'react';
 import { expect, fn } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
-import { comprobarAnillo } from '../../docs/anillo';
+import { comprobarAnillo, medida } from '../../docs/anillo';
 import { comprobarContraste } from '../../docs/contraste';
+import { cajas, simularHover } from '../../docs/hover';
 import { AVISO_PESTANA_NUEVA, Link } from './Link';
 import { contraste } from './Link.contraste';
 
@@ -31,6 +32,22 @@ const Externo = () => (
       strokeLinejoin="round"
     />
   </svg>
+);
+
+/** Las cuatro variantes con aspecto de botón, para comprobar lo que todas tienen que cumplir. */
+const Variantes = () => (
+  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sizes-spacing-24)' }}>
+    <Link href="#suscripcion" type="Primary" icon={<Externo />}>
+      Suscríbete
+    </Link>
+    <Link href="#planes" type="Secondary" icon={<Externo />}>
+      Compara los planes
+    </Link>
+    <Link href="#articulos" type="Ghost" icon={<Externo />}>
+      Todos los artículos
+    </Link>
+    <Link href="#carrito" type="Icon" icon={<Carrito />} aria-label="Ver el carrito" />
+  </div>
 );
 
 const meta = preview.meta({
@@ -140,6 +157,55 @@ export const FocusEnLinea = meta.story({
   },
 });
 
+// ── Hover: ni el tamaño ni las separaciones cambian, tampoco con el foco a la vez ──
+
+export const HoverSinSaltos = meta.story({
+  name: 'Hover: sin cambios de tamaño',
+  render: () => <Variantes />,
+  play: async ({ canvas, userEvent }) => {
+    for (const enlace of canvas.getAllByRole('link')) {
+      await userEvent.tab();
+      await expect(enlace).toHaveFocus();
+      await comprobarAnillo(enlace, '::after');
+      const antes = cajas(enlace);
+      const { backgroundColor: fondo, boxShadow: sombra } = getComputedStyle(enlace);
+
+      const quitarHover = simularHover(enlace);
+      const linea = getComputedStyle(enlace, '::before');
+      // El Hover se ve de verdad: sin esto, la prueba pasaría aunque no se aplicara.
+      if (enlace.dataset.type === 'Primary') {
+        await expect(getComputedStyle(enlace).backgroundColor).not.toBe(fondo);
+        await expect(getComputedStyle(enlace).boxShadow).not.toBe(sombra);
+      } else {
+        await expect(linea.display).toBe('block');
+        await expect(parseFloat(linea.borderBottomWidth)).toBe(
+          medida(enlace.dataset.type === 'Secondary' ? '--sizes-borders-2' : '--sizes-borders-4'),
+        );
+      }
+      await expect(cajas(enlace)).toEqual(antes);
+      await comprobarAnillo(enlace, '::after');
+      quitarHover();
+    }
+  },
+});
+
+/** En un párrafo, la línea engorda hacia abajo, pero ni el texto ni el párrafo se mueven. */
+export const HoverEnLinea = meta.story({
+  name: 'Hover en línea: el texto no se mueve',
+  args: { type: 'En línea', href: '#guia', children: 'la guía de diseño accesible' },
+  decorators: EnLinea.input.decorators,
+  play: async ({ canvas }) => {
+    const enlace = canvas.getByRole('link', { name: 'la guía de diseño accesible' });
+    const parrafo = enlace.closest('p')!;
+    const sitio = () => [parrafo, enlace.querySelector('span')!].map((parte) => parte.getBoundingClientRect().toJSON());
+    const antes = sitio();
+    const quitarHover = simularHover(enlace);
+    await expect(parseFloat(getComputedStyle(enlace).borderBottomWidth)).toBe(medida('--sizes-borders-4'));
+    await expect(sitio()).toEqual(antes);
+    quitarHover();
+  },
+});
+
 // ── Teclado: una historia por fila de la tabla del contrato ──
 
 export const TecladoEnter = meta.story({
@@ -176,19 +242,18 @@ export const Contraste = meta.story({
   },
 });
 
-// ── Área táctil (WCAG 2.5.8): la variante más pequeña, medida contra el token ──
+// ── Área táctil (WCAG 2.5.8): las variantes con aspecto de botón, medidas contra el token ──
 
 export const AreaTactil = meta.story({
   name: 'Area tactil',
-  args: { type: 'Icon', href: '#carrito', icon: <Carrito />, 'aria-label': 'Ver el carrito' },
+  render: () => <Variantes />,
   play: async ({ canvas }) => {
-    const enlace = canvas.getByRole('link', { name: 'Ver el carrito' });
-    const minimo = parseFloat(
-      getComputedStyle(document.documentElement).getPropertyValue('--sizes-target-min'),
-    );
-    const caja = enlace.getBoundingClientRect();
-    await expect(caja.height).toBeGreaterThanOrEqual(minimo);
-    await expect(caja.width).toBeGreaterThanOrEqual(minimo);
+    const minimo = medida('--sizes-target-min');
+    for (const enlace of canvas.getAllByRole('link')) {
+      const caja = enlace.getBoundingClientRect();
+      await expect(caja.height).toBeGreaterThanOrEqual(minimo);
+      await expect(caja.width).toBeGreaterThanOrEqual(minimo);
+    }
   },
 });
 
@@ -208,7 +273,13 @@ export const TextoLargo = meta.story({
     const enlace = canvas.getByRole('link', {
       name: 'Suscríbete al boletín mensual de Autiblog sobre diseño accesible',
     });
+    // Cabe en su hueco y ocupa varias líneas.
+    await expect(enlace.offsetWidth).toBeLessThanOrEqual(enlace.parentElement!.clientWidth);
     await expect(enlace.scrollWidth).toBeLessThanOrEqual(enlace.clientWidth);
+    const texto = enlace.querySelector('.ab-link__text')!;
+    await expect(texto.getBoundingClientRect().height).toBeGreaterThan(
+      parseFloat(getComputedStyle(texto).lineHeight),
+    );
   },
 });
 

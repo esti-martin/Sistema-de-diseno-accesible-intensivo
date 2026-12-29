@@ -52,6 +52,23 @@
   display: block;
 }
 
+/* ── Línea de Hover (Secondary, Ghost e Icon): se dibuja encima del borde y no ocupa sitio.
+   Ni el tamaño, ni el contenido, ni la separación del anillo cambian al pasar el puntero. ── */
+
+.ab-button::before {
+  content: '';
+  position: absolute;
+  display: none;
+  inset: calc(-1 * var(--sizes-borders-1));
+  border: 0 solid var(--color-borders-button-on-button-secondary-hover);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ab-button:not([data-type='Primary'], :disabled):hover::before {
+  display: block;
+}
+
 /* ── Primary ── */
 
 .ab-button[data-type='Primary'] {
@@ -64,7 +81,7 @@
   color: var(--color-icons-button-on-button-primary-light);
 }
 
-.ab-button[data-type='Primary']:hover:not(:disabled, [aria-disabled='true']) {
+.ab-button[data-type='Primary']:hover:not(:disabled) {
   background: var(--color-surface-button-on-button-hover);
   box-shadow: var(--shadow-s-hover);
 }
@@ -77,10 +94,12 @@
   color: var(--color-text-button-on-button-default-colored);
 }
 
-.ab-button[data-type='Secondary']:hover:not(:disabled, [aria-disabled='true']) {
-  border-width: var(--sizes-borders-2);
-  border-color: var(--color-borders-button-on-button-secondary-hover);
+.ab-button[data-type='Secondary']:hover:not(:disabled) {
   color: var(--color-text-button-on-button-hover-colored);
+}
+
+.ab-button[data-type='Secondary']::before {
+  border-width: var(--sizes-borders-2);
 }
 
 /* ── Ghost e Icon: sin fondo; en Hover, una línea inferior ── */
@@ -95,24 +114,21 @@
   padding: 0;
 }
 
-.ab-button:is([data-type='Ghost'], [data-type='Icon']):hover:not(:disabled, [aria-disabled='true']) {
-  border-block-end: var(--sizes-borders-4) solid var(--color-borders-button-on-button-secondary-hover);
+.ab-button:is([data-type='Ghost'], [data-type='Icon']):hover:not(:disabled) {
   color: var(--color-text-button-on-button-hover-colored);
 }
 
-/* El borde transparente de arriba se descuenta del padding: el alto no cambia al pasar el puntero. */
-.ab-button[data-type='Ghost']:hover:not(:disabled, [aria-disabled='true']) {
-  padding-block-start: calc(var(--sizes-spacing-8) - var(--sizes-borders-1));
+.ab-button:is([data-type='Ghost'], [data-type='Icon'])::before {
+  border-block-end-width: var(--sizes-borders-4);
 }
 
-.ab-button[data-type='Icon']:hover:not(:disabled, [aria-disabled='true']) .ab-button__icon {
+.ab-button[data-type='Icon']:hover:not(:disabled) .ab-button__icon {
   color: var(--color-icons-button-on-button-secondary-hover);
 }
 
 /* ── Disabled: el mismo fondo gris en todas las variantes; solo Secondary lleva borde ── */
 
-.ab-button:disabled,
-.ab-button[aria-disabled='true'] {
+.ab-button:disabled {
   background: var(--color-surface-button-on-button-disabled);
   border-radius: var(--sizes-radius-40);
   color: var(--color-text-button-on-button-disabled);
@@ -121,11 +137,11 @@
 }
 
 /* :where() no suma especificidad: los colores forzados de abajo siguen mandando. */
-.ab-button[data-type='Secondary']:where(:disabled, [aria-disabled='true']) {
+.ab-button[data-type='Secondary']:where(:disabled) {
   border-color: var(--color-borders-button-on-button-disabled);
 }
 
-.ab-button:is(:disabled, [aria-disabled='true']) .ab-button__icon {
+.ab-button:disabled .ab-button__icon {
   color: var(--color-icons-button-on-button-disabled);
 }
 
@@ -140,8 +156,8 @@
     border-color: Highlight;
   }
 
-  .ab-button:is(:disabled, [aria-disabled='true']),
-  .ab-button:is(:disabled, [aria-disabled='true']) .ab-button__icon {
+  .ab-button:disabled,
+  .ab-button:disabled .ab-button__icon {
     border-color: GrayText;
     color: GrayText;
   }

@@ -130,7 +130,9 @@ La propiedad `Show icon` de Figma es la prop `icon`: un icono decorativo detrás
 | Hover | El puntero está encima | Primary: fondo más oscuro y sombra `Shadow S hover`. Secondary: borde de 2. Ghost, Icon y En línea: línea inferior de 4 |
 | Focus | Foco de teclado | Anillo de 2, separado 2 del enlace |
 
-Hover no tiene historia, porque Storybook no lo puede forzar sin un addon. Pasa el puntero por encima de cualquier ejemplo para verlo. El set de Figma no tiene estado Active, así que el enlace no cambia al pulsarlo.
+Ni el tamaño del enlace ni sus separaciones cambian de un estado a otro: el borde y la línea de Hover se dibujan por encima, sin ocupar sitio. En línea, la línea engorda hacia abajo sin mover el texto ni el párrafo.
+
+No hay un ejemplo fijo de Hover: pasa el puntero por encima de cualquier ejemplo para verlo. El set de Figma no tiene estado Active, así que el enlace no cambia al pulsarlo.
 
 <Canvas of={LinkStories.Focus} />
 
@@ -233,7 +235,7 @@ Hover no tiene historia, porque Storybook no lo puede forzar sin un addon. Pasa 
 
 ### Foco
 
-El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2` del enlace, con radio `sizes/radius/8`. En línea, el anillo es un `outline` que sigue al texto aunque salte de línea. Con el ratón no aparece (`:focus-visible`). Al seguir el enlace, el foco pasa al destino.
+El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` en `Color/borders/button/on-button-focus`, separado `sizes/spacing/2` del enlace (también con el puntero encima), con radio `sizes/radius/8`. En línea, el anillo es un `outline` que sigue al texto aunque salte de línea. Con el ratón no aparece (`:focus-visible`). Al seguir el enlace, el foco pasa al destino.
 
 ### Nombre accesible y lectores de pantalla
 
@@ -277,6 +279,7 @@ Primary, Secondary, Ghost e Icon miden al menos `sizes/target/min` de alto y de 
 - [ ] NVDA + Firefox: «Suscríbete, enlace»; en Icon, «Ver el carrito, enlace»; en la página actual, «página actual».
 - [ ] VoiceOver + Safari: lo mismo, y que el aviso «(se abre en una pestaña nueva)» se lee.
 - [ ] Rotor de VoiceOver o lista de enlaces de NVDA: cada enlace se entiende fuera de contexto.
+- [ ] Con el ratón, al pulsar el enlace no aparece el anillo de foco.
 - [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y no se corta.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
 - [ ] Colores forzados (alto contraste de Windows): se ven el borde y el foco.
