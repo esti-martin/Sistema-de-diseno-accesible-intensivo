@@ -28,9 +28,17 @@
   color: var(--color-icons-button-on-button-secondary-default);
 }
 
-/* Texto solo para lectores de pantalla (aviso de pestaña nueva). */
+.ab-link__externo {
+  inline-size: var(--size-24);
+  block-size: var(--size-24);
+}
+
+/* Texto solo para lectores de pantalla (aviso de pestaña nueva). Mide lo mínimo: con su ancho
+   completo, haría que la página se desplazara de lado en pantallas estrechas (WCAG 1.4.10). */
 .ab-link__oculto {
   position: absolute;
+  inline-size: var(--sizes-borders-1);
+  block-size: var(--sizes-borders-1);
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -127,11 +135,11 @@
   border-block-end-width: var(--sizes-borders-4);
 }
 
-.ab-link[data-type='Icon']:hover .ab-link__icon {
+.ab-link:is([data-type='Secondary'], [data-type='Ghost'], [data-type='Icon']):hover .ab-link__icon {
   color: var(--color-icons-button-on-button-secondary-hover);
 }
 
-/* ── En línea: dentro de un párrafo. Estilo de texto `Link button` (negrita) y línea inferior de 2,
+/* ── En línea: dentro de un párrafo. Hereda de él la letra, el tamaño y el interlineado. Negrita y línea inferior de 2,
    para no depender solo del color (WCAG 1.4.1). Exento del área táctil ── */
 
 .ab-link[data-type='En línea'] {
@@ -143,7 +151,29 @@
   border-block-end: var(--sizes-borders-2) solid var(--color-borders-button-on-button-secondary-default);
   border-radius: 0;
   margin: 0;
+  font-weight: var(--type-font-weight-bold);
+  overflow-wrap: anywhere;
   color: var(--color-text-button-on-button-default-colored);
+}
+
+/* El icono va en la línea de texto, apoyado encima de la línea inferior, separado sizes/spacing/8 como en Figma. */
+.ab-link[data-type='En línea'] .ab-link__icon {
+  margin-inline-start: var(--sizes-spacing-8);
+  vertical-align: text-bottom;
+}
+
+/* Visited: solo cambia el color. Va antes de Hover para que, con el puntero encima, se vea el Hover. */
+.ab-link[data-type='En línea']:visited {
+  border-block-end-color: var(--color-borders-default-secondary);
+  color: var(--color-text-link-visited);
+}
+
+.ab-link[data-type='En línea']:visited .ab-link__icon {
+  color: var(--color-icons-default-secondary);
+}
+
+.ab-link[data-type='En línea']:hover .ab-link__icon {
+  color: var(--color-icons-button-on-button-secondary-hover);
 }
 
 .ab-link[data-type='En línea']:hover {
