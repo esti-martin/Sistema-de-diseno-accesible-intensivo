@@ -2,7 +2,8 @@ import { useRef, useState, type ChangeEvent, type ComponentProps } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
-import { contrast, resolve, v } from '../../tokens/tokens';
+import { comprobarContraste } from '../../docs/contraste';
+import { v } from '../../tokens/tokens';
 import { Button } from '../Button';
 import { Input } from './Input';
 import { contraste } from './Input.contraste';
@@ -497,11 +498,7 @@ export const EnviarSinNoValidate = meta.story({
 
 export const Contraste = meta.story({
   play: async () => {
-    const noCumplen = contraste
-      .map((par) => ({ ...par, proporcion: contrast(String(resolve(par.fg)), String(resolve(par.bg))) }))
-      .filter(({ proporcion, min }) => !(proporcion >= min))
-      .map(({ label, proporcion, min }) => `${label}: ${proporcion.toFixed(2)}:1 (mínimo ${min}:1)`);
-    await expect(noCumplen).toEqual([]);
+    await comprobarContraste(contraste);
   },
 });
 

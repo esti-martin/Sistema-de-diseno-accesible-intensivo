@@ -11,6 +11,7 @@ import {
   WcagTable,
   WhenToUse,
 } from '../../docs/blocks';
+import { contraste } from './PricingCards.contraste';
 import * as PricingCardsStories from './PricingCards.stories';
 
 <Meta of={PricingCardsStories} />
@@ -228,17 +229,7 @@ La tarjeta no recibe el foco ni cambia al pasar el puntero, para no dar a entend
 
 ### Contraste
 
-<ContrastTable
-  rows={[
-    { label: 'Título sobre la tarjeta', fg: 'Color/text/title/black', bg: 'Color/surface/background/neutral', min: 4.5 },
-    { label: 'Precio y periodicidad', fg: 'Color/text/body/outstanding', bg: 'Color/surface/background/neutral', min: 4.5 },
-    { label: 'Descripción y puntos clave', fg: 'Color/text/body/light black', bg: 'Color/surface/background/neutral', min: 4.5 },
-    { label: 'Texto de la etiqueta', fg: 'Color/text/body/white', bg: 'Color/surface/background/secondary dark', min: 4.5 },
-    { label: 'Icono de los puntos', fg: 'Color/icons/default/primary', bg: 'Color/surface/background/neutral', min: 3 },
-    { label: 'Borde de Default', fg: 'Color/borders/default/primary', bg: 'Color/surface/background/neutral', min: 3 },
-    { label: 'Borde de Popular', fg: 'Color/borders/default/secondary', bg: 'Color/surface/background/neutral', min: 3 },
-  ]}
-/>
+<ContrastTable rows={contraste} />
 
 ### Área táctil
 
@@ -250,9 +241,9 @@ El enlace mide al menos `sizes/target/min` de alto y de ancho (lo garantiza `Lin
   rows={[
     { id: '1.3.1', name: 'Información y relaciones', slug: 'info-and-relationships', how: '<article>, encabezado y lista <ul> nativos.', check: 'auto' },
     { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'Popular lleva una etiqueta de texto, además del borde.', check: 'auto' },
-    { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Todos los textos a 4,5:1 o más.', check: 'auto' },
+    { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Todos los textos a 4,5:1 o más: historia Contraste.', check: 'auto' },
     { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'La tarjeta ocupa el ancho de su hueco y crece en altura; nada se trunca.', check: 'manual' },
-    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Iconos y bordes a 3:1 o más.', check: 'auto' },
+    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Iconos y bordes a 3:1 o más: historia Contraste.', check: 'auto' },
     { id: '1.4.12', name: 'Espaciado del texto', slug: 'text-spacing', how: 'Sin alturas fijas en el texto.', check: 'manual' },
     { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Tab llega a cada enlace y Enter lo sigue.', check: 'auto' },
     { id: '2.4.3', name: 'Orden del foco', slug: 'focus-order', how: 'Orden del DOM, de una tarjeta a la siguiente.', check: 'auto' },

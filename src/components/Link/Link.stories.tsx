@@ -3,7 +3,9 @@ import { expect, fn } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { comprobarAnillo } from '../../docs/anillo';
+import { comprobarContraste } from '../../docs/contraste';
 import { AVISO_PESTANA_NUEVA, Link } from './Link';
+import { contraste } from './Link.contraste';
 
 /** Icono "Carrito" exportado de la componente `Icons` de Figma. Hereda el color del enlace. */
 const Carrito = () => (
@@ -162,6 +164,15 @@ export const TecladoEspacio = meta.story({
     await userEvent.keyboard('{ }');
     // Espacio no sigue el enlace: es nativo y desplaza la página.
     await expect(args.onClick).not.toHaveBeenCalled();
+  },
+});
+
+// ── Contraste (WCAG 1.4.3 y 1.4.11): falla si un token baja del mínimo ──
+
+export const Contraste = meta.story({
+  args: { type: 'Primary', children: 'Suscríbete' },
+  play: async () => {
+    await comprobarContraste(contraste);
   },
 });
 

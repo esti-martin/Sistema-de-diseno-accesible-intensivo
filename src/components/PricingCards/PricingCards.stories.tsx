@@ -2,8 +2,10 @@ import type { MouseEvent } from 'react';
 import { expect, fn } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
+import { comprobarContraste } from '../../docs/contraste';
 import { PricingCardsGroup } from '../PricingCardsGroup';
 import { PricingCards } from './PricingCards';
+import { contraste } from './PricingCards.contraste';
 
 const PUNTOS = ['Contenido semanal', 'Autismo y neurodiversidad', 'Divulgación científica', 'Lo recibes en tu email'];
 const DESCRIPCION = 'Contenido semanal sobre autismo, ciencia y neurodiversidad.';
@@ -131,6 +133,14 @@ export const TecladoEnter = meta.story({
     await expect(canvas.getByRole('link', { name: 'Apuntarme a la newsletter' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     await expect(args.onActionClick).toHaveBeenCalledOnce();
+  },
+});
+
+// ── Contraste (WCAG 1.4.3 y 1.4.11): falla si un token baja del mínimo ──
+
+export const Contraste = meta.story({
+  play: async () => {
+    await comprobarContraste(contraste);
   },
 });
 

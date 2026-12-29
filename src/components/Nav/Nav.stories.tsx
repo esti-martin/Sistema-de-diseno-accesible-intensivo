@@ -3,8 +3,10 @@ import { expect } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import logoAutiblog from '../../assets/logo-autiblog.png';
+import { comprobarContraste } from '../../docs/contraste';
 import { NavItem } from '../NavItem';
 import { Nav } from './Nav';
+import { contraste } from './Nav.contraste';
 
 /** Icono "Carrito" exportado de la componente `Icons` de Figma. Hereda el color del enlace. */
 const Carrito = () => (
@@ -235,6 +237,14 @@ export const TecladoBuscar = meta.story({
     await userEvent.keyboard('{ }');
     await expect(buscar).toHaveAttribute('aria-expanded', 'false');
     await expect(buscar).toHaveFocus();
+  },
+});
+
+// ── Contraste (WCAG 1.4.11): falla si un token baja del mínimo ──
+
+export const Contraste = meta.story({
+  play: async () => {
+    await comprobarContraste(contraste);
   },
 });
 
