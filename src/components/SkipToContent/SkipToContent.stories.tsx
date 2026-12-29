@@ -3,7 +3,9 @@ import { expect } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { comprobarAnillo } from '../../docs/anillo';
+import { comprobarContraste } from '../../docs/contraste';
 import { SkipToContent } from './SkipToContent';
+import { contraste } from './SkipToContent.contraste';
 
 const meta = preview.meta({
   component: SkipToContent,
@@ -50,19 +52,68 @@ export const Oculto = meta.story({
   },
 });
 
-// ── Foco: se llega con el teclado y aparece encima de la cabecera, que baja ──
+// ── Foco: se llega con el teclado y aparece flotando por encima de la cabecera, que no se mueve ──
 
 export const Focus = meta.story({
   render: Pagina,
   play: async ({ canvas, userEvent }) => {
     const salto = canvas.getByRole('link', { name: NOMBRE });
+    const cabecera = canvas.getByRole('banner');
+    const antes = cabecera.getBoundingClientRect().top;
     await userEvent.tab();
     await expect(salto).toHaveFocus();
     await expect(getComputedStyle(salto).clipPath).toBe('none');
     await expect(salto).toBeVisible();
     await comprobarAnillo(salto, 'outline');
-    const cabecera = canvas.getByRole('banner');
-    await expect(cabecera.getBoundingClientRect().top).toBeGreaterThanOrEqual(salto.getBoundingClientRect().bottom);
+    // La cabecera no se mueve, y el enlace queda por delante de ella.
+    await expect(cabecera.getBoundingClientRect().top).toBe(antes);
+    const caja = salto.getBoundingClientRect();
+    const delante = document.elementFromPoint(caja.left + caja.width / 2, caja.top + caja.height / 2);
+    await expect(salto.contains(delante)).toBe(true);
+  },
+});
+
+/** Con una cabecera fija arriba, que va por delante del contenido, el enlace también se ve entero (WCAG 2.4.11). */
+export const FocusCabeceraFija = meta.story({
+  name: 'Focus con cabecera fija',
+  render: (args) => (
+    <>
+      <SkipToContent {...args} />
+      <header className="body-s" style={{ position: 'sticky', insetBlockStart: 0, zIndex: 100 }}>
+        <a href="#inicio">Inicio</a>
+      </header>
+      <main id="contenido-principal" className="body-s">
+        Contenido principal de la página.
+      </main>
+    </>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const salto = canvas.getByRole('link', { name: NOMBRE });
+    await userEvent.tab();
+    const cabecera = canvas.getByRole('banner').getBoundingClientRect();
+    const caja = salto.getBoundingClientRect();
+    // Un punto donde coinciden los dos: delante está el enlace.
+    const y = (Math.max(caja.top, cabecera.top) + Math.min(caja.bottom, cabecera.bottom)) / 2;
+    await expect(y).toBeLessThan(cabecera.bottom);
+    await expect(salto.contains(document.elementFromPoint(caja.left + caja.width / 2, y))).toBe(true);
+  },
+});
+
+/** Con el puntero encima se mantiene igual. */
+export const FocusHover = meta.story({
+  name: 'Focus con el puntero encima',
+  render: Pagina,
+  play: async ({ canvas, userEvent }) => {
+    const salto = canvas.getByRole('link', { name: NOMBRE });
+    const aspecto = () => {
+      const { backgroundColor, color, outline, textDecorationLine } = getComputedStyle(salto);
+      const { width, height } = salto.getBoundingClientRect();
+      return { backgroundColor, color, outline, textDecorationLine, width, height };
+    };
+    await userEvent.tab();
+    const antes = aspecto();
+    await userEvent.hover(salto);
+    await expect(aspecto()).toEqual(antes);
   },
 });
 
@@ -110,6 +161,47 @@ export const TecladoEnter = meta.story({
   },
 });
 
+/** Más alta que la pantalla: el contenido empieza fuera de la vista y tiene un enlace dentro. */
+const PaginaLarga = (args: ComponentProps<typeof SkipToContent>) => (
+  <>
+    <SkipToContent {...args} />
+    <header className="body-s" style={{ minBlockSize: 'var(--sizes-layout-max-width)' }}>
+      <a href="#inicio">Inicio</a>
+    </header>
+    <main id="contenido-principal" className="body-s" style={{ minBlockSize: 'var(--sizes-layout-max-width)' }}>
+      <a href="#articulo">Leer el artículo</a>
+    </main>
+  </>
+);
+
+/** Tras el salto la página baja hasta el <main>, y el siguiente Tab sigue desde ahí: no vuelve a la cabecera. */
+export const TecladoTrasElSalto = meta.story({
+  name: 'Teclado: Tab después del salto',
+  render: PaginaLarga,
+  play: async ({ canvas, userEvent }) => {
+    const principal = canvas.getByRole('main');
+    await expect(principal.getBoundingClientRect().top).toBeGreaterThan(window.innerHeight);
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    // El contenido queda arriba del todo.
+    await expect(Math.abs(principal.getBoundingClientRect().top)).toBeLessThan(1);
+    await userEvent.tab();
+    await expect(canvas.getByRole('link', { name: 'Leer el artículo' })).toHaveFocus();
+  },
+});
+
+/** Espacio no activa el enlace: el foco se queda en él. */
+export const TecladoEspacio = meta.story({
+  name: 'Teclado: Espacio',
+  render: Pagina,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await userEvent.keyboard(' ');
+    await expect(canvas.getByRole('link', { name: NOMBRE })).toHaveFocus();
+    await expect(canvas.getByRole('main')).not.toHaveAttribute('tabindex');
+  },
+});
+
 // ── Área táctil (WCAG 2.5.8): mide contra el token, no contra una cifra escrita a mano ──
 
 export const AreaTactil = meta.story({
@@ -124,16 +216,52 @@ export const AreaTactil = meta.story({
   },
 });
 
-// ── Texto largo: salta de línea, no se corta ──
+// ── Contraste (WCAG 1.4.3 y 1.4.11): falla si un token baja del mínimo ──
 
-const LARGO = 'Saltar al contenido principal de la página, después de la cabecera y del menú de navegación';
+export const Contraste = meta.story({
+  args: { visible: true },
+  play: async () => {
+    await comprobarContraste(contraste);
+  },
+});
 
-export const TextoLargo = meta.story({
-  name: 'Texto largo',
-  args: { visible: true, children: LARGO },
+// ── Reflujo (WCAG 1.4.10): donde el texto no cabe en una línea, salta y no se corta ──
+
+export const Reflujo = meta.story({
+  args: { visible: true },
+  render: (args) => (
+    <div data-testid="estrecho" style={{ inlineSize: 'var(--size-200)' }}>
+      <SkipToContent {...args} />
+    </div>
+  ),
   play: async ({ canvas }) => {
-    const salto = canvas.getByRole('link', { name: LARGO });
-    await expect(salto.scrollWidth).toBeLessThanOrEqual(salto.clientWidth);
+    const estrecho = canvas.getByTestId('estrecho');
+    const texto = canvas.getByText(NOMBRE);
+    // Más de una línea, y dentro del ancho disponible.
+    await expect(texto.getBoundingClientRect().height).toBeGreaterThan(parseFloat(getComputedStyle(texto).lineHeight));
+    await expect(estrecho.scrollWidth).toBeLessThanOrEqual(estrecho.clientWidth);
+  },
+});
+
+// ── Página traducida: el navegador cambia el texto por otro más largo y el enlace no ensancha la página ──
+
+export const TextoTraducido = meta.story({
+  name: 'Texto traducido',
+  render: (args) => (
+    <div data-testid="estrecho" style={{ position: 'relative', inlineSize: 'var(--size-200)' }}>
+      <SkipToContent {...args} />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const estrecho = canvas.getByTestId('estrecho');
+    const texto = canvas.getByText(NOMBRE);
+    // Lo mismo que hace el traductor del navegador: cambia el texto en la propia página.
+    texto.textContent = 'Zum Hauptinhalt dieser Seite springen und die Navigation überspringen';
+    await expect(estrecho.scrollWidth).toBeLessThanOrEqual(estrecho.clientWidth);
+    await userEvent.tab();
+    await expect(canvas.getByRole('link', { name: /^Zum Hauptinhalt/ })).toHaveFocus();
+    await expect(estrecho.scrollWidth).toBeLessThanOrEqual(estrecho.clientWidth);
+    texto.textContent = NOMBRE;
   },
 });
 

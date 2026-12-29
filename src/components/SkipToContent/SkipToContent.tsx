@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, MouseEvent, ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, MouseEvent } from 'react';
 import './SkipToContent.css';
 
 /**
@@ -19,25 +19,26 @@ function saltar(event: MouseEvent<HTMLAnchorElement>) {
 export type SkipToContentProps = Omit<ComponentPropsWithoutRef<'a'>, 'children'> & {
   /** Destino: `#` y el `id` del `<main>`. Al activarlo, el foco pasa al `<main>`. */
   href?: string;
-  /** Texto visible (la capa de texto de `Skip to content` en Figma). Es el nombre accesible. */
-  children?: ReactNode;
   /**
    * Lo muestra siempre, con su anillo, tal como se dibuja en Figma. Solo para documentación y
    * revisiones visuales: en una página real se deja en `false` y aparece al recibir el foco.
    */
   visible?: boolean;
+  /** No se usa: el nombre es siempre el texto visible, «Saltar a contenido principal» (WCAG 2.5.3). */
+  'aria-label'?: never;
+  /** No se usa: el nombre es siempre el texto visible, «Saltar a contenido principal» (WCAG 2.5.3). */
+  'aria-labelledby'?: never;
 };
 
 /**
  * Enlace para saltar la cabecera y la navegación y llegar al contenido principal (WCAG 2.4.1).
- * Está oculto hasta que recibe el foco: entonces aparece en su sitio, encima de la cabecera, y la
- * desplaza hacia abajo. Va el primero en el orden del DOM.
+ * Está oculto hasta que recibe el foco: entonces aparece flotando por encima de la cabecera, sin
+ * moverla. Va el primero en el orden del DOM. Su texto es fijo: «Saltar a contenido principal».
  *
  * Sin patrón APG: es un enlace nativo `<a href>` a un ancla de la misma página.
  */
 export function SkipToContent({
   href = '#contenido-principal',
-  children = 'Saltar a contenido principal',
   visible = false,
   className,
   onClick,
@@ -54,7 +55,7 @@ export function SkipToContent({
         if (!event.defaultPrevented) saltar(event);
       }}
     >
-      <span className="ab-skip-to-content__text button">{children}</span>
+      <span className="ab-skip-to-content__text button">Saltar a contenido principal</span>
     </a>
   );
 }

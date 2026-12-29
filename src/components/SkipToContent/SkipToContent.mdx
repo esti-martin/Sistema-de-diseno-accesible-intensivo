@@ -10,6 +10,7 @@ import {
   WcagTable,
   WhenToUse,
 } from '../../docs/blocks';
+import { contraste, fondosNoPermitidos } from './SkipToContent.contraste';
 import * as SkipToContentStories from './SkipToContent.stories';
 
 <Meta of={SkipToContentStories} />
@@ -22,7 +23,7 @@ import * as SkipToContentStories from './SkipToContent.stories';
 
 ## Overview
 
-El componente “Skip to content” permite a las personas usuarias de teclado y de lectores de pantalla saltarse la cabecera y el menú de navegación y llegar directamente al contenido principal de la página. Es el primer elemento que recibe el foco: está oculto hasta que se pulsa <kbd>Tab</kbd> y aparece en su sitio, encima de la cabecera, y la desplaza hacia abajo (en el `Nav`, separado `sizes/spacing/24` de la barra).
+El componente “Skip to content” permite a las personas usuarias de teclado y de lectores de pantalla saltarse la cabecera y el menú de navegación y llegar directamente al contenido principal de la página. Es el primer elemento que recibe el foco: está oculto hasta que se pulsa <kbd>Tab</kbd> y aparece flotando por encima de la cabecera, sin moverla.
 
 <Canvas of={SkipToContentStories.Default} />
 
@@ -66,14 +67,14 @@ El `Nav` ya lo incluye con `showSkipToContent`: úsalo suelto solo si la página
   dos={[
     'Usa un <a href="#contenido-principal"> que apunte al id del <main>, con tabindex="-1" en el destino para que el foco llegue de verdad.',
     'Colócalo el primero en el orden del DOM, para que sea lo primero que encuentra Tab.',
-    'Hazlo visible al recibir el foco, encima de la cabecera, con su anillo de foco.',
+    'Hazlo visible al recibir el foco, flotando por encima de la cabecera y sin moverla, con su anillo de foco.',
     'Usa un texto explícito que diga a dónde lleva: “Saltar a contenido principal”.',
     'Mantén el mismo texto y la misma posición en todas las páginas.',
   ]}
   donts={[
     'No lo ocultes con display: none ni visibility: hidden: así nunca recibe el foco.',
     'No lo dejes oculto también con el foco (por ejemplo, fuera de la pantalla todo el tiempo).',
-    'No uses un <button> ni JavaScript para el salto: un ancla nativa basta.',
+    'No uses un <button> para el salto: es un enlace.',
     'No apuntes a un destino que no exista o que no esté justo antes del contenido.',
     'No uses textos vagos como “Saltar” o “Ir”.',
   ]}
@@ -91,7 +92,7 @@ El `Nav` ya lo incluye con `showSkipToContent`: úsalo suelto solo si la página
 
 ## Propiedades
 
-En Figma es un componente suelto, sin propiedades. En código:
+En Figma es un componente suelto, sin propiedades. Su texto es fijo: “Saltar a contenido principal”. En código:
 
 <ArgTypes of={SkipToContentStories} />
 
@@ -155,7 +156,7 @@ Ancho: **hug** en escritorio y en responsive. Alto total 64 con el anillo; conte
 
 <KeyboardTable
   rows={[
-    { keys: ['Tab'], action: 'Desde la carga de la página, el primer Tab lleva el foco al enlace de salto, que se hace visible encima de la cabecera y la desplaza hacia abajo. Un segundo Tab lo oculta y pasa al logo o al primer elemento del menú.' },
+    { keys: ['Tab'], action: 'Desde la carga de la página, el primer Tab lleva el foco al enlace de salto, que aparece flotando por encima de la cabecera, sin moverla. Un segundo Tab lo oculta y pasa al logo o al primer elemento del menú.' },
     { keys: ['Shift + Tab'], action: 'Devuelve el foco al enlace de salto desde el primer elemento de la cabecera, que vuelve a verse.' },
     { keys: ['Enter'], action: 'Activa el enlace: la página baja hasta el <main id="contenido-principal"> y el foco se mueve allí, de modo que el siguiente Tab sigue desde el contenido principal.' },
   ]}
@@ -181,20 +182,11 @@ Pruébalo: haz clic en el ejemplo y pulsa <kbd>Tab</kbd>.
 
 ### Dimensiones táctiles
 
-El área pulsable es el contenedor: mide 56 de alto y su `min-height` y `min-width` están enlazados a `sizes/target/min` (44×44), por encima del mínimo obligatorio de 24×24 px CSS (`sizes/target/min-aa`, WCAG 2.5.8). Al aparecer ocupa su propio sitio encima de la cabecera, así que no tapa ningún otro control (WCAG 2.4.11, foco no oculto).
+El área pulsable es el contenedor: mide 56 de alto y su `min-height` y `min-width` están enlazados a `sizes/target/min` (44×44), por encima del mínimo obligatorio de 24×24 px CSS (`sizes/target/min-aa`, WCAG 2.5.8). Al aparecer flota por encima de la cabecera: tapa una parte solo mientras tiene el foco, así que nunca oculta el foco de otro elemento (WCAG 2.4.11, foco no oculto).
 
 ### Contraste y percepción
 
-<ContrastTable
-  rows={[
-    { label: 'Texto frente al fondo', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button-active', min: 4.5 },
-    { label: 'Anillo de foco frente a la página (neutral)', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/neutral', min: 3 },
-    { label: 'Anillo de foco frente a primary light', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/primary light', min: 3 },
-    { label: 'Anillo de foco frente a secondary light', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/secondary light', min: 3 },
-    { label: 'Anillo de foco frente a primary dark', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/primary dark', min: 3 },
-    { label: 'Anillo de foco frente a secondary dark', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/secondary dark', min: 3 },
-  ]}
-/>
+<ContrastTable rows={[...contraste, ...fondosNoPermitidos]} />
 
 <Note>
   Sobre primary dark o secondary dark el anillo no llega a 3:1: el enlace no debe aparecer sobre esos fondos. El estado
@@ -217,7 +209,7 @@ No lleva `role`, `aria-label` ni icono: el texto visible basta.
 
 ### Nombres accesibles
 
-El nombre accesible sale del texto del enlace: “Saltar a contenido principal”. Solo hay uno por página, así que no hace falta distinguirlo. Si hay más saltos (por ejemplo, “Saltar a la navegación”), cada texto debe nombrar su destino.
+El nombre accesible sale del texto del enlace: “Saltar a contenido principal”. Solo hay uno por página, así que no hace falta distinguirlo. El texto es fijo: solo cambia al traducir la página.
 
 ### Anuncio en lectores de pantalla
 
@@ -231,17 +223,17 @@ El nombre accesible sale del texto del enlace: “Saltar a contenido principal�
 
 ### Longitud y tono de la etiqueta
 
-Etiqueta corta, con verbo y destino: “Saltar a contenido principal”. Mismo texto en todas las páginas y en el mismo tono que el resto del producto. Evita “Saltar”, “Ir” o “Skip”.
+Etiqueta corta, con verbo y destino: “Saltar a contenido principal”. El texto es fijo: es el mismo en todas las páginas y solo cambia al traducirlas.
 
 ### Prohibición del truncado de texto
 
 Sin puntos suspensivos. Con el texto al 200 % el contenedor crece y el texto pasa a otra línea; el enlace sigue sin tapar el foco de otros elementos.
 
-<Canvas of={SkipToContentStories.TextoLargo} />
+<Canvas of={SkipToContentStories.Reflujo} />
 
 ### Reglas de localización y control por voz
 
-Label in Name (WCAG 2.5.3): el nombre accesible es el propio texto visible, así que quien use control por voz puede decir “pulsa Saltar a contenido principal”. El texto se traduce con el resto de la página y respeta su atributo `lang`.
+Label in Name (WCAG 2.5.3): el nombre accesible es el propio texto visible, así que quien use control por voz puede decir “pulsa Saltar a contenido principal”. El texto es fijo: solo cambia si el navegador traduce la página. El componente es para webs en español: en una web escrita en otro idioma, el lector de pantalla lo pronunciaría mal.
 
 ## Criterios WCAG 2.2
 
@@ -251,11 +243,11 @@ Label in Name (WCAG 2.5.3): el nombre accesible es el propio texto visible, así
     { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Tab lo muestra y Enter salta al contenido.', check: 'auto' },
     { id: '2.4.3', name: 'Orden del foco', slug: 'focus-order', how: 'Tras el salto, el foco sigue desde el <main>.', check: 'auto' },
     { id: '2.4.7', name: 'Foco visible', slug: 'focus-visible', how: 'Anillo :focus-visible con tokens.', check: 'auto' },
-    { id: '2.4.11', name: 'Foco no tapado', slug: 'focus-not-obscured-minimum', how: 'Ocupa su propio sitio encima de la cabecera; nada lo tapa.', check: 'manual' },
+    { id: '2.4.11', name: 'Foco no tapado', slug: 'focus-not-obscured-minimum', how: 'Flota por delante de la cabecera; nada lo tapa.', check: 'manual' },
     { id: '2.5.8', name: 'Tamaño del objetivo', slug: 'target-size-minimum', how: 'Mínimo sizes/target/min.', check: 'auto' },
-    { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 13,52:1 sobre su fondo.', check: 'auto' },
-    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Anillo a 3:1 o más sobre los fondos claros.', check: 'manual' },
-    { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea; nada se corta.', check: 'auto' },
+    { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 13,52:1 sobre su fondo: historia Contraste.', check: 'auto' },
+    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Anillo a 3:1 o más sobre los fondos claros: historia Contraste.', check: 'auto' },
+    { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea; nada se corta: historia Reflujo.', check: 'auto' },
     { id: '2.5.3', name: 'Etiqueta en el nombre', slug: 'label-in-name', how: 'El nombre es el propio texto visible.', check: 'manual' },
   ]}
 />
@@ -266,7 +258,8 @@ Label in Name (WCAG 2.5.3): el nombre accesible es el propio texto visible, así
 
 - [ ] NVDA + Firefox: el primer Tab anuncia “Enlace, Saltar a contenido principal” y Enter lleva al contenido.
 - [ ] VoiceOver + Safari (con «Resaltar cada elemento» activado en Safari): el enlace aparece y Enter mueve el cursor de VoiceOver al contenido.
-- [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y la cabecera baja sin solaparse.
+- [ ] TalkBack + Chrome: se anuncia “Saltar a contenido principal, enlace” y al activarlo se llega al contenido.
+- [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y el enlace se ve entero.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se corta.
 - [ ] Colores forzados (alto contraste de Windows): el enlace lleva borde y el anillo usa `Highlight`.
 
