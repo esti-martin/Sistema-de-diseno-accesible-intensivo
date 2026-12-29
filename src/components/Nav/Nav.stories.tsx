@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { expect } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
@@ -78,6 +79,19 @@ const cta = (
   </NavItem>
 );
 
+/**
+ * Solo para la ficha: da un `id` propio al `<main>` de cada ejemplo y lleva allí su enlace de salto. Con el
+ * mismo `id` repetido, el salto iría siempre al primer ejemplo. Se hace aquí para no complicar el código que se copia.
+ */
+function DestinoPropio({ id, children }: { id: string; children: ReactNode }) {
+  const ejemplo = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ejemplo.current?.querySelector('main')?.setAttribute('id', id);
+    ejemplo.current?.querySelector('.ab-skip-to-content')?.setAttribute('href', `#${id}`);
+  });
+  return <div ref={ejemplo}>{children}</div>;
+}
+
 const meta = preview.meta({
   component: Nav,
   args: {
@@ -94,6 +108,10 @@ const meta = preview.meta({
     secundaria: { control: false },
     cta: { control: false },
   },
+  // En la ficha hay varios ejemplos en la misma página: cada uno salta a su propio contenido.
+  decorators: [
+    (Story, { id, viewMode }) => (viewMode === 'docs' ? <DestinoPropio id={`contenido-${id}`}>{Story()}</DestinoPropio> : Story()),
+  ],
   // La página de debajo: el destino del enlace de salto.
   render: (args) => (
     <>
@@ -105,7 +123,7 @@ const meta = preview.meta({
   ),
 });
 
-// ── Por defecto (Figma: `Show Skip to content` desactivado) ──
+// ── Por defecto: el enlace de salto está, pero oculto hasta el primer Tab ──
 
 export const Default = meta.story({
   play: async ({ canvas }) => {
@@ -115,19 +133,20 @@ export const Default = meta.story({
     await expect(canvas.getByRole('link', { name: 'Autiblog - Ir a la página de inicio' })).toBeVisible();
     // Navegación principal y secundaria: dos listas.
     await expect(canvas.getAllByRole('list')).toHaveLength(2);
-    await expect(canvas.queryByRole('link', { name: 'Saltar a contenido principal' })).toBeNull();
+    // El enlace de salto está siempre, recortado (clip-path) hasta recibir el foco.
+    const salto = canvas.getByRole('link', { name: 'Saltar a contenido principal' });
+    await expect(getComputedStyle(salto).clipPath).not.toBe('none');
   },
 });
 
-// ── Propiedad `Show Skip to content` de Figma ──
+// ── Enlace de salto: siempre presente. `Show Skip to content` de Figma solo lo enseña en el diseño ──
 
 /**
  * El enlace de salto es el componente `SkipToContent`: está oculto y aparece al pulsar Tab.
  * Haz clic en el lienzo y pulsa Tab para verlo.
  */
-export const ShowSkipToContent = meta.story({
-  name: 'Show Skip to content',
-  args: { showSkipToContent: true },
+export const EnlaceDeSalto = meta.story({
+  name: 'Enlace de salto',
   play: async ({ canvas, userEvent }) => {
     const salto = canvas.getByRole('link', { name: 'Saltar a contenido principal' });
     // Es el componente SkipToContent, no un enlace escrito a mano: lleva su clase y su destino.
@@ -141,6 +160,37 @@ export const ShowSkipToContent = meta.story({
     await expect(salto).toHaveFocus();
     await expect(getComputedStyle(salto).clipPath).toBe('none');
     await expect(salto).toBeVisible();
+  },
+});
+
+/** Si el `<main>` tiene otro `id`, `skipToContentHref` lo indica y el salto llega hasta él. */
+export const OtroDestino = meta.story({
+  name: 'Enlace de salto: otro destino',
+  args: { skipToContentHref: '#articulo' },
+  render: (args) => (
+    <>
+      <Nav {...args} />
+      <main id="articulo" className="body-s">
+        Contenido principal de la página.
+      </main>
+    </>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const salto = canvas.getByRole('link', { name: 'Saltar a contenido principal' });
+    await expect(salto).toHaveFocus();
+    await expect(salto).toHaveAttribute('href', '#articulo');
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.getByRole('main')).toHaveFocus();
+  },
+});
+
+/** `label` cambia el nombre de la navegación, para distinguirla si hay otra en la página. */
+export const NombreDeLaNavegacion = meta.story({
+  name: 'Nombre de la navegación',
+  args: { label: 'Tienda' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('navigation')).toHaveAccessibleName('Tienda');
   },
 });
 
@@ -167,6 +217,8 @@ export const PaginaActual = meta.story({
 
 export const Focus = meta.story({
   play: async ({ canvas, userEvent }) => {
+    // El primer Tab es el enlace de salto; el segundo, el logo.
+    await userEvent.tab();
     await userEvent.tab();
     await expect(canvas.getByRole('link', { name: 'Autiblog - Ir a la página de inicio' })).toHaveFocus();
   },
@@ -188,7 +240,6 @@ const ORDEN = [
 /** Tab recorre la cabecera en el orden del DOM, que es el visual. */
 export const TecladoTab = meta.story({
   name: 'Teclado: Tab',
-  args: { showSkipToContent: true },
   play: async ({ canvas, userEvent }) => {
     for (const [role, name] of ORDEN) {
       await userEvent.tab();
@@ -197,9 +248,26 @@ export const TecladoTab = meta.story({
   },
 });
 
+/**
+ * El orden que se ve es el que recorre el teclado: cada elemento está a la derecha del anterior o en
+ * una línea más abajo. El enlace de salto no cuenta: flota por encima de la barra.
+ */
+export const OrdenVisual = meta.story({
+  name: 'Orden visual',
+  play: async ({ canvas }) => {
+    const cajas = ORDEN.slice(1).map(([role, name]) => canvas.getByRole(role, { name }).getBoundingClientRect());
+    for (const [i, caja] of cajas.entries()) {
+      if (i === 0) continue;
+      const anterior = cajas[i - 1];
+      const aLaDerecha = Math.round(caja.left) >= Math.round(anterior.right);
+      const masAbajo = Math.round(caja.top) >= Math.round(anterior.bottom);
+      await expect(aLaDerecha || masAbajo, `«${ORDEN[i + 1][1]}» va después de «${ORDEN[i][1]}»`).toBe(true);
+    }
+  },
+});
+
 export const TecladoShiftTab = meta.story({
   name: 'Teclado: Shift+Tab',
-  args: { showSkipToContent: true },
   play: async ({ canvas, userEvent }) => {
     // Hasta el final de la cabecera y vuelta atrás, elemento a elemento, hasta el salto.
     for (let i = 0; i < ORDEN.length; i++) await userEvent.tab();
@@ -213,7 +281,6 @@ export const TecladoShiftTab = meta.story({
 /** Enter en el enlace de salto lleva el foco al `<main>`, sin pasar por la cabecera. */
 export const TecladoSalto = meta.story({
   name: 'Teclado: Enter en el salto',
-  args: { showSkipToContent: true },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await expect(canvas.getByRole('link', { name: 'Saltar a contenido principal' })).toHaveFocus();
@@ -228,8 +295,8 @@ export const TecladoBuscar = meta.story({
   play: async ({ canvas, userEvent }) => {
     const buscar = canvas.getByRole('button', { name: 'Buscador' });
     await expect(buscar).toHaveAttribute('aria-expanded', 'false');
-    // Logo, Inicio, Tienda, Dudas, Carrito y Buscar.
-    for (let i = 0; i < 6; i++) await userEvent.tab();
+    // Salto, logo, Inicio, Tienda, Dudas, Carrito y Buscar.
+    for (let i = 0; i < 7; i++) await userEvent.tab();
     await expect(buscar).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     await expect(buscar).toHaveAttribute('aria-expanded', 'true');
@@ -257,7 +324,6 @@ export const Contraste = meta.story({
 
 export const AreaTactil = meta.story({
   name: 'Area tactil',
-  args: { showSkipToContent: true },
   play: async ({ canvas, userEvent }) => {
     const minimo = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sizes-target-min'));
     // El salto solo tiene tamaño cuando está visible.
@@ -291,6 +357,7 @@ export const LectorLectura = meta.story({
     await lector.leerTodo();
     await lector.esperarAnuncio(
       'cabecera',
+      'Saltar a contenido principal, enlace',
       'Autiblog - Ir a la página de inicio, enlace',
       'Principal, navegación',
       'lista',
@@ -320,7 +387,6 @@ export const LectorLectura = meta.story({
 
 export const LectorSalto = meta.story({
   name: 'Lector: enlace de salto',
-  args: { showSkipToContent: true },
   play: async ({ userEvent }) => {
     const lector = await iniciarLector();
     await lector.paso('Tab', () => userEvent.tab());
@@ -369,6 +435,7 @@ export const LectorHaciaAtras = meta.story({
       'Tienda, enlace',
       'Inicio, enlace',
       'Autiblog - Ir a la página de inicio, enlace',
+      'Saltar a contenido principal, enlace',
     ]) {
       await lector.paso('Shift+Tab', () => userEvent.tab({ shift: true }));
       await lector.esperarAnuncio(anuncio);
