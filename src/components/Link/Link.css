@@ -57,6 +57,23 @@
   display: block;
 }
 
+/* ── Línea de Hover (Secondary, Ghost e Icon): se dibuja encima del borde y no ocupa sitio.
+   Ni el tamaño, ni el contenido, ni la separación del anillo cambian al pasar el puntero. ── */
+
+.ab-link:is([data-type='Secondary'], [data-type='Ghost'], [data-type='Icon'])::before {
+  content: '';
+  position: absolute;
+  display: none;
+  inset: calc(-1 * var(--sizes-borders-1));
+  border: 0 solid var(--color-borders-button-on-button-secondary-hover);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ab-link:is([data-type='Secondary'], [data-type='Ghost'], [data-type='Icon']):hover::before {
+  display: block;
+}
+
 /* ── Primary ── */
 
 .ab-link[data-type='Primary'] {
@@ -83,9 +100,11 @@
 }
 
 .ab-link[data-type='Secondary']:hover {
-  border-width: var(--sizes-borders-2);
-  border-color: var(--color-borders-button-on-button-secondary-hover);
   color: var(--color-text-button-on-button-hover-colored);
+}
+
+.ab-link[data-type='Secondary']::before {
+  border-width: var(--sizes-borders-2);
 }
 
 /* ── Ghost e Icon: sin fondo; en Hover, una línea inferior ── */
@@ -101,8 +120,11 @@
 }
 
 .ab-link:is([data-type='Ghost'], [data-type='Icon']):hover {
-  border-block-end: var(--sizes-borders-4) solid var(--color-borders-button-on-button-secondary-hover);
   color: var(--color-text-button-on-button-hover-colored);
+}
+
+.ab-link:is([data-type='Ghost'], [data-type='Icon'])::before {
+  border-block-end-width: var(--sizes-borders-4);
 }
 
 .ab-link[data-type='Icon']:hover .ab-link__icon {

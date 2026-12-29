@@ -1,7 +1,7 @@
 import { expect } from 'storybook/test';
 
 /** Lo que mide un token, sin escribir la cifra a mano. */
-const medida = (token: string) =>
+export const medida = (token: string) =>
   parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token));
 
 /** El color de un token, tal como lo calcula el navegador para poder compararlo. */
