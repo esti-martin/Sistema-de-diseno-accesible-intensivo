@@ -27,12 +27,58 @@ export const Default = meta.story({
     // El nombre sale de aria-label y empieza por la marca que se ve (WCAG 2.5.3).
     const enlace = canvas.getByRole('link', { name: NOMBRE });
     await expect(enlace).toHaveAttribute('href', '#inicio');
-    // La imagen es decorativa: no añade un segundo nombre.
+    // La imagen es decorativa: no añade un segundo nombre. Lleva las dos protecciones de la ficha.
     await expect(canvas.queryByRole('img')).toBeNull();
+    const imagen = enlace.querySelector('img');
+    await expect(imagen).toHaveAttribute('alt', '');
+    await expect(imagen?.closest('[aria-hidden="true"]')).not.toBeNull();
+  },
+});
+
+/** Sin `href`, el logo lleva a la página de inicio. */
+export const DestinoPorDefecto = meta.story({
+  name: 'Destino por defecto',
+  args: { href: undefined },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: NOMBRE })).toHaveAttribute('href', '/');
+  },
+});
+
+/** Cabecera y pie: los dos logotipos van al mismo destino, así que llevan el mismo nombre. */
+export const CabeceraYPie = meta.story({
+  name: 'Cabecera y pie',
+  render: (args) => (
+    <>
+      <header>
+        <Logo {...args} />
+      </header>
+      <footer>
+        <Logo {...args} />
+      </footer>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const [cabecera, pie, ...resto] = canvas.getAllByRole('link', { name: NOMBRE });
+    await expect(resto).toHaveLength(0);
+    await expect(pie).toHaveAttribute('href', cabecera.getAttribute('href'));
   },
 });
 
 // ── Foco: se llega con el teclado, así se ve el anillo :focus-visible ──
+
+/** El valor en píxeles de un token de medida. */
+const medida = (token: string) =>
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token));
+
+/** El color de un token, como lo da el navegador, para compararlo con lo que se pinta. */
+const colorDeToken = (token: string) => {
+  const muestra = document.createElement('div');
+  muestra.style.color = `var(${token})`;
+  document.body.append(muestra);
+  const { color } = getComputedStyle(muestra);
+  muestra.remove();
+  return color;
+};
 
 /** Status=Focus: anillo de sizes/borders/2 dentro del componente, a sizes/spacing/2 de la imagen. */
 export const Focus = meta.story({
@@ -42,12 +88,26 @@ export const Focus = meta.story({
     await userEvent.tab();
     await expect(enlace).toHaveFocus();
     const estilo = getComputedStyle(enlace);
-    const raiz = getComputedStyle(document.documentElement);
-    await expect(parseFloat(estilo.outlineWidth)).toBe(parseFloat(raiz.getPropertyValue('--sizes-borders-2')));
+    await expect(estilo.outlineStyle).toBe('solid');
+    await expect(parseFloat(estilo.outlineWidth)).toBe(medida('--sizes-borders-2'));
+    await expect(estilo.outlineColor).toBe(colorDeToken('--color-borders-button-on-button-focus'));
     // El anillo no mueve nada: la caja mide lo mismo con foco y sin él.
     const despues = enlace.getBoundingClientRect();
     await expect(despues.width).toBe(antes.width);
     await expect(despues.height).toBe(antes.height);
+    // El anillo no sale del componente y queda a sizes/spacing/2 de la imagen por los cuatro lados.
+    const desplazamiento = parseFloat(estilo.outlineOffset);
+    await expect(desplazamiento + parseFloat(estilo.outlineWidth)).toBeLessThanOrEqual(0);
+    const imagen = enlace.querySelector('img')!.getBoundingClientRect();
+    const separaciones = [
+      imagen.top - despues.top,
+      despues.right - imagen.right,
+      despues.bottom - imagen.bottom,
+      imagen.left - despues.left,
+    ].map((hueco) => hueco + desplazamiento);
+    for (const separacion of separaciones) {
+      await expect(separacion).toBeCloseTo(medida('--sizes-spacing-2'));
+    }
   },
 });
 
@@ -80,8 +140,15 @@ export const TecladoEspacio = meta.story({
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.tab();
     await expect(canvas.getByRole('link', { name: NOMBRE })).toHaveFocus();
+    // El teclado de las pruebas es simulado y no mueve la página: se comprueba que el logo no
+    // cancela la tecla, que es lo único que impediría al navegador desplazarla.
+    const alPulsar = fn((evento: KeyboardEvent) => evento.defaultPrevented);
+    window.addEventListener('keydown', alPulsar);
     await userEvent.keyboard('{ }');
-    // Espacio no sigue un enlace: desplaza la página.
+    window.removeEventListener('keydown', alPulsar);
+    await expect(alPulsar).toHaveBeenCalledOnce();
+    await expect(alPulsar).toHaveReturnedWith(false);
+    // Espacio no sigue un enlace.
     await expect(args.onClick).not.toHaveBeenCalled();
   },
 });
@@ -100,7 +167,7 @@ export const AreaTactil = meta.story({
   name: 'Area tactil',
   play: async ({ canvas }) => {
     const enlace = canvas.getByRole('link', { name: NOMBRE });
-    const minimo = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sizes-target-min'));
+    const minimo = medida('--sizes-target-min');
     const caja = enlace.getBoundingClientRect();
     await expect(caja.height).toBeGreaterThanOrEqual(minimo);
     await expect(caja.width).toBeGreaterThanOrEqual(minimo);
