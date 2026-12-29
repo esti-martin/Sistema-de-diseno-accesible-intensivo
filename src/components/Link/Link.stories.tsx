@@ -2,9 +2,9 @@ import type { MouseEvent } from 'react';
 import { expect, fn } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
-import { comprobarAnillo, medida } from '../../docs/anillo';
+import { color, comprobarAnillo, medida } from '../../docs/anillo';
 import { comprobarContraste } from '../../docs/contraste';
-import { cajas, simularHover } from '../../docs/hover';
+import { cajas, simularHover, simularVisited } from '../../docs/hover';
 import { AVISO_PESTANA_NUEVA, Link } from './Link';
 import { contraste } from './Link.contraste';
 
@@ -21,30 +21,17 @@ const Carrito = () => (
   </svg>
 );
 
-/** Icono de enlace externo: una flecha que sale de una caja. Hereda el color del enlace. */
-const Externo = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" focusable="false">
-    <path
-      d="M14 4H20V10M20 4L11 13M18 14V19C18 19.5523 17.5523 20 17 20H5C4.44772 20 4 19.5523 4 19V7C4 6.44772 4.44772 6 5 6H10"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 /** Las cuatro variantes con aspecto de botón, para comprobar lo que todas tienen que cumplir. */
 const Variantes = () => (
   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sizes-spacing-24)' }}>
-    <Link href="#suscripcion" type="Primary" icon={<Externo />}>
-      Suscríbete
+    <Link href="https://www.w3.org/WAI/ARIA/apg/" target="_blank" type="Primary">
+      Guía APG de la W3C
     </Link>
-    <Link href="#planes" type="Secondary" icon={<Externo />}>
-      Compara los planes
+    <Link href="https://www.w3.org/TR/WCAG22/" target="_blank" type="Secondary">
+      Criterios WCAG 2.2
     </Link>
-    <Link href="#articulos" type="Ghost" icon={<Externo />}>
-      Todos los artículos
+    <Link href="https://www.w3.org/WAI/" target="_blank" type="Ghost">
+      Iniciativa WAI
     </Link>
     <Link href="#carrito" type="Icon" icon={<Carrito />} aria-label="Ver el carrito" />
   </div>
@@ -84,7 +71,7 @@ export const Icon = meta.story({
   },
 });
 
-/** Dentro de un párrafo. Va en negrita (estilo de texto `Link button`) con una línea inferior de 2, y está exento del área táctil mínima. */
+/** Dentro de un párrafo. Toma el tamaño del texto que lo rodea. Va en negrita con una línea inferior de 2, y está exento del área táctil mínima. */
 export const EnLinea = meta.story({
   name: 'En línea',
   args: { type: 'En línea', href: '#guia', children: 'la guía de diseño accesible' },
@@ -107,29 +94,75 @@ export const EnLinea = meta.story({
   },
 });
 
-/** Propiedad `Show icon` de Figma, en un enlace que abre otra pestaña. */
+/** Un enlace externo lleva siempre texto, el icono `External-link` y el aviso oculto: los pone la componente. */
 export const PestanaNueva = meta.story({
   name: 'Pestaña nueva',
   args: {
     type: 'Secondary',
     href: 'https://www.w3.org/WAI/ARIA/apg/',
     target: '_blank',
-    icon: <Externo />,
     children: 'Guía APG de la W3C',
   },
   play: async ({ canvas }) => {
     // El aviso forma parte del nombre accesible, que empieza por el texto visible (WCAG 2.5.3).
     const enlace = canvas.getByRole('link', { name: `Guía APG de la W3C ${AVISO_PESTANA_NUEVA}` });
+    await expect(enlace).toHaveAttribute('target', '_blank');
     await expect(enlace).toHaveAttribute('rel', 'noopener noreferrer');
+    // El icono de enlace externo se ve y no se anuncia.
+    const icono = enlace.querySelector('.ab-link__icon')!;
+    await expect(icono).toBeVisible();
+    await expect(icono).toHaveAttribute('aria-hidden', 'true');
   },
 });
 
-/** La página actual en un menú: `aria-current="page"`. */
-export const PaginaActual = meta.story({
-  name: 'Página actual',
-  args: { type: 'Ghost', href: '#tienda', 'aria-current': 'page', children: 'Tienda' },
+export const PestanaNuevaEnLinea = meta.story({
+  name: 'Pestaña nueva en línea',
+  args: {
+    type: 'En línea',
+    href: 'https://www.w3.org/WAI/ARIA/apg/',
+    target: '_blank',
+    children: 'la guía APG de la W3C',
+  },
+  decorators: EnLinea.input.decorators,
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('link', { name: 'Tienda', current: 'page' })).toBeVisible();
+    const enlace = canvas.getByRole('link', { name: `la guía APG de la W3C ${AVISO_PESTANA_NUEVA}` });
+    const icono = enlace.querySelector('.ab-link__icon')!;
+    await expect(icono).toBeVisible();
+    // El icono se apoya encima de la línea inferior: no la pisa.
+    const linea = enlace.getBoundingClientRect().bottom - medida('--sizes-borders-2');
+    await expect(Math.floor(icono.getBoundingClientRect().bottom)).toBeLessThanOrEqual(Math.ceil(linea));
+  },
+});
+
+/** Propiedad `Show icon` de Figma: un icono decorativo en un enlace que no es externo. */
+export const ConIcono = meta.story({
+  name: 'Con icono',
+  args: { type: 'Secondary', href: '#carrito', icon: <Carrito />, children: 'Ver el carrito' },
+});
+
+/** Solo En línea. Se ve como visitado sin tener que visitarlo: repite las reglas `:visited` reales de la componente. */
+export const Visited = meta.story({
+  args: {
+    type: 'En línea',
+    href: 'https://www.w3.org/WAI/ARIA/apg/',
+    target: '_blank',
+    children: 'la guía APG de la W3C',
+  },
+  decorators: [
+    (Story) => (
+      <p className="body-xs" ref={(parrafo) => simularVisited(parrafo!.querySelector('a')!)}>
+        Antes de empezar, lee <Story /> para conocer los principios del curso.
+      </p>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const enlace = canvas.getByRole('link', { name: `la guía APG de la W3C ${AVISO_PESTANA_NUEVA}` });
+    const estilo = getComputedStyle(enlace);
+    await expect(estilo.color).toBe(color('--color-text-link-visited'));
+    await expect(estilo.borderBottomColor).toBe(color('--color-borders-default-secondary'));
+    await expect(getComputedStyle(enlace.querySelector('.ab-link__icon')!).color).toBe(color('--color-icons-default-secondary'));
+    // No depende solo del color (WCAG 1.4.1): la línea sigue ahí, con el mismo grosor.
+    await expect(parseFloat(estilo.borderBottomWidth)).toBe(medida('--sizes-borders-2'));
   },
 });
 
@@ -137,11 +170,14 @@ export const PaginaActual = meta.story({
 
 export const Focus = meta.story({
   args: { children: 'Suscríbete' },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, userEvent, args }) => {
     await userEvent.tab();
     const enlace = canvas.getByRole('link', { name: 'Suscríbete' });
     await expect(enlace).toHaveFocus();
     await comprobarAnillo(enlace, '::after');
+    await expect(parseFloat(getComputedStyle(enlace, '::after').borderTopLeftRadius)).toBe(medida('--sizes-radius-8'));
+    // Recibir el foco no sigue el enlace (WCAG 3.2.1).
+    await expect(args.onClick).not.toHaveBeenCalled();
   },
 });
 
@@ -154,6 +190,32 @@ export const FocusEnLinea = meta.story({
     const enlace = canvas.getByRole('link', { name: 'la guía de diseño accesible' });
     await expect(enlace).toHaveFocus();
     await comprobarAnillo(enlace, 'outline');
+  },
+});
+
+/** El anillo de En línea no cambia con el puntero encima y rodea el texto aunque ocupe varias líneas. */
+export const FocusEnLineaVariasLineas = meta.story({
+  name: 'Focus en línea: varias líneas y Hover',
+  args: { type: 'En línea', href: '#guia', children: 'la guía de diseño accesible de Autiblog' },
+  decorators: [
+    (Story) => (
+      <p className="body-xs" style={{ inlineSize: 'var(--size-200)' }}>
+        Antes de empezar, lee <Story /> para conocer los principios del curso.
+      </p>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const enlace = canvas.getByRole('link', { name: 'la guía de diseño accesible de Autiblog' });
+    await expect(enlace).toHaveFocus();
+    // Un trozo por línea: el contorno sigue a cada uno porque el enlace es parte del texto.
+    await expect(enlace.getClientRects().length).toBeGreaterThan(1);
+    await expect(getComputedStyle(enlace).display).toBe('inline');
+    await comprobarAnillo(enlace, 'outline');
+    const quitarHover = simularHover(enlace);
+    await expect(parseFloat(getComputedStyle(enlace).borderBottomWidth)).toBe(medida('--sizes-borders-4'));
+    await comprobarAnillo(enlace, 'outline');
+    quitarHover();
   },
 });
 
@@ -283,6 +345,89 @@ export const TextoLargo = meta.story({
   },
 });
 
+// ── Reflujo (WCAG 1.4.10): el aviso oculto no ensancha la página, caiga donde caiga el enlace ──
+
+export const ReflujoPestanaNueva = meta.story({
+  name: 'Reflujo: pestaña nueva en línea',
+  render: () => (
+    <div data-testid="hueco" style={{ inlineSize: 'var(--size-260)', overflow: 'auto' }}>
+      {['Lee', 'Antes de empezar, lee', 'Antes de empezar el curso, lee', 'Antes de empezar el curso completo, lee'].map(
+        (inicio) => (
+          <p key={inicio} className="body-xs">
+            {inicio}{' '}
+            <Link type="En línea" href="https://www.w3.org/WAI/ARIA/apg/" target="_blank">
+              la guía APG
+            </Link>{' '}
+            de la W3C.
+          </p>
+        ),
+      )}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const hueco = canvas.getByTestId('hueco');
+    await expect(hueco.scrollWidth).toBeLessThanOrEqual(hueco.clientWidth);
+  },
+});
+
+/** Una palabra que no cabe, como un correo, se parte en vez de salirse de la pantalla. */
+export const ReflujoPalabraLarga = meta.story({
+  name: 'Reflujo: palabra larga en línea',
+  args: {
+    type: 'En línea',
+    href: 'mailto:suscripciones.y.colaboraciones@autiblog.example',
+    children: 'suscripciones.y.colaboraciones@autiblog.example',
+  },
+  decorators: [
+    (Story) => (
+      <div data-testid="hueco" style={{ inlineSize: 'var(--size-260)', overflow: 'auto' }}>
+        <p className="body-xs">
+          Escríbenos a <Story /> y te respondemos.
+        </p>
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const hueco = canvas.getByTestId('hueco');
+    await expect(hueco.scrollWidth).toBeLessThanOrEqual(hueco.clientWidth);
+  },
+});
+
+// ── Tamaño: En línea toma el del párrafo; el icono de externo no cambia ──
+
+const PARRAFOS = ['body-xxs', 'body-xs', 'body-s', 'body-m', 'body-l', 'body-xl'];
+
+export const EnLineaTamanos = meta.story({
+  name: 'En línea: tamaño del párrafo',
+  render: () => (
+    <>
+      {PARRAFOS.map((estilo) => (
+        <p key={estilo} className={estilo}>
+          Antes de empezar, lee{' '}
+          <Link type="En línea" href="https://www.w3.org/WAI/ARIA/apg/" target="_blank">
+            la guía APG
+          </Link>
+          .
+        </p>
+      ))}
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const enlaces = canvas.getAllByRole('link');
+    await expect(enlaces).toHaveLength(PARRAFOS.length);
+    for (const [i, enlace] of enlaces.entries()) {
+      const propio = getComputedStyle(enlace);
+      const parrafo = getComputedStyle(enlace.closest('p')!);
+      await expect(parseFloat(propio.fontSize)).toBe(medida(`--sizes-type-font-size-${PARRAFOS[i]}`));
+      await expect(propio.lineHeight).toBe(parrafo.lineHeight);
+      await expect(propio.fontFamily).toBe(parrafo.fontFamily);
+      await expect(parseFloat(propio.fontWeight)).toBe(medida('--type-font-weight-bold'));
+      const icono = enlace.querySelector('svg')!.getBoundingClientRect();
+      await expect([icono.width, icono.height]).toEqual([medida('--size-24'), medida('--size-24')]);
+    }
+  },
+});
+
 // ── Lector de pantalla: lo que se anuncia (pestaña «Lector de pantalla») ──
 
 export const LectorNombreYRol = meta.story({
@@ -301,7 +446,6 @@ export const LectorPestanaNueva = meta.story({
     type: 'Secondary',
     href: 'https://www.w3.org/WAI/ARIA/apg/',
     target: '_blank',
-    icon: <Externo />,
     children: 'Guía APG de la W3C',
   },
   play: async ({ userEvent }) => {
@@ -311,13 +455,20 @@ export const LectorPestanaNueva = meta.story({
   },
 });
 
-export const LectorPaginaActual = meta.story({
-  name: 'Lector: página actual',
-  args: { type: 'Ghost', href: '#tienda', 'aria-current': 'page', children: 'Tienda' },
+/** Un `aria-label` sustituye al texto del enlace: el aviso se tiene que oír igual. */
+export const LectorPestanaNuevaConAriaLabel = meta.story({
+  name: 'Lector: pestaña nueva con aria-label',
+  args: {
+    type: 'Secondary',
+    href: 'https://www.w3.org/WAI/ARIA/apg/',
+    target: '_blank',
+    'aria-label': 'Guía APG de la W3C, en inglés',
+    children: 'Guía APG de la W3C',
+  },
   play: async ({ userEvent }) => {
     const lector = await iniciarLector();
     await lector.paso('Tab', () => userEvent.tab());
-    await lector.esperarAnuncio('Tienda, enlace, página actual');
+    await lector.esperarAnuncio('Guía APG de la W3C, en inglés (se abre en una pestaña nueva), enlace');
   },
 });
 
