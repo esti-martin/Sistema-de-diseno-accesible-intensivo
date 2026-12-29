@@ -85,17 +85,17 @@ import { Nav, NavItem } from '@esti-martin/autiblog-ds';
 
 <Note>
   **El enlace de salto está oculto y aparece al pulsar <kbd>Tab</kbd>.** Por eso en el ejemplo de abajo no se ve: haz
-  clic en el ejemplo y pulsa <kbd>Tab</kbd>. Aparecerá encima de la barra, que baja `sizes/spacing/24`; con otro
+  clic en el ejemplo y pulsa <kbd>Tab</kbd>. Aparecerá flotando por encima de la barra, sin moverla; con otro
   <kbd>Tab</kbd> se vuelve a ocultar y el foco pasa al logo. Con <kbd>Enter</kbd>, el foco salta al `<main>`.
 </Note>
 
 <Canvas of={NavStories.ShowSkipToContent} />
 
-Esto es lo que pinta el Nav por dentro cuando `showSkipToContent` está activo. `skipToContentHref` y `skipToContentText` llegan a `href` y al texto de `SkipToContent`:
+Esto es lo que pinta el Nav por dentro cuando `showSkipToContent` está activo. `skipToContentHref` llega a `href` de `SkipToContent`; el texto es fijo y solo cambia al traducir la página:
 
 ```tsx
 <header className="ab-nav">
-  {showSkipToContent && <SkipToContent href={skipToContentHref}>{skipToContentText}</SkipToContent>}
+  {showSkipToContent && <SkipToContent href={skipToContentHref} />}
   <div className="ab-nav__bar">…</div>
 </header>
 ```
@@ -149,7 +149,7 @@ El Nav no tiene estados propios: cada elemento usa los de su componente (`NavIte
 | Elemento | Estado | Cómo se ve |
 | --- | --- | --- |
 | Enlace de salto (`SkipToContent`) | Sin foco | Oculto: no se ve ni ocupa sitio, pero recibe el foco |
-| Enlace de salto (`SkipToContent`) | Focus, al pulsar <kbd>Tab</kbd> | Aparece encima de la barra, que baja `sizes/spacing/24`; fondo oscuro y anillo de foco |
+| Enlace de salto (`SkipToContent`) | Focus, al pulsar <kbd>Tab</kbd> | Aparece flotando por encima de la barra, sin moverla; fondo oscuro y anillo de foco |
 | Logo | Focus | Anillo de foco alrededor del logo |
 | Página actual | `current` en su NavItem | Color y barra inferior (ver NavItem) |
 
@@ -163,7 +163,6 @@ El Nav no tiene estados propios: cada elemento usa los de su componente (`NavIte
   part="Nav"
   rows={[
     { property: 'Ancho máximo', token: 'sizes/layout/max-width' },
-    { property: 'Separación entre el salto y la barra', token: 'sizes/spacing/24' },
   ]}
 />
 

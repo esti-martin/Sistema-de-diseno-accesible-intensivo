@@ -1,8 +1,12 @@
 /* Skip to content. Tokens leídos de las variables enlazadas en `Skip to content` (24:8698) de Figma. */
 
-/* En su sitio, como en Figma: al recibir el foco ocupa su propio espacio encima de la cabecera
-   y la desplaza hacia abajo (en Nav, separado sizes/spacing/24 de la barra). */
+/* Flota donde está puesto, por encima de la cabecera y sin moverla: si la moviera, al hacer clic en
+   el menú con el enlace a la vista se perdería el clic. Al no fijar su ancho, tampoco oculto
+   ensancha la página, ni con un texto traducido más largo. */
 .ab-skip-to-content {
+  position: absolute;
+  /* Por delante de todo, también de una cabecera fija (WCAG 2.4.11). */
+  z-index: 9999;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -21,13 +25,15 @@
   margin: calc(var(--sizes-borders-2) + var(--sizes-spacing-2));
 }
 
-/* Oculto hasta recibir el foco: fuera del flujo y recortado, para que no ocupe sitio.
-   Sin display: none ni visibility: hidden, para que se pueda enfocar.
-   [data-visible] (prop `visible`) lo enseña como en Figma, para la documentación. */
+/* Oculto hasta recibir el foco: recortado, sin display: none ni visibility: hidden, para que se
+   pueda enfocar. */
 .ab-skip-to-content:not(:focus, [data-visible]) {
-  position: absolute;
   clip-path: inset(50%);
-  white-space: nowrap;
+}
+
+/* [data-visible] (prop `visible`) lo enseña como en Figma, para la documentación: ocupa su sitio. */
+.ab-skip-to-content[data-visible] {
+  position: static;
 }
 
 /* El texto salta de línea; nunca se trunca. */

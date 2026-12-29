@@ -12,8 +12,6 @@ export type NavProps = Omit<ComponentPropsWithoutRef<'header'>, 'children'> & {
   showSkipToContent?: boolean;
   /** Destino del enlace de salto: `#` y el `id` del `<main>`. Por defecto, el de `SkipToContent`: `#contenido-principal`. */
   skipToContentHref?: string;
-  /** Texto del enlace de salto, en el idioma de la página. Por defecto, el de `SkipToContent`: «Saltar a contenido principal». */
-  skipToContentText?: string;
   /** La imagen del logo, que se pinta con la componente `Logo`. Es decorativa: el nombre lo da `logoLabel`. Si no se pasa, la de Autiblog. */
   logo?: ReactNode;
   /** Destino del logo: la portada. */
@@ -42,7 +40,6 @@ export type NavProps = Omit<ComponentPropsWithoutRef<'header'>, 'children'> & {
 export function Nav({
   showSkipToContent = false,
   skipToContentHref,
-  skipToContentText,
   logo,
   logoHref = '/',
   logoLabel,
@@ -56,8 +53,8 @@ export function Nav({
   return (
     <header {...rest} className={['ab-nav', className].filter(Boolean).join(' ')}>
       {showSkipToContent && (
-        // El enlace de salto es el componente SkipToContent: sin href ni texto, usa los suyos por defecto.
-        <SkipToContent href={skipToContentHref}>{skipToContentText}</SkipToContent>
+        // El enlace de salto es el componente SkipToContent: sin href, usa el suyo por defecto. Su texto es fijo.
+        <SkipToContent href={skipToContentHref} />
       )}
       <div className="ab-nav__bar">
         <Logo href={logoHref} aria-label={logoLabel}>
