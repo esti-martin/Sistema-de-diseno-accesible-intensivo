@@ -1,5 +1,7 @@
+import type { Combinacion } from '../../docs/contraste';
+
 /** Combinaciones de color de Input: las enseña la ficha y las comprueba la historia `Contraste`. */
-export const contraste: { label: string; fg: string; bg: string; min: 3 | 4.5 }[] = [
+export const contraste: Combinacion[] = [
   { label: 'Etiqueta sobre la página', fg: 'Color/text/title/black', bg: 'Color/surface/background/neutral', min: 4.5 },
   { label: 'Texto de ayuda sobre la página', fg: 'Color/text/body/light black', bg: 'Color/surface/background/neutral', min: 4.5 },
   { label: '«(obligatorio)» y «(solo lectura)» sobre la página', fg: 'Color/text/body/light black', bg: 'Color/surface/background/neutral', min: 4.5 },

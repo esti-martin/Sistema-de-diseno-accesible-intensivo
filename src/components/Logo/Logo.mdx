@@ -11,6 +11,7 @@ import {
   WcagTable,
   WhenToUse,
 } from '../../docs/blocks';
+import { contraste, fondosNoPermitidos } from './Logo.contraste';
 import * as LogoStories from './Logo.stories';
 
 <Meta of={LogoStories} />
@@ -155,13 +156,7 @@ El anillo es el del sistema, pero va dentro del componente, como el borde interi
 
 ### Contraste
 
-<ContrastTable
-  rows={[
-    { label: 'Anillo de foco sobre la página', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/neutral', min: 3 },
-    { label: 'Anillo de foco sobre primary light', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/primary light', min: 3 },
-    { label: 'Anillo de foco sobre primary dark', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/primary dark', min: 3 },
-  ]}
-/>
+<ContrastTable rows={[...contraste, ...fondosNoPermitidos]} />
 
 Sobre los fondos oscuros el anillo no llega a 3:1 y el logotipo negro tampoco se ve: esta versión no se usa sobre ellos. El logotipo es texto de marca y está exento de los criterios 1.4.3 y 1.4.5.
 
@@ -175,7 +170,7 @@ El enlace mide al menos `sizes/target/min` (44 × 44) y la imagen, `sizes/target
   rows={[
     { id: '1.1.1', slug: 'non-text-content', name: 'Contenido no textual', how: 'La imagen es decorativa; el enlace tiene nombre.', check: 'auto' },
     { id: '1.4.10', slug: 'reflow', name: 'Reflujo', how: 'La imagen escala con el token, sin recortarse.', check: 'manual' },
-    { id: '1.4.11', slug: 'non-text-contrast', name: 'Contraste no textual', how: 'Anillo de foco a 3:1 o más sobre fondos claros.', check: 'auto' },
+    { id: '1.4.11', slug: 'non-text-contrast', name: 'Contraste no textual', how: 'Anillo de foco a 3:1 o más sobre fondos claros: historia Contraste.', check: 'auto' },
     { id: '2.1.1', slug: 'keyboard', name: 'Teclado', how: 'Tab llega al enlace y Enter lo sigue.', check: 'auto' },
     { id: '2.4.4', slug: 'link-purpose-in-context', name: 'Propósito de los enlaces', how: 'El nombre dice el destino: la página de inicio.', check: 'manual' },
     { id: '2.4.7', slug: 'focus-visible', name: 'Foco visible', how: 'Anillo :focus-visible con tokens.', check: 'auto' },

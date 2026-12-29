@@ -2,7 +2,9 @@ import { expect, fn } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { comprobarAnillo } from '../../docs/anillo';
+import { comprobarContraste } from '../../docs/contraste';
 import { Button } from './Button';
+import { contraste } from './Button.contraste';
 
 /** Icono "Carrito" exportado de la componente `Icons` de Figma. Hereda el color del botón. */
 const Carrito = () => (
@@ -111,6 +113,15 @@ export const TecladoEspacio = meta.story({
     await userEvent.keyboard('{ }');
     await expect(args.onClick).toHaveBeenCalledOnce();
     await expect(boton).toHaveFocus();
+  },
+});
+
+// ── Contraste (WCAG 1.4.3 y 1.4.11): falla si un token baja del mínimo ──
+
+export const Contraste = meta.story({
+  args: { type: 'Primary', children: 'Suscríbete' },
+  play: async () => {
+    await comprobarContraste(contraste);
   },
 });
 

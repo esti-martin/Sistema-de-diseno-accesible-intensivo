@@ -11,6 +11,7 @@ import {
   WcagTable,
   WhenToUse,
 } from '../../docs/blocks';
+import { contraste } from './Link.contraste';
 import * as LinkStories from './Link.stories';
 
 <Meta of={LinkStories} />
@@ -243,18 +244,7 @@ El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` e
 
 ### Contraste
 
-<ContrastTable
-  rows={[
-    { label: 'Texto de Primary', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button', min: 4.5 },
-    { label: 'Texto de Primary en Hover', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button-hover', min: 4.5 },
-    { label: 'Texto de Secondary', fg: 'Color/text/button/on-button-default-colored', bg: 'Color/surface/button/on-button-secondary', min: 4.5 },
-    { label: 'Texto de Ghost y En línea sobre la página', fg: 'Color/text/button/on-button-default-colored', bg: 'Color/surface/background/neutral', min: 4.5 },
-    { label: 'Borde de Secondary sobre la página', fg: 'Color/borders/button/on-button-secondary-default', bg: 'Color/surface/background/neutral', min: 3 },
-    { label: 'Línea de En línea sobre la página', fg: 'Color/borders/button/on-button-secondary-default', bg: 'Color/surface/background/neutral', min: 3 },
-    { label: 'Icono sobre la página', fg: 'Color/icons/button/on-button-secondary-default', bg: 'Color/surface/background/neutral', min: 3 },
-    { label: 'Anillo de foco sobre la página', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/neutral', min: 3 },
-  ]}
-/>
+<ContrastTable rows={contraste} />
 
 ### Área táctil
 
@@ -266,9 +256,9 @@ Primary, Secondary, Ghost e Icon miden al menos `sizes/target/min` de alto y de 
   rows={[
     { id: '1.3.1', name: 'Información y relaciones', slug: 'info-and-relationships', how: 'Elemento <a href> nativo.', check: 'auto' },
     { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'En línea va en negrita y con línea inferior; Hover añade borde o línea, no solo color.', check: 'auto' },
-    { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 4,5:1 o más en todas las variantes.', check: 'auto' },
+    { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 4,5:1 o más en todas las variantes: historia Contraste.', check: 'auto' },
     { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea; nunca se trunca.', check: 'manual' },
-    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Bordes, iconos y anillo de foco a 3:1 o más.', check: 'auto' },
+    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Bordes, iconos y anillo de foco a 3:1 o más: historia Contraste.', check: 'auto' },
     { id: '1.4.12', name: 'Espaciado del texto', slug: 'text-spacing', how: 'Sin alturas fijas en el texto.', check: 'manual' },
     { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Enter sigue el enlace.', check: 'auto' },
     { id: '2.4.4', name: 'Propósito de los enlaces', slug: 'link-purpose-in-context', how: 'El texto dice adónde lleva; depende del contenido.', check: 'manual' },

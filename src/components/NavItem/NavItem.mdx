@@ -11,6 +11,7 @@ import {
   WcagTable,
   WhenToUse,
 } from '../../docs/blocks';
+import { contraste } from './NavItem.contraste';
 import * as NavItemStories from './NavItem.stories';
 
 <Meta of={NavItemStories} />
@@ -256,21 +257,7 @@ El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` e
 
 ### Contraste
 
-<ContrastTable
-  rows={[
-    { label: 'Texto de Text', fg: 'Color/text/button/on-button-default-dark', bg: 'Color/surface/background/neutral', min: 4.5 },
-    { label: 'Texto de Text en Hover', fg: 'Color/text/button/on-button-default-colored', bg: 'Color/surface/background/neutral', min: 4.5 },
-    { label: 'Texto de Text en Active', fg: 'Color/text/button/on-button-active-colored', bg: 'Color/surface/background/neutral', min: 4.5 },
-    { label: 'Texto de CTA', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button', min: 4.5 },
-    { label: 'Texto de CTA en Hover', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button-hover', min: 4.5 },
-    { label: 'Texto de CTA en Active', fg: 'Color/text/button/on-button-default-light', bg: 'Color/surface/button/on-button-active', min: 4.5 },
-    { label: 'Icono', fg: 'Color/icons/button/on-button-primary-dark', bg: 'Color/surface/background/neutral', min: 3 },
-    { label: 'Barra en Hover', fg: 'Color/borders/button/on-button-secondary-default', bg: 'Color/surface/background/neutral', min: 3 },
-    { label: 'Barra en Active', fg: 'Color/borders/button/on-button-primary-active', bg: 'Color/surface/background/neutral', min: 3 },
-    { label: 'Barra de CTA en Active', fg: 'Color/borders/button/on-button-primary-light', bg: 'Color/surface/button/on-button-active', min: 3 },
-    { label: 'Anillo de foco sobre la página', fg: 'Color/borders/button/on-button-focus', bg: 'Color/surface/background/neutral', min: 3 },
-  ]}
-/>
+<ContrastTable rows={contraste} />
 
 ### Área táctil
 
@@ -282,9 +269,9 @@ Todas las variantes miden al menos `sizes/target/min` de alto y de ancho, tambi�
   rows={[
     { id: '1.3.1', name: 'Información y relaciones', slug: 'info-and-relationships', how: '<nav>, <ul>, <li> y <a href> nativos.', check: 'auto' },
     { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'Active y Hover añaden una barra, no solo color.', check: 'manual' },
-    { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 4,5:1 o más en todos los estados.', check: 'auto' },
+    { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 4,5:1 o más en todos los estados: historia Contraste.', check: 'auto' },
     { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea; nunca se trunca.', check: 'manual' },
-    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Icono, barras y anillo de foco a 3:1 o más.', check: 'auto' },
+    { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Icono, barras y anillo de foco a 3:1 o más: historia Contraste.', check: 'auto' },
     { id: '1.4.12', name: 'Espaciado del texto', slug: 'text-spacing', how: 'Sin alturas fijas en el texto.', check: 'manual' },
     { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Tab llega y Enter navega; como botón, Enter y Espacio.', check: 'auto' },
     { id: '2.4.3', name: 'Orden del foco', slug: 'focus-order', how: 'Orden del DOM, sin tabindex.', check: 'auto' },

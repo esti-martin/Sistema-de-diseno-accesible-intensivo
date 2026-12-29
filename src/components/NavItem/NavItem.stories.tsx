@@ -3,8 +3,10 @@ import { expect, fn } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
 import { comprobarAnillo } from '../../docs/anillo';
+import { comprobarContraste } from '../../docs/contraste';
 import { v } from '../../tokens/tokens';
 import { NavItem } from './NavItem';
+import { contraste } from './NavItem.contraste';
 
 /** Icono "Carrito" exportado de la componente `Icons` de Figma. Hereda el color del enlace. */
 const Carrito = () => (
@@ -259,6 +261,15 @@ export const TecladoShiftTab = meta.story({
     // Solo la página actual lleva aria-current, y la lista expone su tamaño.
     await expect(canvas.getAllByRole('listitem')).toHaveLength(5);
     await expect(canvas.getByRole('link', { current: 'page' })).toHaveAccessibleName('Tienda');
+  },
+});
+
+// ── Contraste (WCAG 1.4.3 y 1.4.11): falla si un token baja del mínimo ──
+
+export const Contraste = meta.story({
+  args: { type: 'Text', href: '#inicio', children: 'Inicio' },
+  play: async () => {
+    await comprobarContraste(contraste);
   },
 });
 

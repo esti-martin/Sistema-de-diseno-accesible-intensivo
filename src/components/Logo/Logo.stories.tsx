@@ -2,7 +2,9 @@ import type { MouseEvent } from 'react';
 import { expect, fn } from 'storybook/test';
 import { iniciarLector } from '../../../.storybook/lector/lector';
 import preview from '../../../.storybook/preview';
+import { comprobarContraste } from '../../docs/contraste';
 import { Logo } from './Logo';
+import { contraste } from './Logo.contraste';
 
 const NOMBRE = 'Autiblog - Ir a la página de inicio';
 
@@ -81,6 +83,14 @@ export const TecladoEspacio = meta.story({
     await userEvent.keyboard('{ }');
     // Espacio no sigue un enlace: desplaza la página.
     await expect(args.onClick).not.toHaveBeenCalled();
+  },
+});
+
+// ── Contraste (WCAG 1.4.11): falla si un token baja del mínimo ──
+
+export const Contraste = meta.story({
+  play: async () => {
+    await comprobarContraste(contraste);
   },
 });
 
