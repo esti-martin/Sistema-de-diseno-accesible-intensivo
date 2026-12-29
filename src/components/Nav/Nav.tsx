@@ -4,12 +4,6 @@ import { SkipToContent } from '../SkipToContent';
 import './Nav.css';
 
 export type NavProps = Omit<ComponentPropsWithoutRef<'header'>, 'children'> & {
-  /**
-   * Añade el enlace «Saltar a contenido principal» (propiedad `Show Skip to content` de Figma), que es el
-   * componente `SkipToContent`. Es el primer elemento con foco de la página: está oculto y aparece al
-   * pulsar <kbd>Tab</kbd>.
-   */
-  showSkipToContent?: boolean;
   /** Destino del enlace de salto: `#` y el `id` del `<main>`. Por defecto, el de `SkipToContent`: `#contenido-principal`. */
   skipToContentHref?: string;
   /** La imagen del logo, que se pinta con la componente `Logo`. Es decorativa: el nombre lo da `logoLabel`. Si no se pasa, la de Autiblog. */
@@ -32,13 +26,13 @@ export type NavProps = Omit<ComponentPropsWithoutRef<'header'>, 'children'> & {
 };
 
 /**
- * La cabecera del sitio: el logo y la navegación principal, con un enlace opcional para
- * saltar al contenido. Es un `<header>` con un `<nav>` dentro; úsala una sola vez por página.
+ * La cabecera del sitio: el logo y la navegación principal. Lleva siempre el enlace «Saltar a
+ * contenido principal» (`SkipToContent`), que está oculto y aparece al pulsar Tab por primera vez.
+ * Es un `<header>` con un `<nav>` dentro; úsala una sola vez por página.
  *
  * Patrón APG: https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/ (banner y navigation)
  */
 export function Nav({
-  showSkipToContent = false,
   skipToContentHref,
   logo,
   logoHref = '/',
@@ -52,10 +46,8 @@ export function Nav({
 }: NavProps) {
   return (
     <header {...rest} className={['ab-nav', className].filter(Boolean).join(' ')}>
-      {showSkipToContent && (
-        // El enlace de salto es el componente SkipToContent: sin href, usa el suyo por defecto. Su texto es fijo.
-        <SkipToContent href={skipToContentHref} />
-      )}
+      {/* El enlace de salto va siempre: oculto hasta el primer Tab. Sin href, SkipToContent usa el suyo por defecto. */}
+      <SkipToContent href={skipToContentHref} />
       <div className="ab-nav__bar">
         <Logo href={logoHref} aria-label={logoLabel}>
           {logo}
