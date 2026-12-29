@@ -1,5 +1,25 @@
 # @esti-martin/autiblog-ds
 
+## 1.0.0
+
+### Major Changes
+
+- 58e9803: Nav: el enlace «Saltar a contenido principal» está siempre, oculto hasta que se pulsa Tab por primera vez. Ya no existe `showSkipToContent`: si lo usabas, quítalo. El `<main>` de la página tiene que llevar `id="contenido-principal"`, o el `id` que indiques en `skipToContentHref`. Si ponías un `SkipToContent` suelto antes del Nav, quítalo para que no salga dos veces. La ficha ya no da por comprobado lo que dicen los lectores de pantalla reales, y el destino del salto, el nombre de la navegación y el orden visual se comprueban solos en cada cambio.
+- c5e941b: SkipToContent y Nav: el texto del enlace de salto es siempre «Saltar a contenido principal» y no se puede cambiar. SkipToContent ya no admite contenido propio, `aria-label` ni `aria-labelledby`, y el Nav ya no tiene `skipToContentText`: si los usabas, quítalos. El enlace aparece flotando por encima de la cabecera, sin moverla: ya no se pierde un clic en el menú con el enlace a la vista, ni se ensancha la página con un texto traducido más largo. El contraste del enlace se comprueba solo en cada cambio.
+
+### Minor Changes
+
+- 1c1d8f7: Link: los enlaces externos (`target="_blank"`) llevan siempre el icono `External-link` y el aviso «(se abre en una pestaña nueva)», también si tienen `aria-label`. La variante Icon ya no admite `target="_blank"`. El enlace En línea tiene estado Visited y toma el tamaño de texto del párrafo en el que está. El aviso oculto ya no hace que la página se desplace de lado en pantallas estrechas, las palabras muy largas de un enlace En línea se parten, y el icono de Secondary y Ghost cambia de color en Hover, como en Figma.
+- af33d50: NavItem: como botón, Escape cierra el panel abierto y devuelve el foco al botón, también si el foco está dentro del panel. Para cerrarlo llama al mismo `onClick` que lo abre, así que `onClick` tiene que alternar entre abierto y cerrado y `aria-expanded` tiene que decir cómo está; si ya cerrabas el panel con Escape por tu cuenta, quita ese código. La ficha aclara que los enlaces se abren en la misma pestaña salvo que se indique `target`. No es para el pie de página. La barra de la página actual, el aspecto en Hover, el área táctil de todas las variantes y el resto de promesas de la ficha se comprueban solos en cada cambio.
+
+### Patch Changes
+
+- 3b1393c: Button: al pasar el puntero ya no cambian su tamaño ni la separación del anillo de foco. Un botón deshabilitado nunca recibe el foco ni responde: `aria-disabled` ahora tiene el mismo efecto que `disabled`. La ficha explica qué hacer con el foco si el botón se deshabilita al pulsarlo.
+- 9154b45: Button, Link, Logo, Nav, NavItem y PricingCards: el contraste de sus colores se comprueba solo en cada cambio. Las tablas de contraste de Button, Link y NavItem incluyen también los estados Hover y los iconos que faltaban.
+- 3b1393c: Link: al pasar el puntero por las variantes Secondary, Ghost e Icon ya no cambian su tamaño ni la separación del anillo de foco.
+- 8aa1c2a: Logo: más reglas de su ficha se comprueban solas en cada cambio: color y separación del anillo de foco, destino por defecto, imagen oculta a los lectores de pantalla y mismo nombre en cabecera y pie. La tabla de contraste incluye también el fondo secondary light.
+- c5e941b: SkipToContent: la ficha ya no desaconseja JavaScript para el salto, porque la componente lo usa para que el foco llegue siempre al contenido.
+
 ## 0.4.0
 
 ### Minor Changes
