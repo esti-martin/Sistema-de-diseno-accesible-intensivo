@@ -222,9 +222,9 @@ export const TecladoSalto = meta.story({
   },
 });
 
-/** Buscar es un botón: Enter y Espacio abren y cierran el panel, y aria-expanded lo dice. */
+/** Buscar es un botón: Enter y Espacio abren y cierran el panel, Escape lo cierra, y aria-expanded lo dice. */
 export const TecladoBuscar = meta.story({
-  name: 'Teclado: Enter y Espacio en Buscar',
+  name: 'Teclado: Enter, Espacio y Escape en Buscar',
   play: async ({ canvas, userEvent }) => {
     const buscar = canvas.getByRole('button', { name: 'Buscador' });
     await expect(buscar).toHaveAttribute('aria-expanded', 'false');
@@ -235,6 +235,11 @@ export const TecladoBuscar = meta.story({
     await expect(buscar).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getByText('Panel de búsqueda')).toBeVisible();
     await userEvent.keyboard('{ }');
+    await expect(buscar).toHaveAttribute('aria-expanded', 'false');
+    await expect(buscar).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(buscar).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{Escape}');
     await expect(buscar).toHaveAttribute('aria-expanded', 'false');
     await expect(buscar).toHaveFocus();
   },

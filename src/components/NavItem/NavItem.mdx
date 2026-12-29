@@ -18,7 +18,7 @@ import * as NavItemStories from './NavItem.stories';
 
 # Elementos de menú
 
-El componente NavItem representa cada opción o enlace individual dentro de las estructuras de navegación principales del producto: cabeceras, barras laterales y pies de página. Indica, visualmente y en el código, en qué página está la persona usuaria.
+El componente NavItem representa cada opción o enlace individual dentro de las estructuras de navegación principales del producto: cabeceras y barras laterales. Indica, visualmente y en el código, en qué página está la persona usuaria.
 
 <a href="https://www.figma.com/design/rrM1A4zC8cOtKlgREpKHyw/?node-id=5-1389">Ver el set NavItem en Figma</a> · <ApgLink pattern="Link" slug="link" />
 
@@ -57,6 +57,7 @@ import { NavItem } from '@esti-martin/autiblog-ds';
   ]}
   no={[
     'Dentro de párrafos de texto, artículos o tarjetas: usa Link.',
+    'En el pie de página.',
     'Para abrir modales, ejecutar procesos o enviar formularios fuera de la navegación: usa Button.',
   ]}
 />
@@ -96,6 +97,18 @@ La opción destacada del menú, con aspecto de botón. Sigue siendo un enlace: l
 En el ejemplo, el carrito es un enlace y el buscador, un botón. Lo que abre va en `panel`, para que se lea justo después del botón. Mientras el panel está abierto, el botón no cambia de aspecto: Active es solo para la página actual. `CTA` siempre es un enlace.
 
 <Canvas of={NavItemStories.ComoBoton} />
+
+### Cerrar con Escape
+
+Con el panel abierto, <kbd>Escape</kbd> lo cierra y el foco vuelve al botón, esté el foco en el botón o dentro del panel. Lo hace el propio NavItem: llama al mismo `onClick` que abre y cierra el panel, cuando `aria-expanded` es `true`. Si algo de dentro del panel ya usa <kbd>Escape</kbd>, como una lista de sugerencias, tiene que llamar a `preventDefault()` para que el panel no se cierre a la vez.
+
+<Canvas of={NavItemStories.TecladoEscape} />
+
+## Misma pestaña o pestaña nueva
+
+Un NavItem abre su destino **en la misma pestaña**. Solo abre una nueva si se indica con `target="_blank"`. En ese caso, avisa en el texto o, en Icon, en el `aria-label`: a diferencia de Link, NavItem no añade el icono ni el aviso.
+
+<Canvas of={NavItemStories.MismaPestana} />
 
 ## Do and don't
 
@@ -140,7 +153,9 @@ En el ejemplo, el carrito es un enlace y el buscador, un botón. Lo que abre va 
 | Active | Es la página actual (`current`) | Text e Icon: color oscuro y barra inferior. CTA: fondo más oscuro, sombra interior y barra bajo el texto. Con el puntero encima no cambia |
 | ActiveFocus | Página actual con el foco de teclado | Active y el anillo de foco a la vez |
 
-Hover no tiene historia, porque Storybook no lo puede forzar sin un addon. Pasa el puntero por encima de cualquier ejemplo para verlo.
+La barra es obligatoria en la página actual: el cambio de color solo no basta para distinguirla. Cada variante tiene una prueba que falla si la barra no se ve, o si cambia de grosor, de color o de sitio.
+
+Ni el tamaño ni la posición cambian con el puntero encima. No hay un ejemplo fijo de Hover: pasa el puntero por encima de cualquier ejemplo para verlo.
 
 <Canvas of={NavItemStories.TextActive} />
 
@@ -221,6 +236,7 @@ Cada NavItem es un enlace o un botón nativo dentro de un landmark de navegació
     { keys: ['Shift + Tab'], action: 'Traslada el foco al NavItem anterior.' },
     { keys: ['Enter'], action: 'En un enlace, navega a la URL del href. En un botón, abre o cierra su panel.' },
     { keys: ['Espacio'], action: 'En un botón, abre o cierra su panel. No activa un enlace: desplaza la página.' },
+    { keys: ['Escape'], action: 'En un botón con el panel abierto, con el foco en el botón o dentro del panel, cierra el panel y devuelve el foco al botón.' },
   ]}
 />
 
@@ -251,7 +267,7 @@ El foco se ve siempre que llega con el teclado: un anillo de `sizes/borders/2` e
 
 - **Text y CTA:** el nombre es el texto visible, sin `aria-label`, para que funcione el control por voz.
 - **Icon:** el nombre es el `aria-label`, en el idioma de la página.
-- Al recibir el foco, NVDA, VoiceOver y TalkBack anuncian el nombre, el rol y si es la página actual: «Tienda, enlace, página actual».
+- Al recibir el foco, se espera que NVDA, VoiceOver y TalkBack anuncien el nombre, el rol y si es la página actual: «Tienda, enlace, página actual».
 - **Posición en la lista:** decir «2 de 5» lo decide cada lector de pantalla y navegador. No se fuerza con texto oculto, porque algunos lo dirían dos veces. El lector simulado de Storybook la dice siempre; los reales, no.
 - **Como botón:** se anuncia si el panel está abierto: «Buscador, botón, contraído» y «Buscador, botón, expandido».
 
@@ -268,12 +284,12 @@ Todas las variantes miden al menos `sizes/target/min` de alto y de ancho, tambi�
 <WcagTable
   rows={[
     { id: '1.3.1', name: 'Información y relaciones', slug: 'info-and-relationships', how: '<nav>, <ul>, <li> y <a href> nativos.', check: 'auto' },
-    { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'Active y Hover añaden una barra, no solo color.', check: 'manual' },
+    { id: '1.4.1', name: 'Uso del color', slug: 'use-of-color', how: 'En Text e Icon, Active y Hover añaden una barra. En CTA, Active añade una barra y Hover cambia también la sombra.', check: 'auto' },
     { id: '1.4.3', name: 'Contraste mínimo', slug: 'contrast-minimum', how: 'Texto a 4,5:1 o más en todos los estados: historia Contraste.', check: 'auto' },
-    { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea; nunca se trunca.', check: 'manual' },
+    { id: '1.4.10', name: 'Reflujo', slug: 'reflow', how: 'El texto salta de línea y nunca se trunca: historia Texto largo. A 320 px se comprueba a mano.', check: 'manual' },
     { id: '1.4.11', name: 'Contraste no textual', slug: 'non-text-contrast', how: 'Icono, barras y anillo de foco a 3:1 o más: historia Contraste.', check: 'auto' },
     { id: '1.4.12', name: 'Espaciado del texto', slug: 'text-spacing', how: 'Sin alturas fijas en el texto.', check: 'manual' },
-    { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Tab llega y Enter navega; como botón, Enter y Espacio.', check: 'auto' },
+    { id: '2.1.1', name: 'Teclado', slug: 'keyboard', how: 'Tab llega y Enter navega; como botón, Enter, Espacio y Escape.', check: 'auto' },
     { id: '2.4.3', name: 'Orden del foco', slug: 'focus-order', how: 'Orden del DOM, sin tabindex.', check: 'auto' },
     { id: '2.4.7', name: 'Foco visible', slug: 'focus-visible', how: 'Anillo :focus-visible con tokens.', check: 'auto' },
     { id: '2.4.11', name: 'Foco no tapado', slug: 'focus-not-obscured-minimum', how: 'Depende de la página: nada fijo encima del menú.', check: 'manual' },
@@ -289,7 +305,11 @@ Todas las variantes miden al menos `sizes/target/min` de alto y de ancho, tambi�
 
 - [ ] NVDA + Firefox: «Tienda, enlace, página actual»; en Icon, «Carrito, enlace».
 - [ ] VoiceOver + Safari: lo mismo, con «página actual» en el enlace activo.
-- [ ] Como botón: «Buscador, botón, contraído» y, al abrirlo, «expandido»; después se lee el panel.
+- [ ] Como botón: «Buscador, botón, contraído» y, al abrirlo, «expandido»; después se lee el panel. Con Escape se cierra y se oye otra vez «contraído».
+- [ ] TalkBack + Chrome: «Tienda, enlace, página actual».
+- [ ] Espacio con el foco en un enlace desplaza la página y no sigue el enlace.
+- [ ] Con el ratón, al pulsar no aparece el anillo de foco.
+- [ ] Safari: al abrir el panel con el ratón, Escape lo cierra.
 - [ ] Zoom al 200 % y 320 px de ancho: el texto salta de línea y no se corta.
 - [ ] Espaciado de texto (WCAG 1.4.12): nada se solapa ni se corta.
 - [ ] Colores forzados (alto contraste de Windows): se ven la barra de la página actual, el borde de CTA y el foco.
